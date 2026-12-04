@@ -296,8 +296,8 @@ body.ws main{padding-bottom:190px}
 <div class="tabp" id="tab-home">
 <div class="lvbar" id="lvBar"></div>
 <div hidden><button id="dirBtn" type="button" class="lvdir" title="한국어와 외국어 입력 방향 바꾸기">한국어 → 영어</button></div>
-<div class="stepper" id="stepper"><button type="button" data-s="1" class="on"><b>1</b>문장 쓰기</button><button type="button" data-s="2"><b>2</b>해설·질문</button><button type="button" data-s="3"><b>3</b>다시 도전</button><button type="button" data-s="4"><b>4</b>정답·듣기</button></div>
-<p class="lead" id="lead">한국어 문장을 적고 영어로 번역해 보세요. 정답은 바로 알려드리지 않고, 스스로 찾도록 안내해 드릴게요.</p>
+<div class="stepper" id="stepper"><button type="button" data-s="1" class="on"><b>1</b>문장 쓰기</button><button type="button" data-s="2"><b>2</b>해설</button><button type="button" data-s="3"><b>3</b>다시 도전</button><button type="button" data-s="4"><b>4</b>정답·듣기</button></div>
+<p class="lead" id="lead" hidden>한국어 문장을 적고 영어로 번역해 보세요. 정답은 바로 알려드리지 않고, 스스로 찾도록 안내해 드릴게요.</p>
 
 
 
@@ -354,7 +354,6 @@ body.ws main{padding-bottom:190px}
 </section>
 
 <section class="card stg" id="stage3" hidden>
-<p class="muted" style="margin:0 0 8px">해설을 읽고 올바른 문장을 직접 다시 써 보세요.</p>
 <div id="retrySrc" class="gbox" hidden><div class="gh" id="retrySrcLabel" style="margin-top:0">📝 번역할 문장</div><div id="retrySrcText" style="font-weight:600;margin-top:2px"></div></div>
 <textarea id="retry" placeholder="올바른 영어 문장을 다시 입력"></textarea>
 <div id="reOut" class="res" style="margin-top:10px"></div>
@@ -403,12 +402,11 @@ body.ws main{padding-bottom:190px}
 <div id="fcWrap"></div>
 </div>
 <div class="vp" id="vp-done" hidden>
-<section class="card"><div class="muted" style="font-size:12.5px;margin-bottom:6px">공부를 마친 단어예요. ‘다시 학습’을 누르면 카드 학습으로 돌아가요.</div><div id="vdone"></div></section>
+<section class="card"><div id="vdone"></div></section>
 </div>
 <div class="vp" id="vp-list">
 <details class="card box" id="vbox" open>
 <summary><span>📒 단어장<span class="cnt" id="vcnt">0</span></span></summary>
-<p class="muted" style="margin:10px 0 0;font-size:12.5px">해설이나 예문 속 단어를 누르거나 길게 눌러 선택하면 여기에 담을 수 있어요.</p>
 <div class="fline"><input type="text" id="vnew" placeholder="🔎 단어찾기 (영어 또는 한국어)"><button id="vadd">검색</button></div>
 <div id="vmsg" class="muted" style="margin-top:6px"></div>
 <div class="fline"><input type="text" id="vfind" placeholder="저장한 단어 중에서 찾기"></div>
@@ -435,7 +433,7 @@ body.ws main{padding-bottom:190px}
 <p class="muted" style="margin:0 0 8px">홈 탭에서 한 문장을 네 단계로 공부해요. 한 단계를 마치면 다음 단계로 자연스럽게 넘어가요.</p>
 <ol>
 <li><b>1단계 · 문장 쓰기</b>: 레벨과 주제를 고르고 ‘✨ 문장 제시’를 누르거나, 한국어 문장을 직접 적어요. 그다음 영어로 번역하고 ‘검사하고 해설 받기’를 눌러요.</li>
-<li><b>2단계 · 해설과 질문</b>: AI가 정답을 바로 알려 주지 않고, 틀린 부분을 스스로 찾도록 힌트를 줘요. 궁금한 점은 아래 칸에 물어보세요.</li>
+<li><b>2단계 · 해설</b>: AI가 정답을 바로 알려 주지 않고, 틀린 부분을 스스로 찾도록 힌트를 줘요. 궁금한 점은 아래 챗봇에 물어보세요.</li>
 <li><b>3단계 · 다시 도전</b>: 해설을 떠올리며 올바른 문장을 다시 써요. 맞히면 4단계로 넘어가요.</li>
 <li><b>4단계 · 정답과 듣기</b>: 모범 답안과 내 문장 교정을 확인하고, 원어민 발음으로 들어 봐요.</li>
 </ol>
@@ -770,7 +768,7 @@ function goStep(n, quiet){
   if(n === 4 && cur && !cur.revealed){ cur.revealed = true; $("reveal").hidden = true; showAnswer(); saveCur(); rewrapAll(); }
   [1,2,3,4].forEach(i => { $("stage" + i).hidden = i !== n; });
   document.querySelectorAll("#stepper button").forEach(b => { const i = +b.dataset.s; b.classList.toggle("on", i === n); b.classList.toggle("done", i < n || (i === 1 && !!cur)); });
-  $("lead").hidden = n !== 1;
+  $("lead").hidden = true;
   if(n === 1 || n === 3) fitAllBoxes();
   if(!quiet){ const t = $("stepper").getBoundingClientRect().top + window.scrollY - 80; if(window.scrollY > t) window.scrollTo({top:Math.max(0, t), behavior:"smooth"}); }
 }
@@ -1908,7 +1906,6 @@ function renderCard(){
   if(fcIdx >= fcRound.length){ fcIdx = fcRound.length - 1; while(fcIdx > 0 && !live.has(fcRound[fcIdx])) fcIdx--; }
   const x = act.find(y => y.id === fcRound[fcIdx]);
   const liveRound = fcRound.filter(id => live.has(id)), pos = liveRound.indexOf(x.id) + 1;
-  const bar = el("div", null, "fcbar"); bar.appendChild(el("span", "공부할 단어 " + act.length + "개")); bar.appendChild(el("span", "누르면 뜻 · 한 번 더 누르면 다음 카드")); w.appendChild(bar);
   const c = el("div", null, "fc"), inn = el("div", null, "fci"), f = el("div", null, "fcf"), b = el("div", null, "fcb");
   f.appendChild(el("div", x.w, "fcw")); if(x.pron || x.pos) f.appendChild(el("div", [x.pron, x.pos].filter(Boolean).join(" · "), "fcp"));
 
