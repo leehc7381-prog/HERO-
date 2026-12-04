@@ -72,6 +72,7 @@ li{margin-bottom:4px}
 .fb.en{border-color:var(--acc)}
 .fb label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px}
 .fb.en textarea{font-size:17px}
+.fb textarea{height:auto;min-height:0;resize:none;overflow:hidden}
 .dcard{padding:10px 12px}
 .dsearch{display:flex;gap:6px;align-items:center}
 .dl{font-size:14px;font-weight:700;white-space:nowrap}
@@ -212,7 +213,9 @@ body.ws main{padding-bottom:190px}
 .chatlog:empty{display:none}
 .chatlog .qm{font-size:14.5px}
 .chatlog{padding:4px 2px 0}
-.cin{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:30px;background:var(--bg)}
+.chtop{display:flex;justify-content:flex-end}
+.chtop button{margin:0 0 4px}
+.cin{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:30px;background:var(--bg)}
 .cin:focus-within{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
 .cin textarea{flex:1;min-width:0;height:auto;min-height:0;max-height:120px;border:0;background:transparent;padding:8px 2px;resize:none;font-size:15.5px;line-height:1.45;overflow-y:auto}
 .cin textarea:focus{outline:none}
@@ -229,7 +232,7 @@ body.ws main{padding-bottom:190px}
 .pbtn{width:48px;height:48px;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--acc);color:var(--accink);flex:none}
 .pbtn svg{width:22px;height:22px;fill:currentColor}
 .spd{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
-.spd button{margin:0;padding:5px 10px;border-radius:99px;background:transparent;color:var(--sub);font-size:12.5px;font-weight:700}
+.spd button{margin:0;padding:5px 9px;border-radius:99px;background:transparent;color:var(--sub);font-size:12.5px;font-weight:700}
 .spd button.on{background:var(--hl);color:var(--acc)}
 .guide h3{font-size:15px;margin:14px 0 4px}
 .guide h3:first-child{margin-top:0}
@@ -289,9 +292,9 @@ body.ws main{padding-bottom:190px}
   <button id="genSent" type="button" class="ctl">✨ 문장 제시</button>
 </div>
 <div class="fb ko" id="srcBox"><label for="ko" id="srcLabel">🇰🇷 한국어 문장</label>
-<textarea id="ko" placeholder="예) 나는 어제 친구와 함께 영화를 봤어."></textarea><div id="srcCite" class="muted" hidden style="font-size:12px;margin-top:4px"></div></div>
+<textarea id="ko" rows="2" placeholder="예) 나는 어제 친구와 함께 영화를 봤어."></textarea><div id="srcCite" class="muted" hidden style="font-size:12px;margin-top:4px"></div></div>
 <div class="fb en" id="enBox"><label for="en" id="enLabel">🇺🇸 내 영어 번역</label>
-<textarea id="en" placeholder="예) I watched a movie with my friend yesterday."></textarea></div>
+<textarea id="en" rows="2" placeholder="예) I watched a movie with my friend yesterday."></textarea></div>
 <button id="check">검사하고 해설 받기</button>
 </section>
 
@@ -321,7 +324,7 @@ body.ws main{padding-bottom:190px}
   <div class="subhead">🔊 정답 듣기</div>
   <div id="listenIdle" class="muted">문장을 검사하면 정답 문장을 들을 수 있어요.</div>
   <div id="listenGenRow" hidden><button id="genSpeak" class="ghost sm" style="margin:0">🎧 듣기 생성하기</button></div>
-  <div id="speakRow" class="player" hidden><button id="speak" class="pbtn" aria-label="재생" title="재생"></button><div class="spd" id="spd"><button type="button" data-r="0.6">0.6x</button><button type="button" data-r="0.8">0.8x</button><button type="button" data-r="1" class="on">1x</button><button type="button" data-r="1.2">1.2x</button></div><button id="speakStop" hidden></button></div>
+  <div id="speakRow" class="player" hidden><button id="speak" class="pbtn" aria-label="재생" title="재생"></button><div class="spd" id="spd"><button type="button" data-r="0.5">0.5x</button><button type="button" data-r="0.75">0.75x</button><button type="button" data-r="1" class="on">1x</button><button type="button" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button></div><button id="speakStop" hidden></button></div>
   <div id="speakMsg" class="muted" style="margin-top:6px"></div>
 </div>
 <div class="snav"><button type="button" class="ghost" data-go="3">‹ 이전</button><button id="newStudy" type="button" class="nx">✏️ 새 문장 학습하기</button></div>
@@ -329,8 +332,9 @@ body.ws main{padding-bottom:190px}
 
 <section class="chat" id="chatBox">
 <span id="chatMode" hidden></span>
+<div class="chtop" id="chatTop" hidden><button type="button" id="qaNew" class="ghost sm">🗑 대화 지우기</button></div>
 <div id="qaLog" class="chatlog"></div>
-<div class="cin"><button type="button" id="qaNew" class="cic" aria-label="새 대화" title="새 대화"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button><textarea id="qa" rows="1" placeholder="질문이나 단어 입력"></textarea><button type="button" id="qaMic" class="cic" aria-label="말로 질문하기" title="말로 질문하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button id="askBtn" class="snd" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></div>
+<div class="cin"><textarea id="qa" rows="1" placeholder="질문이나 단어 입력"></textarea><button type="button" id="qaMic" class="cic" aria-label="말로 질문하기" title="말로 질문하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button id="askBtn" class="snd" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></div>
 </section>
 
 <section class="card dcard" hidden>
@@ -1262,6 +1266,7 @@ function showAnswer(){
 }
 function fitBox(el){
   if(!el) return;
+  if(el.id === "ko" || el.id === "en"){ el.style.height = "auto"; if(el.value) el.style.height = (el.scrollHeight + 2) + "px"; else el.style.height = ""; return; }
   if(!el.value){ el.style.height = ""; return; }
   el.style.height = "auto";
   el.style.height = Math.max(96, el.scrollHeight + 2) + "px";
@@ -1271,7 +1276,7 @@ function fitAllBoxes(){ ["ko","en","retry"].forEach(id => fitBox($(id))); }
 function fitQa(){ const t = $("qa"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; t.parentNode.classList.toggle("has", !!t.value.trim()); }
 $("qaNew").onclick = () => {
   if(cur){ cur.qa = []; saveCur(); } else freeQA = [];
-  $("qa").value = ""; fitQa(); renderQA(); $("qa").focus();
+  renderQA();
 };
 (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mb = $("qaMic");
@@ -1396,6 +1401,7 @@ function renderQA(){
     log.appendChild(el("div", m.content, "qm " + (m.role === "user" ? "me" : "ai")));
   });
   $("chatMode").textContent = cur ? "📝 지금 문장 기준" : "";
+  $("chatTop").hidden = !((cur && cur.qa) || freeQA).length;
   wrapWords(log); log.scrollTop = log.scrollHeight;
 }
 const isWordQ = q => !/[?？]/.test(q) && /^[A-Za-zÀ-ÿ'’\- ]+$/.test(q) && q.trim().split(/\s+/).length <= 3;
