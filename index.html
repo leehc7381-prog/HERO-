@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HERO">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -21,6 +24,7 @@
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:20px 16px 84px}
 h1{font-size:22px;margin:4px 0 2px}
+#ttl{font-family:"Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400;font-size:27px;letter-spacing:-.01em}
 .lead{color:var(--sub);font-size:14px;margin:0 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .step{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.04em}
@@ -170,7 +174,7 @@ body.ws main{padding-bottom:190px}
 .ngm{padding:10px 0;border-top:1px solid var(--line)}
 .ngm .gname{font-size:14.5px;margin-bottom:3px}
 .ngd{font-size:13.5px;line-height:1.6}
-#lvPop,#keyPop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+#lvPop,#keyPop,#fcPop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
 .pop{background:var(--card);border-radius:18px;padding:22px 20px;max-width:340px;width:100%;text-align:center}
 .pop .pe{font-size:54px;line-height:1.1;animation:pb .7s ease-in-out infinite alternate}
 .pop.down .pe{animation:none}
@@ -198,9 +202,18 @@ body.ws main{padding-bottom:190px}
 .stepper button.on{border-color:var(--acc);color:var(--acc)}
 .stepper button.on b{background:var(--acc);color:var(--accink)}
 .snav{display:flex;gap:8px;margin-top:14px}
+.rego{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);white-space:normal}
+.rego button{margin:0;flex:none}
+.rgt{font-size:14px;color:var(--sub);font-weight:600}
+.rgt.ok{color:var(--ok)}
 .snav button{margin:0}
 .snav .nx{flex:1}
-.stg{animation:fin .25s ease}
+.stg.slR{animation:slR .38s cubic-bezier(.22,.8,.3,1)}
+.stg.slL{animation:slL .38s cubic-bezier(.22,.8,.3,1)}
+@keyframes slR{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes slL{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stg.slR,.stg.slL{animation:none}}
+#tab-home{overflow-x:clip}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .vmini .vmh{display:flex;justify-content:space-between;align-items:center}
 .vmini .vmh button{margin:0}
@@ -242,10 +255,10 @@ body.ws main{padding-bottom:190px}
 .spd button.on{background:var(--hl);color:var(--acc)}
 .vchips{grid-template-columns:1fr 1fr 1fr}
 .vchips button{padding:8px 4px;font-size:13px}
-.fc{perspective:1200px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.fci{position:relative;min-height:300px;transition:transform .45s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d}
+.fc{position:relative;margin-bottom:18px;perspective:1200px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fci{position:relative;min-height:340px;transition:transform .45s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d}
 .fc.flip .fci{transform:rotateY(180deg)}
-.fcf,.fcb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.fcf,.fcb{position:absolute;inset:0;padding-bottom:64px!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
 .fcb{transform:rotateY(180deg);overflow-y:auto}
 .fcw{font-size:32px;font-weight:800;line-height:1.2;word-break:break-word}
 .fcp{color:var(--sub);font-size:14px}
@@ -255,7 +268,11 @@ body.ws main{padding-bottom:190px}
 .fct{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:var(--sub)}
 .fcs{position:absolute;top:12px;right:12px;margin:0;width:38px;height:38px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:16px}
 .fcbar{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-size:13px;color:var(--sub)}
-.fcbtns{display:flex;gap:8px;margin:12px 0 18px}
+.fcno{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:13px;font-weight:700;color:var(--sub);z-index:2;pointer-events:none}
+.fcft{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.fcft button{margin:0}
+.fcpv{padding:6px 10px;background:transparent;color:var(--sub);font-size:13px;font-weight:600}
+.fcok{padding:9px 16px;border-radius:99px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
 .fcbtns button{flex:1;margin:0;padding:14px 0;border-radius:14px;font-size:15px}
 .fcbtns .ghost{flex:0 0 38%}
 .fcempty{text-align:center;padding:40px 16px}
@@ -340,9 +357,8 @@ body.ws main{padding-bottom:190px}
 <p class="muted" style="margin:0 0 8px">해설을 읽고 올바른 문장을 직접 다시 써 보세요.</p>
 <div id="retrySrc" class="gbox" hidden><div class="gh" id="retrySrcLabel" style="margin-top:0">📝 번역할 문장</div><div id="retrySrcText" style="font-weight:600;margin-top:2px"></div></div>
 <textarea id="retry" placeholder="올바른 영어 문장을 다시 입력"></textarea>
-<button id="recheck" disabled>다시 확인하기</button>
 <div id="reOut" class="res" style="margin-top:10px"></div>
-<div class="snav"><button type="button" class="ghost" data-go="2">‹ 이전</button><button type="button" class="nx" data-go="4">다음: 정답 확인하기 ›</button></div>
+<div class="snav"><button type="button" class="ghost" data-go="2">‹ 이전</button><button id="recheck" type="button" class="nx" disabled>다시 확인하기</button></div>
 </section>
 
 <section class="card stg" id="stage4" hidden>
@@ -382,14 +398,14 @@ body.ws main{padding-bottom:190px}
 </div>
 
 <div class="tabp" id="tab-vocab" hidden>
-<div class="chips vchips" id="vChips"><button type="button" data-v="card" class="on">🃏 카드 학습</button><button type="button" data-v="list">📒 단어장 <span id="vcnt2">0</span></button><button type="button" data-v="done">✅ 학습 완료 <span id="vdcnt">0</span></button></div>
-<div class="vp" id="vp-card">
+<div class="chips vchips" id="vChips"><button type="button" data-v="list" class="on">📒 단어장 <span id="vcnt2">0</span></button><button type="button" data-v="card">🃏 카드 학습</button><button type="button" data-v="done">✅ 학습 완료 <span id="vdcnt">0</span></button></div>
+<div class="vp" id="vp-card" hidden>
 <div id="fcWrap"></div>
 </div>
 <div class="vp" id="vp-done" hidden>
 <section class="card"><div class="muted" style="font-size:12.5px;margin-bottom:6px">공부를 마친 단어예요. ‘다시 학습’을 누르면 카드 학습으로 돌아가요.</div><div id="vdone"></div></section>
 </div>
-<div class="vp" id="vp-list" hidden>
+<div class="vp" id="vp-list">
 <details class="card box" id="vbox" open>
 <summary><span>📒 단어장<span class="cnt" id="vcnt">0</span></span></summary>
 <p class="muted" style="margin:10px 0 0;font-size:12.5px">해설이나 예문 속 단어를 누르거나 길게 눌러 선택하면 여기에 담을 수 있어요.</p>
@@ -495,6 +511,8 @@ body.ws main{padding-bottom:190px}
   <button id="keyPopGo">🔑 API 키 등록하러 가기</button>
   <button id="keyPopLater" class="ghost">나중에</button>
 </div></div>
+
+<div id="fcPop" hidden><div class="pop"><div class="pe">🎉</div><h3>한 바퀴 다 돌았어요!</h3><p>단어장의 카드를 모두 학습했어요.<br>한 번 더 할까요?</p><button id="fcAgain">🔁 한 번 더 하기</button><button id="fcStop" class="ghost">그만하기</button></div></div>
 
 <div id="lvPop" hidden><div class="pop" id="popBox"><div class="pe" id="popE"></div><h3 id="popT"></h3><p id="popM"></p><p id="popD" class="muted"></p><button id="popOk">확인</button></div></div>
 
@@ -747,7 +765,8 @@ function showSet(p){
 document.querySelectorAll("#setChips button").forEach(b => b.onclick = () => { showSet(b.dataset.p); window.scrollTo({top:0}); });
 let step = 1;
 function goStep(n, quiet){
-  step = n;
+  const prevStep = step; step = n;
+  if(n !== prevStep){ const sg = $("stage" + n); sg.classList.remove("slR", "slL"); void sg.offsetWidth; sg.classList.add(n > prevStep ? "slR" : "slL"); }
   if(n === 4 && cur && !cur.revealed){ cur.revealed = true; $("reveal").hidden = true; showAnswer(); saveCur(); rewrapAll(); }
   [1,2,3,4].forEach(i => { $("stage" + i).hidden = i !== n; });
   document.querySelectorAll("#stepper button").forEach(b => { const i = +b.dataset.s; b.classList.toggle("on", i === n); b.classList.toggle("done", i < n || (i === 1 && !!cur)); });
@@ -1511,9 +1530,13 @@ $("recheck").onclick = async () => {
       ? `원문 영어 문장: ${cur.ko}\n모범 한국어 해석: ${cur.r.model || cur.r.corrected}\n학습자가 다시 쓴 한국어 해석: ${t}\n\n학습자의 해석이 원문의 뜻을 자연스럽고 정확하게 옮겼는지 판단하라(모범 답안과 표현이 달라도 뜻이 정확하면 정답). JSON으로 답하라.\n{"correct": true 또는 false, "feedback": "한국어로 짧은 피드백. 틀렸다면 모범 해석을 직접 말하지 말고 힌트로만 알려준다. 맞다면 칭찬한다."}`
       : `한국어 문장: ${cur.ko}\n모범 답안: ${cur.r.model || cur.r.corrected}\n학습자가 다시 쓴 문장: ${t}\n\n학습자의 문장이 말이 이상하지 않고 뜻이 자연스럽게 통하면 너그럽게 정답(true)으로 인정하라(모범 답안과 달라도 뜻이 통하면 정답). JSON으로 답하라.\n{"correct": true 또는 false, "feedback": "한국어로 짧은 피드백. 틀렸다면 정답이나 올바른 형태를 직접 말하지 말고, 이전보다 나아진 점과 아직 다시 볼 부분을 힌트로만 알려준다. 맞다면 칭찬하고 더 자연스러운 표현이 있으면 알려준다."}`);
     const o = $("reOut"); o.replaceChildren();
-    o.appendChild(el("span", r.correct ? "정답이에요 🎉" : "조금만 더!", "tag " + (r.correct ? "ok" : "bad")));
+    o.appendChild(el("span", r.correct ? "완벽해요 🎉" : "조금만 더!", "tag " + (r.correct ? "ok" : "bad")));
     o.appendChild(el("div", r.feedback)); wrapWords(o);
-    cur.retry = t; if(r.correct){ cur.solved = true; o.appendChild(el("div", "잠시 후 4단계로 넘어가요…", "muted")); setTimeout(() => { if(step === 3) goStep(4); }, 2200); } saveCur();
+    const go = el("div", null, "rego");
+    if(r.correct){ go.appendChild(el("div", "완벽하게 고쳤어요! 👏", "rgt ok")); const b = el("button", "다음 단계로 ›"); b.onclick = () => goStep(4); go.appendChild(b); }
+    else { go.appendChild(el("div", "완벽하진 않지만 그래도 넘어갈까요?", "rgt")); const b = el("button", "넘어가기 ›", "ghost"); b.onclick = () => goStep(4); go.appendChild(b); }
+    o.appendChild(go);
+    cur.retry = t; if(r.correct) cur.solved = true; saveCur();
   }catch(e){
     $("reOut").textContent = "확인하지 못했어요. 다시 시도해 주세요.";
   }finally{ $("recheck").disabled = false; }
@@ -1845,24 +1868,29 @@ function renderVmini(all){
 }
 $("vmall").onclick = () => showTab("vocab");
 /* ---- 카드 학습 ---- */
-let fcQ = [], fcCur = null, fcSeen = 0;
+let fcRound = [], fcIdx = 0;
 function showV(v){
   document.querySelectorAll("#vChips button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   document.querySelectorAll(".vp").forEach(x => { x.hidden = x.id !== "vp-" + v; });
   if(v === "card") renderCard();
 }
 document.querySelectorAll("#vChips button").forEach(b => b.onclick = () => showV(b.dataset.v));
-function fcShuffle(){
-  const ids = loadV().filter(x => !x.done).map(x => x.id);
+const fcLive = () => new Set(loadV().filter(x => !x.done).map(x => x.id));
+function fcStart(){
+  const ids = [...fcLive()];
   for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  if(fcCur && ids.length > 1 && ids[0] === fcCur) ids.push(ids.shift());
-  fcQ = ids;
+  fcRound = ids; fcIdx = 0;
 }
 function fcNext(){
-  const live = new Set(loadV().filter(x => !x.done).map(x => x.id));
-  fcQ = fcQ.filter(id => live.has(id));
-  if(!fcQ.length) fcShuffle();
-  fcCur = fcQ.shift() || null; fcSeen++; renderCard();
+  const live = fcLive(); if(!live.size){ renderCard(); return; }
+  do fcIdx++; while(fcIdx < fcRound.length && !live.has(fcRound[fcIdx]));
+  if(fcIdx >= fcRound.length){ fcIdx = fcRound.length - 1; while(fcIdx > 0 && !live.has(fcRound[fcIdx])) fcIdx--; renderCard(); $("fcPop").hidden = false; return; }
+  renderCard();
+}
+function fcPrev(){
+  const live = fcLive(); let i = fcIdx - 1;
+  while(i >= 0 && !live.has(fcRound[i])) i--;
+  if(i >= 0){ fcIdx = i; renderCard(); }
 }
 function renderCard(){
   const w = $("fcWrap"); w.replaceChildren();
@@ -1873,21 +1901,30 @@ function renderCard(){
     e.appendChild(el("p", loadV().length ? "‘학습 완료’에서 다시 학습할 단어를 골라 보세요." : "해설 속 단어를 누르거나 단어찾기로 단어를 담으면 카드로 공부할 수 있어요.", "muted"));
     w.appendChild(e); return;
   }
-  let x = act.find(y => y.id === fcCur);
-  if(!x){ fcCur = null; fcQ = fcQ.filter(id => act.some(y => y.id === id)); if(!fcQ.length) fcShuffle(); fcCur = fcQ.shift(); x = act.find(y => y.id === fcCur) || act[0]; fcCur = x.id; }
-  const bar = el("div", null, "fcbar"); bar.appendChild(el("span", "공부할 단어 " + act.length + "개")); bar.appendChild(el("span", "카드를 누르면 뜻이 보여요")); w.appendChild(bar);
+  const live = new Set(act.map(y => y.id));
+  if(!fcRound.some(id => live.has(id))) fcStart();
+  const newIds = act.map(y => y.id).filter(id => !fcRound.includes(id)); if(newIds.length) fcRound.push(...newIds);
+  while(fcIdx < fcRound.length && !live.has(fcRound[fcIdx])) fcIdx++;
+  if(fcIdx >= fcRound.length){ fcIdx = fcRound.length - 1; while(fcIdx > 0 && !live.has(fcRound[fcIdx])) fcIdx--; }
+  const x = act.find(y => y.id === fcRound[fcIdx]);
+  const liveRound = fcRound.filter(id => live.has(id)), pos = liveRound.indexOf(x.id) + 1;
+  const bar = el("div", null, "fcbar"); bar.appendChild(el("span", "공부할 단어 " + act.length + "개")); bar.appendChild(el("span", "누르면 뜻 · 한 번 더 누르면 다음 카드")); w.appendChild(bar);
   const c = el("div", null, "fc"), inn = el("div", null, "fci"), f = el("div", null, "fcf"), b = el("div", null, "fcb");
   f.appendChild(el("div", x.w, "fcw")); if(x.pron || x.pos) f.appendChild(el("div", [x.pron, x.pos].filter(Boolean).join(" · "), "fcp"));
-  f.appendChild(el("div", "탭해서 뜻 보기", "fct"));
+
   const sp = el("button", "🔊", "fcs"); sp.title = "발음 듣기"; sp.onclick = e => { e.stopPropagation(); speak(x.w, 0.9); }; f.appendChild(sp);
   b.appendChild(el("div", x.w, "fcp")); b.appendChild(el("div", x.meaning || "뜻이 아직 없어요", "fcm"));
   if(x.ex && x.ex.length){ const ex = x.ex[0], d = el("div", null, "fce"); d.appendChild(el("div", ex.fl)); if(ex.ko) d.appendChild(el("div", ex.ko, "muted")); b.appendChild(d); }
-  inn.append(f, b); c.appendChild(inn); c.onclick = () => c.classList.toggle("flip"); w.appendChild(c);
-  const btns = el("div", null, "fcbtns");
-  const nx = el("button", "다음 카드 ›", "ghost"); nx.onclick = fcNext;
-  const dn = el("button", "✅ 공부 완료"); dn.onclick = () => { const all = loadV(), it = all.find(y => y.id === x.id); if(it){ it.done = true; it.doneT = Date.now(); saveV(all); } renderVocab(); fcNext(); };
-  btns.append(nx, dn); w.appendChild(btns);
+  inn.append(f, b); c.appendChild(inn);
+  c.onclick = () => { if(c.classList.contains("flip")) fcNext(); else c.classList.add("flip"); };
+  const ft = el("div", null, "fcft");
+  c.appendChild(el("div", pos + " / " + liveRound.length, "fcno"));
+  const pv = el("button", "‹ 이전 카드", "fcpv"); pv.disabled = pos <= 1; pv.onclick = e => { e.stopPropagation(); fcPrev(); };
+  const dn = el("button", "다 외웠어요 ✓", "fcok"); dn.onclick = e => { e.stopPropagation(); const all = loadV(), it = all.find(y => y.id === x.id); if(it){ it.done = true; it.doneT = Date.now(); saveV(all); } renderVocab(); fcNext(); };
+  ft.append(pv, dn); c.appendChild(ft); w.appendChild(c);
 }
+$("fcAgain").onclick = () => { $("fcPop").hidden = true; fcStart(); renderCard(); };
+$("fcStop").onclick = () => { $("fcPop").hidden = true; fcStart(); showV("list"); };
 function renderDone(every){
   const d = (every || loadV()).filter(x => x.done).sort((a, b) => (b.doneT || 0) - (a.doneT || 0)), box = $("vdone");
   $("vdcnt").textContent = d.length; box.replaceChildren();
@@ -2025,7 +2062,7 @@ document.querySelectorAll("#spd button").forEach(b => b.onclick = () => {
   if(playing) listen();
 });
 setPlayIcon(false);
-$("newStudy").onclick = () => { clearAll(); $("ko").focus({preventScroll:true}); window.scrollTo({top:0, behavior:"smooth"}); };
+$("newStudy").onclick = () => { qaTok++; freeQA = []; $("askBtn").disabled = false; clearAll(); $("ko").focus({preventScroll:true}); window.scrollTo({top:0, behavior:"smooth"}); };
 function dedupe(){ const all = load(), seen = new Set(), out = []; all.forEach(x => { const k = (x.fid || "base") + "|" + x.ko; if(seen.has(k)) return; seen.add(k); out.push(x); }); if(out.length !== all.length) persist(out); }
 function applyDir(nextDir, swapText){
   dir = nextDir === "en2ko" ? "en2ko" : "ko2en";
