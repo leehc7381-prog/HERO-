@@ -177,7 +177,7 @@ body.ws main{padding-bottom:190px}
 #popOk{margin-top:14px}
 .pop .kps{text-align:left;margin:12px 0 6px;padding-left:22px;font-size:14px;line-height:1.75}
 .pop .kps a{color:var(--acc);font-weight:700}
-.tabsw{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);margin:8px -16px 14px;padding:6px 16px 8px}
+.tabsw{margin:8px 0 14px}
 .tabs{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .tabs button{flex:1;margin:0;padding:10px 0;border-radius:13px;background:transparent;color:var(--sub);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .tabs button.th{flex:0 0 64px}
@@ -325,15 +325,15 @@ body.ws main{padding-bottom:190px}
 <section class="chat" id="chatBox">
 <span id="chatMode" hidden></span>
 <div id="qaLog" class="chatlog"></div>
-<div class="cin"><button type="button" id="qaNew" class="cic" aria-label="새 대화" title="새 대화"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button><textarea id="qa" rows="1" placeholder="궁금한 걸 물어보세요"></textarea><button type="button" id="qaMic" class="cic" aria-label="말로 질문하기" title="말로 질문하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button id="askBtn" class="snd" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></div>
+<div class="cin"><button type="button" id="qaNew" class="cic" aria-label="새 대화" title="새 대화"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button><textarea id="qa" rows="1" placeholder="질문이나 단어 입력"></textarea><button type="button" id="qaMic" class="cic" aria-label="말로 질문하기" title="말로 질문하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button id="askBtn" class="snd" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></div>
 </section>
 
-<section class="card dcard">
+<section class="card dcard" hidden>
 <div class="dsearch"><span class="dl">🔎 단어찾기</span><input type="text" id="word" placeholder="영어 또는 한국어"><button id="lookup">검색</button></div>
 <div id="dictOut"></div>
 </section>
 
-<section class="card vmini" id="vmini">
+<section class="card vmini" id="vmini" hidden>
 <div class="vmh"><b>📒 내 단어장 <span class="cnt" id="vmcnt">0</span></b><button type="button" class="ghost sm" id="vmall">전체 보기 ›</button></div>
 <div id="vmlist" class="muted" style="margin-top:8px"></div>
 </section>
@@ -374,7 +374,7 @@ body.ws main{padding-bottom:190px}
 <li><b>4단계 · 정답과 듣기</b>: 모범 답안과 내 문장 교정을 확인하고, 원어민 발음으로 들어 봐요.</li>
 </ol>
 <h3>📒 단어 모으기</h3>
-<p>해설이나 예문 속 단어를 누르거나 길게 눌러 선택하면 단어장에 담을 수 있어요. 담은 단어는 홈 아래쪽과 단어장 탭에서 다시 볼 수 있어요.</p>
+<p>해설이나 예문 속 단어를 누르거나 길게 눌러 선택하면 단어장에 담을 수 있어요. 담은 단어는 단어장 탭에서 다시 볼 수 있어요.</p>
 <h3>🗄️ 복습하기</h3>
 <p>검사한 문장은 보관함에 자동으로 저장돼요. 폴더로 나누어 두고 ‘다시 보기’로 해설을 다시 읽어 보세요.</p>
 <h3>💡 팁</h3>
@@ -1365,16 +1365,29 @@ const clearAll = () => { goStep(1, true); if($("srcCite")) $("srcCite").hidden =
 let freeQA = [];
 function renderQA(){
   const log = $("qaLog"); log.replaceChildren();
-  ((cur && cur.qa) || freeQA).forEach(m => log.appendChild(el("div", m.content, "qm " + (m.role === "user" ? "me" : "ai"))));
+  ((cur && cur.qa) || freeQA).forEach(m => {
+    if(m.role === "dict"){ log.appendChild(el("div", m.w, "qm me")); const b = el("div", null, "qm ai"); b.appendChild(dictNode(m)); log.appendChild(b); return; }
+    log.appendChild(el("div", m.content, "qm " + (m.role === "user" ? "me" : "ai")));
+  });
   $("chatMode").textContent = cur ? "📝 지금 문장 기준" : "";
   wrapWords(log); log.scrollTop = log.scrollHeight;
+}
+const isWordQ = q => !/[?？]/.test(q) && /^[A-Za-zÀ-ÿ'’\- ]+$/.test(q) && q.trim().split(/\s+/).length <= 3;
+async function askDict(q){
+  const list = cur ? (cur.qa = cur.qa || []) : freeQA;
+  $("qa").value = ""; fitQa(); renderQA();
+  $("qaLog").appendChild(el("div", q, "qm me")); const wait = el("div","사전에서 찾는 중…","qm ai muted"); $("qaLog").appendChild(wait); $("qaLog").scrollTop = $("qaLog").scrollHeight;
+  $("askBtn").disabled = true;
+  try{ const d = await dictFetch(q); list.push({role:"dict", w:d.w, r:d.r, isKo:d.isKo}); if(cur) saveCur(); renderQA(); }
+  catch(e){ wait.textContent = "단어를 찾지 못했어요. 다시 시도해 주세요."; $("qa").value = q; fitQa(); }
+  $("askBtn").disabled = false;
 }
 async function askFree(q){
   freeQA.push({role:"user", content:q}); $("qa").value = ""; fitQa();
   renderQA(); const wait = el("div","생각하는 중…","qm ai muted"); $("qaLog").appendChild(wait); $("qaLog").scrollTop = $("qaLog").scrollHeight;
   $("askBtn").disabled = true;
   const ctx = SYS + "\n\n학습자는 영어를 공부하는 한국인이다. 학습자의 질문에 아주 쉬운 한국어로 짧고 정확하게 답하라. 마크다운 기호는 쓰지 마라. 문법이나 표현을 물으면 교과서처럼 어법에 맞는 예문을 한두 개 들어 설명한다. JSON으로만 답하라: {\"answer\":\"답변\"}\n\n[대화]\n";
-  const convo = freeQA.slice(-12).map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
+  const convo = freeQA.filter(m => m.role !== "dict").slice(-12).map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
   try{
     const r = await sample.json(fill(ctx + convo));
     freeQA.push({role:"assistant", content:String(r.answer || "")});
@@ -1388,6 +1401,7 @@ async function askFree(q){
 $("askBtn").onclick = async () => {
   const q = $("qa").value.trim();
   if(!q || !sample) return;
+  if(isWordQ(q)) return askDict(q);
   if(!cur) return askFree(q);
   cur.qa = cur.qa || []; cur.qa.push({role:"user", content:q}); $("qa").value = ""; fitQa();
   renderQA(); const wait = el("div","생각하는 중…","qm ai muted"); $("qaLog").appendChild(wait);
@@ -1397,7 +1411,7 @@ $("askBtn").onclick = async () => {
     (cur.r.model ? "학습자 문장 교정본: " + cur.r.corrected + "\n" : "") +
     (cur.revealed ? "정답: " + (cur.r.model || cur.r.corrected) : "정답(비공개, 학습자가 직접 알려달라고 하기 전에는 절대 말하지 마라): " + (cur.r.model || cur.r.corrected)) +
     "\n\n학습자의 질문에 아주 쉬운 한국어로 짧게 답하라. 마크다운 기호는 쓰지 마라. 학습자가 정답을 직접 알려달라고 요청했을 때만 정답을 알려주고, 그때는 gaveAnswer를 true로 한다. 그 외에는 힌트와 쉬운 설명으로 스스로 찾게 돕는다. 필요하면 왜 그렇게 쓰는지, 언제 어떻게 쓰는지도 함께 설명한다. JSON으로만 답하라: {\"answer\":\"답변\",\"gaveAnswer\":true 또는 false}\n\n[대화]\n";
-  const convo = cur.qa.map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
+  const convo = cur.qa.filter(m => m.role !== "dict").map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
   try{
     const r = await sample.json(fill(ctx + convo));
     cur.qa.push({role:"assistant", content:r.answer});
@@ -1810,34 +1824,41 @@ $("vnew").addEventListener("keydown", e => { if(e.key === "Enter") $("vadd").cli
 $("vfind").addEventListener("input", renderVocab);
 
 /* ---- 단어사전 ---- */
+async function dictFetch(w){
+  const isKo = /[가-힣]/.test(w);
+  const r = await ask(isKo
+      ? `한국어 "${w}"에 해당하는 자연스러운 영어 표현을 1~3개 알려줘. 각 후보 표현이 어떤 상황에서 쓰이는지도 간략히 1구절로 적어라. JSON:\n{"word":"${w}","pron":"","pos":"품사(한국어)","meanings":[{"expr":"영어 표현 ({PRON})","use":"어느 상황에 쓰는지 짧게(예: 편한 사이, 공식적인 자리, 움직이는 걸 볼 때)"}]}`
+      : `사전에서 영어 단어/표현 "${w}"를 찾아 한국어 뜻과 어느 상황에 쓰이는지 간략히 알려줘. JSON:\n{"word":"표제어(영어)","pron":"{PRON}","pos":"품사(한국어)","meanings":[{"expr":"한국어 뜻","use":"어느 상황에 쓰는지 짧게"}]}\n간결하게 답하고 오타로 보이면 가장 가까운 단어로 찾는다.`);
+  return {w, r, isKo};
+}
+function dictNode(d){
+  const r = d.r, w = d.w, out = el("div");
+  const hd = el("div",null,"dh"); hd.appendChild(el("b",r.word || w)); hd.appendChild(el("span",[r.pron,r.pos].filter(Boolean).join(" · "),"muted")); out.appendChild(hd);
+  (r.meanings||[]).forEach((m,i) => {
+    const row = el("div", null, "dm");
+    if(typeof m === "string"){ row.textContent = (i+1)+". "+m; }
+    else {
+      row.appendChild(el("span", (i+1)+". "+(m.expr||"")));
+      if(m.use) row.appendChild(el("span", " — " + m.use, "muted"));
+    }
+    out.appendChild(row);
+  });
+  if(!d.isKo){
+    const br = el("div", null, "cbtn"); br.style.marginTop = "6px";
+    const sp = el("button", "🔊", "ghost"); sp.onclick = () => speak(r.word || w, 0.9);
+    const sv = el("button", "📒 단어장에 저장", "ghost"), sm = el("div", null, "muted");
+    sv.onclick = async () => { sv.disabled = true; sm.replaceChildren(el("span", "정리하는 중…")); const res = await addWord(r.word || w, ""); sm.replaceChildren(resultNode(res)); sv.disabled = false; };
+    br.append(sp, sv); out.append(br, sm);
+  }
+  return out;
+}
 async function lookup(){
   const w = $("word").value.trim();
   if(!w || !sample) return;
   const out = $("dictOut"); out.className="muted"; out.textContent = "찾는 중…";
   $("lookup").disabled = true;
-  try{
-    const isKo = /[가-힣]/.test(w);
-    const r = await ask(isKo
-      ? `한국어 "${w}"에 해당하는 자연스러운 영어 표현을 1~3개 알려줘. 각 후보 표현이 어떤 상황에서 쓰이는지도 간략히 1구절로 적어라. JSON:\n{"word":"${w}","pron":"","pos":"품사(한국어)","meanings":[{"expr":"영어 표현 ({PRON})","use":"어느 상황에 쓰는지 짧게(예: 편한 사이, 공식적인 자리, 움직이는 걸 볼 때)"}]}`
-      : `사전에서 영어 단어/표현 "${w}"를 찾아 한국어 뜻과 어느 상황에 쓰이는지 간략히 알려줘. JSON:\n{"word":"표제어(영어)","pron":"{PRON}","pos":"품사(한국어)","meanings":[{"expr":"한국어 뜻","use":"어느 상황에 쓰는지 짧게"}]}\n간결하게 답하고 오타로 보이면 가장 가까운 단어로 찾는다.`);
-    out.className=""; out.replaceChildren();
-    const hd = el("div",null,"dh"); hd.appendChild(el("b",r.word)); hd.appendChild(el("span",[r.pron,r.pos].filter(Boolean).join(" · "),"muted")); out.appendChild(hd);
-    (r.meanings||[]).forEach((m,i) => {
-      const row = el("div", null, "dm");
-      if(typeof m === "string"){ row.textContent = (i+1)+". "+m; }
-      else {
-        row.appendChild(el("span", (i+1)+". "+(m.expr||"")));
-        if(m.use) row.appendChild(el("span", " — " + m.use, "muted"));
-      }
-      out.appendChild(row);
-    });
-    if(!isKo){
-      const sv = el("button", "📒 단어장에 저장", "ghost sm"), sm = el("div", null, "muted");
-      sv.onclick = async () => { sv.disabled = true; sm.replaceChildren(el("span", "정리하는 중…")); const res = await addWord(r.word || w, ""); sm.replaceChildren(resultNode(res)); sv.disabled = false; };
-      out.append(sv, sm);
-    }
-    wrapWords(out);
-  }catch(e){ out.textContent = "단어를 찾지 못했어요. 다시 시도해 주세요."; }
+  try{ const d = await dictFetch(w); out.className=""; out.replaceChildren(dictNode(d)); wrapWords(out); }
+  catch(e){ out.textContent = "단어를 찾지 못했어요. 다시 시도해 주세요."; }
   finally{ $("lookup").disabled = false; }
 }
 $("lookup").onclick = lookup;
@@ -1887,7 +1908,7 @@ function setLang(code){
   try{ localStorage.setItem("app:lang", code); }catch(e){}
   KEY = L.ek + ":entries"; FK = L.ek + ":folders"; VK = L.ek + ":vocab"; LC = code;
   document.title = "HERO"; $("ttl").textContent = L.name + " 문장 학습";
-  $("word").placeholder = L.name + " 또는 한국어"; $("qa").placeholder = "궁금한 걸 물어보세요";
+  $("word").placeholder = L.name + " 또는 한국어"; $("qa").placeholder = "질문이나 단어 입력";
   $("langSel").value = code;
   clearAll(); applyDir(dir, false); $("word").value = ""; $("dictOut").replaceChildren();
   folders = loadFolders(); sortFolders(); curSel = "base"; openIds.clear(); Object.keys(pageOf).forEach(k => delete pageOf[k]);
