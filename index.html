@@ -126,6 +126,8 @@ body.ws main{padding-bottom:190px}
 .genrow select.ctl{flex:0 1 auto;min-width:0;padding:0 20px 0 10px;text-overflow:ellipsis;background-position:calc(100% - 13px) 18px,calc(100% - 8px) 18px}
 .genrow #lvlSel{width:112px}.genrow #topicSel{width:92px}
 .genrow #genSent{flex:1 1 auto;margin-left:6px;padding:0 8px;font-size:14.5px;font-weight:700;color:var(--accink);background:var(--acc);border-color:var(--acc);box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 35%,transparent)}
+.lvst{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvdir{flex:none;white-space:nowrap;margin:0 0 0 auto;padding:4px 10px;font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--acc)}
 .lvnote{margin-left:auto;cursor:pointer;font-size:18px;line-height:1;padding:3px 7px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 #lvNotes{margin:0 0 12px;font-size:13.5px}
 .mrow{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:16px}
@@ -232,17 +234,14 @@ body.ws main{padding-bottom:190px}
 <div class="tabsw"><nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="th on" aria-label="홈" title="홈"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-6h3v6h5v-9h2.7z"/></svg></button><button type="button" data-tab="vocab">단어장</button><button type="button" data-tab="arch">보관함</button><button type="button" data-tab="set">설정</button></nav></div>
 <div class="tabp" id="tab-home">
 <div class="lvbar" id="lvBar"></div>
+<div hidden><button id="dirBtn" type="button" class="lvdir" title="한국어와 외국어 입력 방향 바꾸기">한국어 → 영어</button></div>
 <div class="stepper" id="stepper"><button type="button" data-s="1" class="on"><b>1</b>문장 쓰기</button><button type="button" data-s="2"><b>2</b>해설·질문</button><button type="button" data-s="3"><b>3</b>다시 도전</button><button type="button" data-s="4"><b>4</b>정답·듣기</button></div>
 <p class="lead" id="lead">한국어 문장을 적고 영어로 번역해 보세요. 정답은 바로 알려드리지 않고, 스스로 찾도록 안내해 드릴게요.</p>
 
 
 
 <section class="card stg" id="stage1">
-<div class="step">1단계</div>
-<div class="hrow"><h2>문장 쓰고 번역하기</h2>
-  <div class="hctl srow"><button id="dirBtn" type="button" class="ctl" title="한국어와 외국어 입력 방향 바꾸기">한→영</button></div>
-</div>
-<div class="srow genrow">
+<div class="srow genrow" style="margin-top:0">
   <select id="lvlSel" class="ctl" aria-label="난이도">
     <option value="">내 레벨</option>
     <option value="Lv.1 왕초급1">Lv.1 왕초급1</option>
@@ -288,14 +287,12 @@ body.ws main{padding-bottom:190px}
 </section>
 
 <section class="card stg" id="stage2" hidden>
-<div class="step">2단계</div><h2>해설과 질문</h2>
 <p class="muted" style="margin:0 0 8px;font-size:12.5px">💡 해설 속 단어를 누르거나 길게 눌러 선택하면 단어장에 담을 수 있어요.</p>
 <div id="exOut" class="muted">검사하기를 누르면 여기에 해설이 나와요.</div>
 <div class="snav"><button type="button" class="ghost" data-go="1">‹ 이전</button><button type="button" class="nx" data-go="3">다음: 다시 도전하기 ›</button></div>
 </section>
 
 <section class="card stg" id="stage3" hidden>
-<div class="step">3단계</div><h2>다시 도전하기</h2>
 <p class="muted" style="margin:0 0 8px">해설을 읽고 올바른 문장을 직접 다시 써 보세요.</p>
 <div id="retrySrc" class="gbox" hidden><div class="gh" id="retrySrcLabel" style="margin-top:0">📝 번역할 문장</div><div id="retrySrcText" style="font-weight:600;margin-top:2px"></div></div>
 <textarea id="retry" placeholder="올바른 영어 문장을 다시 입력"></textarea>
@@ -305,7 +302,6 @@ body.ws main{padding-bottom:190px}
 </section>
 
 <section class="card stg" id="stage4" hidden>
-<div class="step">4단계</div><h2>정답 확인 및 듣기</h2>
 <div class="subbox">
   <div class="subhead">📝 정답 확인</div>
   <div id="ansIdle" class="muted">문장을 검사한 뒤 원할 때 정답을 확인할 수 있어요.</div>
@@ -1507,6 +1503,7 @@ function renderLvInfo(){
 }
 const mPass = m => m.res.filter(x => m.type === "up" ? x >= 80 : x > 60).length;
 const mIcon = (m, sc) => sc === undefined ? "⬜" : ((m.type === "up" ? sc >= 80 : sc > 60) ? "✅" : "❌");
+const DIRBTN = $("dirBtn");
 function renderLv(){
   const b = $("lvBar"); b.replaceChildren();
   const pill = el("span", "🏅 " + prog.my + " ▾", "lvpill"); pill.onclick = () => { showTab("set"); showSet("match"); };
@@ -1514,11 +1511,9 @@ function renderLv(){
   const n = prog.recent.length, bits = [];
   if(curLv() !== prog.my) bits.push("연습 단계: " + curLv() + " (기록 미반영)");
   if(prog.match) bits.push(prog.match.type === "up" ? "⚔️ 승급전 진행 중" : "🛡️ 강등방어전 진행 중");
-  else bits.push(n ? "최근 " + n + "/20문장 평균 " + avgOf(prog.recent) + "점" : "아직 기록이 없어요");
-  b.appendChild(el("span", bits.join(" · ")));
-  const nb = el("span", "📓", "lvnote"); nb.title = "레벨별 핵심 문법 노트"; nb.setAttribute("role", "button");
-  nb.onclick = () => { showTab("set"); showSet("gram"); };
-  b.appendChild(nb);
+  else bits.push(n ? n + "/20 · 평균 " + avgOf(prog.recent) + "점" : "아직 기록이 없어요");
+  b.appendChild(el("span", bits.join(" · "), "lvst"));
+  b.appendChild(DIRBTN);
   if(prog.match){
     const m = prog.match, row = el("div", null, "mrow"), ps = mPass(m), fl = m.res.length - ps;
     row.appendChild(el("span", m.type === "up" ? "승급전" : "방어전", "mlabel"));
@@ -1890,7 +1885,7 @@ function applyDir(nextDir, swapText){
   try{ localStorage.setItem("app:dir", dir); }catch(e){}
   if(swapText){ const tmp = $("ko").value; $("ko").value = $("en").value; $("en").value = tmp; fitAllBoxes(); }
   const isE2K = dir === "en2ko";
-  $("dirBtn").textContent = isE2K ? (L.name[0] + "→한") : ("한→" + L.name[0]);
+  { const fn = L.name.replace(/\(.*\)/, ""); $("dirBtn").textContent = (isE2K ? fn + " → 한국어" : "한국어 → " + fn); }
   $("srcBox").className = "fb " + (isE2K ? "en" : "ko");
   $("enBox").className = "fb " + (isE2K ? "ko" : "en");
   $("srcLabel").textContent = isE2K ? (L.flag + " " + L.name + " 문장") : "🇰🇷 한국어 문장";
