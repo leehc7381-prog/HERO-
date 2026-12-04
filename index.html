@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HERO</title>
-<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141a19" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d9d3c7">
+
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -286,13 +286,32 @@ body.ws main{padding-bottom:190px}
 .hidebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .hidebar button{margin:0;padding:8px 0;font-size:13px;font-weight:700;border-radius:10px;background:var(--card);color:var(--sub);border:1px solid var(--line)}
 .hidebar button.on{background:var(--hl);color:var(--acc);border-color:var(--acc)}
-#vlist.hw .vw:not(.peek),#vlist.hm .vmn:not(.peek){color:transparent!important;background:color-mix(in srgb,var(--sub) 28%,transparent);border-radius:6px;cursor:pointer;user-select:none}
-#vlist.hw .vw:not(.peek) *,#vlist.hm .vmn:not(.peek) *{color:transparent!important;background:transparent}
-#vlist.hw .vw.peek,#vlist.hm .vmn.peek{cursor:pointer;background:var(--hl);border-radius:6px}
+#vlist .vkt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+#vlist .vl1{display:block;font-size:16px}
+#vlist .vl1 .badge{margin-left:8px}
+#vlist .vl2{display:block;color:var(--sub);font-size:14px;font-weight:500}
+#vlist .msk{border-radius:6px;-webkit-tap-highlight-color:transparent}
+#vlist.hw .vw:not(.peek),#vlist.hm .vmn:not(.peek){cursor:pointer;user-select:none;background:linear-gradient(var(--mk),var(--mk)) left center/var(--mw) 1.15em no-repeat}
+#vlist.hw .vw:not(.peek) *,#vlist.hm .vmn:not(.peek),#vlist.hm .vmn:not(.peek) *{color:transparent!important}
+#vlist .vw{--mw:9.5em;--mk:color-mix(in srgb,var(--ink) 22%,transparent)}
+#vlist .vmn{--mw:13em;--mk:color-mix(in srgb,var(--sub) 22%,transparent)}
+#vlist .vm.vmn{--mw:13em}
+#vlist.hw .vw.peek,#vlist.hm .vmn.peek{cursor:pointer;background:var(--hl)}
 .guide h3{font-size:15px;margin:14px 0 4px}
 .guide h3:first-child{margin-top:0}
 .guide p,.guide li{font-size:14px}
 @keyframes pb{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap"><style id="paper-theme">
+html:root{--bg:#d9d3c7 !important;--card:#ebe7de !important;--ink:#45413b !important;--sub:#807a70 !important;--line:#cdc6b8 !important;--acc:#6f7f8f !important;--accink:#f7f5f0 !important;--ok:#62866a !important;--bad:#b06a5f !important;--hl:#e0e2de !important;color-scheme:light!important}
+html,body{background-color:var(--bg)!important}
+body{min-height:100vh;background-attachment:fixed}
+body{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .18  0 0 0 .16 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='turbulence' baseFrequency='.012 .35' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .14  0 0 0 .07 -.02'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>")}
+.card,.tabs,.stepper button,.chips button,.lvdir,.chat{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .18  0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='turbulence' baseFrequency='.012 .35' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .14  0 0 0 .05 -.02'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");background-color:var(--card)}
+.tabs button.on{background:rgba(255,255,255,.35)!important;color:var(--ink)!important}
+.stepper button.on{background-color:var(--hl)!important}
+.card{border-style:solid;border-color:rgba(70,65,55,.18);box-shadow:0 1px 2px rgba(60,55,45,.10)} #ttl{font-family:"Nanum Pen Script","Gowun Dodum",sans-serif!important;font-size:38px!important} .step,.gname,h2{letter-spacing:.01em} textarea,input[type=text]{background:rgba(250,248,242,.6)!important}
+.cin textarea{background:transparent!important}
 </style>
 </head>
 <body>
@@ -418,6 +437,7 @@ body.ws main{padding-bottom:190px}
 <div class="fline"><input type="text" id="vfind" placeholder="저장한 단어 중에서 찾기"></div>
 <div class="hidebar"><button type="button" id="hideW">단어 모두 가리기</button><button type="button" id="hideM">뜻 모두 가리기</button></div>
 <div id="vlist" class="muted" style="margin-top:8px"></div>
+<div id="vpager" class="srow" style="justify-content:center;gap:12px;margin-top:10px" hidden></div>
 </details>
 </div>
 
@@ -1939,6 +1959,7 @@ function renderDone(every){
     r.append(t, sp, back); box.appendChild(r);
   });
 }
+const V_PAGE = 20; let vPage = 0;
 let hideW = false, hideM = false;
 try{ hideW = localStorage.getItem("v:hideW") === "1"; hideM = localStorage.getItem("v:hideM") === "1"; }catch(e){}
 function applyHide(){
@@ -1965,13 +1986,14 @@ function renderVocab(){
   box.replaceChildren();
   if(!items.length){ box.className = "muted"; box.textContent = all.length ? "찾는 단어가 없어요." : "아직 단어가 없어요."; return; }
   box.className = "";
-  items.forEach(x => {
+  const pages = Math.max(1, Math.ceil(items.length / V_PAGE)); if(vPage >= pages) vPage = pages - 1; if(vPage < 0) vPage = 0;
+  items.slice(vPage * V_PAGE, vPage * V_PAGE + V_PAGE).forEach(x => {
     const r = mk("details", {className:"row"}); r.open = vOpen.has(x.id);
     r.addEventListener("toggle", () => { r.open ? vOpen.add(x.id) : vOpen.delete(x.id); });
     const k = el("summary", null, "k"), kt = el("span");
-    const ww = el("span", x.w, "vw msk"); kt.appendChild(ww);
-    if(x.pos) kt.appendChild(el("span", x.pos, "badge"));
-    if(x.meaning){ kt.appendChild(el("span", " · ", "e")); kt.appendChild(el("span", x.meaning, "e vmn msk")); }
+    kt.className = "vkt";
+    const l1 = el("span", null, "vl1 vw msk"); l1.appendChild(el("span", x.w, "vword")); if(x.pos) l1.appendChild(el("span", x.pos, "badge")); kt.appendChild(l1);
+    if(x.meaning) kt.appendChild(el("span", x.meaning, "vl2 vmn msk"));
     k.appendChild(kt); r.appendChild(k);
     if(x.pron) r.appendChild(el("div", x.pron, "e"));
     if(x.meaning) r.appendChild(el("div", x.meaning, "vm vmn msk"));
@@ -1992,6 +2014,12 @@ function renderVocab(){
     br.append(sw, mb, dl); r.appendChild(br); box.appendChild(r);
   });
   wrapWords(box); applyHide();
+  const pg = $("vpager"); pg.replaceChildren(); pg.hidden = pages <= 1;
+  if(pages > 1){
+    const pv = el("button", "‹ 이전", "ctl"); pv.disabled = vPage === 0; pv.onclick = () => { vPage--; renderVocab(); $("vbox").scrollIntoView({block:"start"}); };
+    const nx = el("button", "다음 ›", "ctl"); nx.disabled = vPage >= pages - 1; nx.onclick = () => { vPage++; renderVocab(); $("vbox").scrollIntoView({block:"start"}); };
+    pg.append(pv, el("span", (vPage + 1) + " / " + pages, "muted"), nx);
+  }
 }
 $("wx").onclick = closeSheet;
 $("wadd").onclick = async () => {
@@ -2011,7 +2039,7 @@ $("vadd").onclick = async () => {
   $("vadd").disabled = false;
 };
 $("vnew").addEventListener("keydown", e => { if(e.key === "Enter") $("vadd").click(); });
-$("vfind").addEventListener("input", renderVocab);
+$("vfind").addEventListener("input", () => { vPage = 0; renderVocab(); });
 
 /* ---- 단어사전 ---- */
 async function dictFetch(w){
