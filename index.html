@@ -240,6 +240,32 @@ body.ws main{padding-bottom:190px}
 .spd{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
 .spd button{margin:0;padding:5px 9px;border-radius:99px;background:transparent;color:var(--sub);font-size:12.5px;font-weight:700}
 .spd button.on{background:var(--hl);color:var(--acc)}
+.vchips{grid-template-columns:1fr 1fr 1fr}
+.vchips button{padding:8px 4px;font-size:13px}
+.fc{perspective:1200px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fci{position:relative;min-height:300px;transition:transform .45s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d}
+.fc.flip .fci{transform:rotateY(180deg)}
+.fcf,.fcb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.fcb{transform:rotateY(180deg);overflow-y:auto}
+.fcw{font-size:32px;font-weight:800;line-height:1.2;word-break:break-word}
+.fcp{color:var(--sub);font-size:14px}
+.fcm{font-size:19px;font-weight:700}
+.fce{font-size:14.5px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);width:100%}
+.fce .muted{font-size:13px}
+.fct{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:var(--sub)}
+.fcs{position:absolute;top:12px;right:12px;margin:0;width:38px;height:38px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:16px}
+.fcbar{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-size:13px;color:var(--sub)}
+.fcbtns{display:flex;gap:8px;margin:12px 0 18px}
+.fcbtns button{flex:1;margin:0;padding:14px 0;border-radius:14px;font-size:15px}
+.fcbtns .ghost{flex:0 0 38%}
+.fcempty{text-align:center;padding:40px 16px}
+.fcempty .pe{font-size:44px}
+.drow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.drow:first-child{border-top:0}
+.drow .dw{flex:1;min-width:0}
+.drow .dw b{font-size:15px}
+.drow .dw span{color:var(--sub);font-size:13.5px}
+.drow button{margin:0;padding:5px 10px;font-size:12.5px}
 .guide h3{font-size:15px;margin:14px 0 4px}
 .guide h3:first-child{margin-top:0}
 .guide p,.guide li{font-size:14px}
@@ -356,6 +382,14 @@ body.ws main{padding-bottom:190px}
 </div>
 
 <div class="tabp" id="tab-vocab" hidden>
+<div class="chips vchips" id="vChips"><button type="button" data-v="card" class="on">🃏 카드 학습</button><button type="button" data-v="list">📒 단어장 <span id="vcnt2">0</span></button><button type="button" data-v="done">✅ 학습 완료 <span id="vdcnt">0</span></button></div>
+<div class="vp" id="vp-card">
+<div id="fcWrap"></div>
+</div>
+<div class="vp" id="vp-done" hidden>
+<section class="card"><div class="muted" style="font-size:12.5px;margin-bottom:6px">공부를 마친 단어예요. ‘다시 학습’을 누르면 카드 학습으로 돌아가요.</div><div id="vdone"></div></section>
+</div>
+<div class="vp" id="vp-list" hidden>
 <details class="card box" id="vbox" open>
 <summary><span>📒 단어장<span class="cnt" id="vcnt">0</span></span></summary>
 <p class="muted" style="margin:10px 0 0;font-size:12.5px">해설이나 예문 속 단어를 누르거나 길게 눌러 선택하면 여기에 담을 수 있어요.</p>
@@ -364,6 +398,7 @@ body.ws main{padding-bottom:190px}
 <div class="fline"><input type="text" id="vfind" placeholder="저장한 단어 중에서 찾기"></div>
 <div id="vlist" class="muted" style="margin-top:8px"></div>
 </details>
+</div>
 
 </div>
 
@@ -699,6 +734,7 @@ function showTab(t){
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll(".tabp").forEach(p => { p.hidden = p.id !== "tab-" + t; });
   if(t === "home") fitAllBoxes();
+  if(t === "vocab" && !$("vp-card").hidden) renderCard();
   window.scrollTo({top:0});
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1766,7 +1802,7 @@ async function addWord(raw, ctx){
   return {status: r ? "ok" : "bare", item};
 }
 function openVocab(id){
-  closeSheet(); showTab("vocab"); $("vbox").open = true; vOpen.add(id); $("vfind").value = ""; renderVocab();
+  closeSheet(); showTab("vocab"); showV("list"); $("vbox").open = true; vOpen.add(id); $("vfind").value = ""; renderVocab();
 }
 function resultNode(res, noOpen){
   const d = el("div");
@@ -1808,8 +1844,64 @@ function renderVmini(all){
   });
 }
 $("vmall").onclick = () => showTab("vocab");
+/* ---- 카드 학습 ---- */
+let fcQ = [], fcCur = null, fcSeen = 0;
+function showV(v){
+  document.querySelectorAll("#vChips button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".vp").forEach(x => { x.hidden = x.id !== "vp-" + v; });
+  if(v === "card") renderCard();
+}
+document.querySelectorAll("#vChips button").forEach(b => b.onclick = () => showV(b.dataset.v));
+function fcShuffle(){
+  const ids = loadV().filter(x => !x.done).map(x => x.id);
+  for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  if(fcCur && ids.length > 1 && ids[0] === fcCur) ids.push(ids.shift());
+  fcQ = ids;
+}
+function fcNext(){
+  const live = new Set(loadV().filter(x => !x.done).map(x => x.id));
+  fcQ = fcQ.filter(id => live.has(id));
+  if(!fcQ.length) fcShuffle();
+  fcCur = fcQ.shift() || null; fcSeen++; renderCard();
+}
+function renderCard(){
+  const w = $("fcWrap"); w.replaceChildren();
+  const act = loadV().filter(x => !x.done);
+  if(!act.length){
+    const e = el("div", null, "card fcempty"); e.appendChild(el("div", loadV().length ? "🎉" : "🃏", "pe"));
+    e.appendChild(el("h3", loadV().length ? "모든 단어를 공부했어요!" : "아직 공부할 단어가 없어요"));
+    e.appendChild(el("p", loadV().length ? "‘학습 완료’에서 다시 학습할 단어를 골라 보세요." : "해설 속 단어를 누르거나 단어찾기로 단어를 담으면 카드로 공부할 수 있어요.", "muted"));
+    w.appendChild(e); return;
+  }
+  let x = act.find(y => y.id === fcCur);
+  if(!x){ fcCur = null; fcQ = fcQ.filter(id => act.some(y => y.id === id)); if(!fcQ.length) fcShuffle(); fcCur = fcQ.shift(); x = act.find(y => y.id === fcCur) || act[0]; fcCur = x.id; }
+  const bar = el("div", null, "fcbar"); bar.appendChild(el("span", "공부할 단어 " + act.length + "개")); bar.appendChild(el("span", "카드를 누르면 뜻이 보여요")); w.appendChild(bar);
+  const c = el("div", null, "fc"), inn = el("div", null, "fci"), f = el("div", null, "fcf"), b = el("div", null, "fcb");
+  f.appendChild(el("div", x.w, "fcw")); if(x.pron || x.pos) f.appendChild(el("div", [x.pron, x.pos].filter(Boolean).join(" · "), "fcp"));
+  f.appendChild(el("div", "탭해서 뜻 보기", "fct"));
+  const sp = el("button", "🔊", "fcs"); sp.title = "발음 듣기"; sp.onclick = e => { e.stopPropagation(); speak(x.w, 0.9); }; f.appendChild(sp);
+  b.appendChild(el("div", x.w, "fcp")); b.appendChild(el("div", x.meaning || "뜻이 아직 없어요", "fcm"));
+  if(x.ex && x.ex.length){ const ex = x.ex[0], d = el("div", null, "fce"); d.appendChild(el("div", ex.fl)); if(ex.ko) d.appendChild(el("div", ex.ko, "muted")); b.appendChild(d); }
+  inn.append(f, b); c.appendChild(inn); c.onclick = () => c.classList.toggle("flip"); w.appendChild(c);
+  const btns = el("div", null, "fcbtns");
+  const nx = el("button", "다음 카드 ›", "ghost"); nx.onclick = fcNext;
+  const dn = el("button", "✅ 공부 완료"); dn.onclick = () => { const all = loadV(), it = all.find(y => y.id === x.id); if(it){ it.done = true; it.doneT = Date.now(); saveV(all); } renderVocab(); fcNext(); };
+  btns.append(nx, dn); w.appendChild(btns);
+}
+function renderDone(every){
+  const d = (every || loadV()).filter(x => x.done).sort((a, b) => (b.doneT || 0) - (a.doneT || 0)), box = $("vdone");
+  $("vdcnt").textContent = d.length; box.replaceChildren();
+  if(!d.length){ box.appendChild(el("div", "아직 학습을 마친 단어가 없어요.", "muted")); return; }
+  d.forEach(x => {
+    const r = el("div", null, "drow"), t = el("div", null, "dw");
+    t.appendChild(el("b", x.w)); if(x.meaning) t.appendChild(el("span", " · " + x.meaning));
+    const sp = el("button", "🔊", "ghost"); sp.onclick = () => speak(x.w, 0.9);
+    const back = el("button", "다시 학습", "ghost"); back.onclick = () => { const all = loadV(), it = all.find(y => y.id === x.id); if(it){ delete it.done; delete it.doneT; saveV(all); } renderVocab(); };
+    r.append(t, sp, back); box.appendChild(r);
+  });
+}
 function renderVocab(){
-  const all = loadV(), box = $("vlist"); $("vcnt").textContent = all.length; renderVmini(all);
+  const every = loadV(), all = every.filter(x => !x.done), box = $("vlist"); $("vcnt").textContent = all.length; $("vcnt2").textContent = all.length; renderVmini(all); renderDone(every);
   const q = $("vfind").value.trim().toLowerCase();
   const items = q ? all.filter(x => (x.w + " " + (x.meaning || "")).toLowerCase().includes(q)) : all;
   box.replaceChildren();
