@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HERO</title>
 <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#141a19" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
 <link rel="icon" href="icon-192.png">
 <style>
 :root{color-scheme:light dark;--bg:#f6f5f1;--card:#fff;--ink:#1f1d1a;--sub:#6b665e;--line:#e4e0d8;--acc:#2f6fed;--accink:#fff;--ok:#1d8a4e;--bad:#c4382f;--hl:#eef3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171614;--card:#222120;--ink:#f1eee8;--sub:#a49e94;--line:#34322f;--acc:#6f9bff;--accink:#10131a;--ok:#4cc585;--bad:#ff7d73;--hl:#232b3d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#171614;--card:#222120;--ink:#f1eee8;--sub:#a49e94;--line:#34322f;--acc:#6f9bff;--accink:#10131a;--ok:#4cc585;--bad:#ff7d73;--hl:#232b3d;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a19;--card:#1e2725;--ink:#eef3f0;--sub:#9aaaa4;--line:#2e3a37;--acc:#7dd8b0;--accink:#0f1a16;--ok:#5fd08f;--bad:#ff7d73;--hl:#1f3a31;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a19;--card:#1e2725;--ink:#eef3f0;--sub:#9aaaa4;--line:#2e3a37;--acc:#7dd8b0;--accink:#0f1a16;--ok:#5fd08f;--bad:#ff7d73;--hl:#1f3a31;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:20px 16px 84px}
@@ -213,11 +213,17 @@ body.ws main{padding-bottom:190px}
 .chatlog:empty{display:none}
 .chatlog .qm{font-size:14.5px}
 .chatlog{padding:4px 2px 0}
-.chtop{display:flex;justify-content:flex-end}
-.chtop button{margin:0 0 4px}
+.chtop{display:flex;justify-content:center;margin:2px 0 8px}
+.chtop button{margin:0;padding:4px 8px;background:transparent;color:var(--sub);font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.qm.wait{display:inline-block;min-width:60%}
+.wrow2{display:flex;align-items:center;gap:8px;color:var(--sub)}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--acc) 25%,transparent);border-top-color:var(--acc);animation:spn .8s linear infinite;flex:none}
+@keyframes spn{to{transform:rotate(360deg)}}
+.stopl{margin:6px 0 0;padding:0;background:transparent;color:var(--acc);font-size:14px;font-weight:600}
 .cin{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:30px;background:var(--bg)}
 .cin:focus-within{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
-.cin textarea{flex:1;min-width:0;height:auto;min-height:0;max-height:120px;border:0;background:transparent;padding:8px 2px;resize:none;font-size:15.5px;line-height:1.45;overflow-y:auto}
+.cin textarea{flex:1;min-width:0;height:auto;min-height:0;max-height:120px;border:0;background:transparent;padding:8px 2px;resize:none;font-size:15.5px;line-height:1.45;overflow-y:hidden;scrollbar-width:none}
+.cin textarea::-webkit-scrollbar{display:none}
 .cin textarea:focus{outline:none}
 .cin button{flex:none;width:42px;height:42px;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .cin button svg{width:22px;height:22px;fill:currentColor}
@@ -332,8 +338,8 @@ body.ws main{padding-bottom:190px}
 
 <section class="chat" id="chatBox">
 <span id="chatMode" hidden></span>
-<div class="chtop" id="chatTop" hidden><button type="button" id="qaNew" class="ghost sm">🗑 대화 지우기</button></div>
 <div id="qaLog" class="chatlog"></div>
+<div class="chtop" id="chatTop" hidden><button type="button" id="qaNew">대화 지우기</button></div>
 <div class="cin"><textarea id="qa" rows="1" placeholder="질문이나 단어 입력"></textarea><button type="button" id="qaMic" class="cic" aria-label="말로 질문하기" title="말로 질문하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button id="askBtn" class="snd" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></div>
 </section>
 
@@ -353,9 +359,9 @@ body.ws main{padding-bottom:190px}
 <details class="card box" id="vbox" open>
 <summary><span>📒 단어장<span class="cnt" id="vcnt">0</span></span></summary>
 <p class="muted" style="margin:10px 0 0;font-size:12.5px">해설이나 예문 속 단어를 누르거나 길게 눌러 선택하면 여기에 담을 수 있어요.</p>
-<div class="fline"><input type="text" id="vnew" placeholder="단어 직접 추가"><button id="vadd">추가</button></div>
+<div class="fline"><input type="text" id="vnew" placeholder="🔎 단어찾기 (영어 또는 한국어)"><button id="vadd">검색</button></div>
 <div id="vmsg" class="muted" style="margin-top:6px"></div>
-<div class="fline"><input type="text" id="vfind" placeholder="단어장에서 찾기"></div>
+<div class="fline"><input type="text" id="vfind" placeholder="저장한 단어 중에서 찾기"></div>
 <div id="vlist" class="muted" style="margin-top:8px"></div>
 </details>
 
@@ -1273,7 +1279,7 @@ function fitBox(el){
 }
 function fitAllBoxes(){ ["ko","en","retry"].forEach(id => fitBox($(id))); }
 ["ko","en","retry"].forEach(id => $(id).addEventListener("input", () => fitBox($(id))));
-function fitQa(){ const t = $("qa"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; t.parentNode.classList.toggle("has", !!t.value.trim()); }
+function fitQa(){ const t = $("qa"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; t.style.overflowY = t.scrollHeight > 120 ? "auto" : "hidden"; t.parentNode.classList.toggle("has", !!t.value.trim()); }
 $("qaNew").onclick = () => {
   if(cur){ cur.qa = []; saveCur(); } else freeQA = [];
   renderQA();
@@ -1405,56 +1411,57 @@ function renderQA(){
   wrapWords(log); log.scrollTop = log.scrollHeight;
 }
 const isWordQ = q => !/[?？]/.test(q) && /^[A-Za-zÀ-ÿ'’\- ]+$/.test(q) && q.trim().split(/\s+/).length <= 3;
+let qaTok = 0;
+function waitBubble(label, onStop){
+  const w = el("div", null, "qm ai wait");
+  const row = el("div", null, "wrow2"); row.appendChild(el("span", null, "spin")); row.appendChild(el("span", label));
+  const st = el("button", "그만하기", "stopl"); st.type = "button";
+  st.onclick = () => { qaTok++; $("askBtn").disabled = false; onStop(); };
+  w.append(row, st); $("qaLog").appendChild(w); $("qaLog").scrollTop = $("qaLog").scrollHeight;
+  return w;
+}
+function qaFail(q, msg){ $("qa").value = q; fitQa(); renderQA(); $("qaLog").appendChild(el("div", msg, "muted")); $("askBtn").disabled = false; }
 async function askDict(q){
-  const list = cur ? (cur.qa = cur.qa || []) : freeQA;
-  $("qa").value = ""; fitQa(); renderQA();
-  $("qaLog").appendChild(el("div", q, "qm me")); const wait = el("div","사전에서 찾는 중…","qm ai muted"); $("qaLog").appendChild(wait); $("qaLog").scrollTop = $("qaLog").scrollHeight;
+  const list = cur ? (cur.qa = cur.qa || []) : freeQA, tok = ++qaTok;
+  $("qa").value = ""; fitQa(); renderQA(); $("chatTop").hidden = false;
+  $("qaLog").appendChild(el("div", q, "qm me"));
+  waitBubble("사전에서 찾는 중이에요…", () => { $("qa").value = q; fitQa(); renderQA(); });
   $("askBtn").disabled = true;
-  try{ const d = await dictFetch(q); list.push({role:"dict", w:d.w, r:d.r, isKo:d.isKo}); if(cur) saveCur(); renderQA(); }
-  catch(e){ wait.textContent = "단어를 찾지 못했어요. 다시 시도해 주세요."; $("qa").value = q; fitQa(); }
-  $("askBtn").disabled = false;
+  try{ const d = await dictFetch(q); if(tok !== qaTok) return; list.push({role:"dict", w:d.w, r:d.r, isKo:d.isKo}); if(cur) saveCur(); $("askBtn").disabled = false; renderQA(); }
+  catch(e){ if(tok === qaTok) qaFail(q, "단어를 찾지 못했어요. 다시 시도해 주세요."); }
 }
-async function askFree(q){
-  freeQA.push({role:"user", content:q}); $("qa").value = ""; fitQa();
-  renderQA(); const wait = el("div","생각하는 중…","qm ai muted"); $("qaLog").appendChild(wait); $("qaLog").scrollTop = $("qaLog").scrollHeight;
+async function askChat(q){
+  const c = cur, list = c ? (c.qa = c.qa || []) : freeQA, tok = ++qaTok;
+  list.push({role:"user", content:q}); $("qa").value = ""; fitQa(); renderQA();
+  waitBubble("생각하는 중이에요…", () => { const last = list[list.length - 1]; if(last && last.role === "user" && last.content === q) list.pop(); $("qa").value = q; fitQa(); renderQA(); });
   $("askBtn").disabled = true;
-  const ctx = SYS + "\n\n학습자는 영어를 공부하는 한국인이다. 학습자의 질문에 아주 쉬운 한국어로 짧고 정확하게 답하라. 마크다운 기호는 쓰지 마라. 문법이나 표현을 물으면 교과서처럼 어법에 맞는 예문을 한두 개 들어 설명한다. JSON으로만 답하라: {\"answer\":\"답변\"}\n\n[대화]\n";
-  const convo = freeQA.filter(m => m.role !== "dict").slice(-12).map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
+  let ctx;
+  if(c){
+    const isE2K = (c.dir || "ko2en") === "en2ko";
+    ctx = SYS + "\n\n[학습 중인 문장]\n" + (isE2K ? "원문 영어: " : "한국어: ") + c.ko + "\n" + (isE2K ? "학습자의 한국어 해석: " : "학습자의 번역: ") + c.en + "\n" +
+      (c.r.model ? "학습자 문장 교정본: " + c.r.corrected + "\n" : "") +
+      (c.revealed ? "정답: " + (c.r.model || c.r.corrected) : "정답(비공개, 학습자가 직접 알려달라고 하기 전에는 절대 말하지 마라): " + (c.r.model || c.r.corrected)) +
+      "\n\n학습자의 질문에 아주 쉬운 한국어로 짧게 답하라. 마크다운 기호는 쓰지 마라. 학습자가 정답을 직접 알려달라고 요청했을 때만 정답을 알려주고, 그때는 gaveAnswer를 true로 한다. 그 외에는 힌트와 쉬운 설명으로 스스로 찾게 돕는다. 필요하면 왜 그렇게 쓰는지, 언제 어떻게 쓰는지도 함께 설명한다. JSON으로만 답하라: {\"answer\":\"답변\",\"gaveAnswer\":true 또는 false}\n\n[대화]\n";
+  } else {
+    ctx = SYS + "\n\n학습자는 영어를 공부하는 한국인이다. 학습자의 질문에 아주 쉬운 한국어로 짧고 정확하게 답하라. 마크다운 기호는 쓰지 마라. 문법이나 표현을 물으면 교과서처럼 어법에 맞는 예문을 한두 개 들어 설명한다. JSON으로만 답하라: {\"answer\":\"답변\"}\n\n[대화]\n";
+  }
+  const convo = list.filter(m => m.role !== "dict").slice(-12).map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
   try{
     const r = await sample.json(fill(ctx + convo));
-    freeQA.push({role:"assistant", content:String(r.answer || "")});
+    if(tok !== qaTok) return;
+    list.push({role:"assistant", content:String(r.answer || "")});
+    if(c && r.gaveAnswer && !c.revealed && c === cur){ c.revealed = true; $("reveal").hidden = true; showAnswer(); rewrapAll(); }
+    if(c) saveCur();
   }catch(e){
-    freeQA.pop(); $("qa").value = q; renderQA();
-    $("qaLog").appendChild(el("div","답변을 가져오지 못했어요. 다시 시도해 주세요.","muted"));
-    $("askBtn").disabled = false; return;
+    if(tok !== qaTok) return;
+    list.pop(); qaFail(q, "답변을 가져오지 못했어요. 다시 시도해 주세요."); return;
   }
   $("askBtn").disabled = false; renderQA();
 }
-$("askBtn").onclick = async () => {
+$("askBtn").onclick = () => {
   const q = $("qa").value.trim();
-  if(!q || !sample) return;
-  if(isWordQ(q)) return askDict(q);
-  if(!cur) return askFree(q);
-  cur.qa = cur.qa || []; cur.qa.push({role:"user", content:q}); $("qa").value = ""; fitQa();
-  renderQA(); const wait = el("div","생각하는 중…","qm ai muted"); $("qaLog").appendChild(wait);
-  $("askBtn").disabled = true;
-  const isE2K = (cur.dir || "ko2en") === "en2ko";
-  const ctx = SYS + "\n\n[학습 중인 문장]\n" + (isE2K ? "원문 영어: " : "한국어: ") + cur.ko + "\n" + (isE2K ? "학습자의 한국어 해석: " : "학습자의 번역: ") + cur.en + "\n" +
-    (cur.r.model ? "학습자 문장 교정본: " + cur.r.corrected + "\n" : "") +
-    (cur.revealed ? "정답: " + (cur.r.model || cur.r.corrected) : "정답(비공개, 학습자가 직접 알려달라고 하기 전에는 절대 말하지 마라): " + (cur.r.model || cur.r.corrected)) +
-    "\n\n학습자의 질문에 아주 쉬운 한국어로 짧게 답하라. 마크다운 기호는 쓰지 마라. 학습자가 정답을 직접 알려달라고 요청했을 때만 정답을 알려주고, 그때는 gaveAnswer를 true로 한다. 그 외에는 힌트와 쉬운 설명으로 스스로 찾게 돕는다. 필요하면 왜 그렇게 쓰는지, 언제 어떻게 쓰는지도 함께 설명한다. JSON으로만 답하라: {\"answer\":\"답변\",\"gaveAnswer\":true 또는 false}\n\n[대화]\n";
-  const convo = cur.qa.filter(m => m.role !== "dict").map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
-  try{
-    const r = await sample.json(fill(ctx + convo));
-    cur.qa.push({role:"assistant", content:r.answer});
-    if(r.gaveAnswer && !cur.revealed){ cur.revealed = true; $("reveal").hidden = true; showAnswer(); rewrapAll(); }
-    saveCur();
-  }catch(e){
-    cur.qa.pop(); $("qa").value = q; renderQA();
-    $("qaLog").appendChild(el("div","답변을 가져오지 못했어요. 다시 시도해 주세요.","muted"));
-    $("askBtn").disabled = false; return;
-  }
-  $("askBtn").disabled = false; renderQA();
+  if(!q || !sample || $("askBtn").disabled) return;
+  return isWordQ(q) ? askDict(q) : askChat(q);
 };
 
 /* ---- 재도전 ---- */
@@ -1848,8 +1855,10 @@ $("wadd").onclick = async () => {
 $("wpick").addEventListener("keydown", e => { if(e.key === "Enter") $("wadd").click(); });
 $("vadd").onclick = async () => {
   const w = $("vnew").value.trim(); if(!w) return;
-  $("vadd").disabled = true; $("vmsg").replaceChildren(el("span", "정리하는 중…"));
-  const res = await addWord(w, ""); $("vnew").value = ""; $("vmsg").replaceChildren(resultNode(res, true)); $("vadd").disabled = false;
+  $("vadd").disabled = true; $("vmsg").className = "muted"; $("vmsg").replaceChildren(el("span", "찾는 중…"));
+  try{ const d = await dictFetch(w); const box = el("div", null, "gbox"); box.appendChild(dictNode(d)); $("vmsg").className = ""; $("vmsg").replaceChildren(box); wrapWords(box); }
+  catch(e){ $("vmsg").replaceChildren(el("span", "단어를 찾지 못했어요. 다시 시도해 주세요.")); }
+  $("vadd").disabled = false;
 };
 $("vnew").addEventListener("keydown", e => { if(e.key === "Enter") $("vadd").click(); });
 $("vfind").addEventListener("input", renderVocab);
