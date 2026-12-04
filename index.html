@@ -177,57 +177,25 @@ body.ws main{padding-bottom:190px}
 #popOk{margin-top:14px}
 .pop .kps{text-align:left;margin:12px 0 6px;padding-left:22px;font-size:14px;line-height:1.75}
 .pop .kps a{color:var(--acc);font-weight:700}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;gap:4px;margin:8px -16px 14px;padding:6px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;margin:0;padding:9px 0;border-radius:10px;background:transparent;color:var(--sub);font-size:14.5px;font-weight:700}
+.tabs button.on{background:var(--hl);color:var(--acc)}
+.tabp>.box>summary{pointer-events:none}
+.tabp>.box>summary::after{display:none}
 @keyframes pb{from{transform:translateY(0)}to{transform:translateY(-9px)}}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1 id="ttl">영어 문장 학습</h1><div class="topr"><select id="langSel" class="lang"><option value="en">🇺🇸 영어</option><option value="es">🇪🇸 스페인어</option><option value="ja">🇯🇵 일본어</option><option value="zh">🇨🇳 중국어(간체)</option></select><button id="gearBtn" class="lang" title="AI 키 설정">🔑</button></div></div>
+<div class="top"><h1 id="ttl">영어 문장 학습</h1><div class="topr"><select id="langSel" class="lang"><option value="en">🇺🇸 영어</option><option value="es">🇪🇸 스페인어</option><option value="ja">🇯🇵 일본어</option><option value="zh">🇨🇳 중국어(간체)</option></select><button id="gearBtn" class="lang" title="AI 키 설정" hidden>🔑</button></div></div>
+<nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="on">🏠 홈</button><button type="button" data-tab="vocab">📒 단어장</button><button type="button" data-tab="arch">🗄️ 보관함</button><button type="button" data-tab="set">⚙️ 설정</button></nav>
+<div class="tabp" id="tab-home">
 <div class="lvbar" id="lvBar"></div>
 <div class="gbox" id="lvInfo" hidden></div>
 <div class="gbox" id="lvNotes" hidden></div>
 <p class="lead" id="lead">한국어 문장을 적고 영어로 번역해 보세요. 정답은 바로 알려드리지 않고, 스스로 찾도록 안내해 드릴게요.</p>
 
-<section class="card" id="setBox" hidden>
-<div class="top" style="margin-bottom:6px">
-  <div><b>🔑 AI 연결 (Groq · 제미나이)</b> <span id="keyState" class="muted"></span></div>
-  <button id="setClose" class="ghost sm" style="margin:0" title="닫기">✕</button>
-</div>
-<ol class="muted" style="margin:10px 0 8px;font-size:13px">
-<li><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a>에 구글 계정 등으로 로그인해요.</li>
-<li>“Create API Key” 버튼을 눌러요.</li>
-<li>만들어진 키(gsk_로 시작하는 글자 묶음)를 복사해요.</li>
-<li>아래 칸에 붙여넣고 “저장”을 눌러요.</li>
-</ol>
-<div class="fline"><input type="password" id="keyIn" placeholder="Groq API 키 붙여넣기 (gsk_...)" autocomplete="off"><button id="keySave">저장</button></div>
-<div class="fline">
-  <select id="modelSel" aria-label="Groq 언어 모델 선택">
-    <option value="openai/gpt-oss-120b" selected>GPT-OSS 120B (기본 · 고성능)</option>
-    <option value="openai/gpt-oss-20b">GPT-OSS 20B (빠름)</option>
-    <option value="qwen/qwen3.8-27b">Qwen 3.8 27B (한국어 강점)</option>
-  </select>
-  <button id="keyClear" class="ghost">지우기</button>
-</div>
-<div id="keyMsg" class="muted" style="margin-top:6px;font-size:13px"></div>
-<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.25)"><b>✨ 제미나이(Gemini) 키</b> <span id="gemState" class="muted"></span></div>
-<ol class="muted" style="margin:8px 0 8px;font-size:13px">
-<li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에 구글 계정으로 로그인해요.</li>
-<li>“Create API key”를 눌러 키를 만들고 복사해요.</li>
-<li>아래 칸에 붙여넣고 “저장”을 눌러요.</li>
-</ol>
-<div class="fline"><input type="password" id="gemKeyIn" placeholder="Gemini API 키 붙여넣기 (AIza...)" autocomplete="off"><button id="gemKeySave">저장</button></div>
-<div class="fline">
-  <select id="gemModelSel" aria-label="Gemini 모델 선택"><option value="gemini-2.5-flash">gemini-2.5-flash</option></select>
-  <button id="gemKeyClear" class="ghost">지우기</button>
-</div>
-<div class="fline" style="margin-top:12px;align-items:center;gap:8px">
-  <span style="font-size:14px;white-space:nowrap">먼저 쓸 AI</span>
-  <select id="aiPref" aria-label="먼저 쓸 AI"><option value="groq">Groq</option><option value="gemini">제미나이</option></select>
-</div>
-<div class="muted" style="margin-top:4px;font-size:12px">두 키를 모두 넣으면, 먼저 쓸 AI가 한도 초과나 오류로 막혔을 때 다른 AI로 자동으로 넘어가요.</div>
-<div id="gemMsg" class="muted" style="margin-top:6px;font-size:13px"></div>
-<div class="muted" style="margin-top:6px;font-size:12px">키는 이 기기의 브라우저에만 저장돼요. 다른 사람에게 알려 주지 마세요.</div>
-</section>
+
 
 <section class="card">
 <div class="step">1단계</div>
@@ -324,7 +292,10 @@ body.ws main{padding-bottom:190px}
 
 <button id="newStudy" style="width:100%;margin:0 0 14px;padding:14px">✏️ 새 문장 학습하기</button>
 
-<details class="card box" id="vbox">
+</div>
+
+<div class="tabp" id="tab-vocab" hidden>
+<details class="card box" id="vbox" open>
 <summary><span>📒 단어장<span class="cnt" id="vcnt">0</span></span></summary>
 <p class="muted" style="margin:10px 0 0;font-size:12.5px">해설이나 예문 속 단어를 누르거나 길게 눌러 선택하면 여기에 담을 수 있어요.</p>
 <div class="fline"><input type="text" id="vnew" placeholder="단어 직접 추가"><button id="vadd">추가</button></div>
@@ -333,12 +304,59 @@ body.ws main{padding-bottom:190px}
 <div id="vlist" class="muted" style="margin-top:8px"></div>
 </details>
 
-<details class="card box" id="box">
+</div>
+
+<div class="tabp" id="tab-arch" hidden>
+<details class="card box" id="box" open>
 <summary><span>🗄️ 학습 보관함<span class="cnt" id="cnt">0</span></span></summary>
 <div id="hist" class="muted">아직 저장된 기록이 없어요. 검사하면 자동으로 저장돼요.</div>
 <div class="fline"><input type="text" id="newFolder" placeholder="새 폴더 이름"><button id="addFolder">폴더 만들기</button></div>
 <p class="muted" style="margin:8px 0 0;font-size:12px">기록은 이 기기의 브라우저에 저장돼요.</p>
 </details>
+</div>
+
+<div class="tabp" id="tab-set" hidden>
+<section class="card" id="setBox">
+<div class="top" style="margin-bottom:6px">
+  <div><b>🔑 AI 연결 (Groq · 제미나이)</b> <span id="keyState" class="muted"></span></div>
+  <button id="setClose" class="ghost sm" style="margin:0" title="닫기" hidden>✕</button>
+</div>
+<ol class="muted" style="margin:10px 0 8px;font-size:13px">
+<li><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a>에 구글 계정 등으로 로그인해요.</li>
+<li>“Create API Key” 버튼을 눌러요.</li>
+<li>만들어진 키(gsk_로 시작하는 글자 묶음)를 복사해요.</li>
+<li>아래 칸에 붙여넣고 “저장”을 눌러요.</li>
+</ol>
+<div class="fline"><input type="password" id="keyIn" placeholder="Groq API 키 붙여넣기 (gsk_...)" autocomplete="off"><button id="keySave">저장</button></div>
+<div class="fline">
+  <select id="modelSel" aria-label="Groq 언어 모델 선택">
+    <option value="openai/gpt-oss-120b" selected>GPT-OSS 120B (기본 · 고성능)</option>
+    <option value="openai/gpt-oss-20b">GPT-OSS 20B (빠름)</option>
+    <option value="qwen/qwen3.8-27b">Qwen 3.8 27B (한국어 강점)</option>
+  </select>
+  <button id="keyClear" class="ghost">지우기</button>
+</div>
+<div id="keyMsg" class="muted" style="margin-top:6px;font-size:13px"></div>
+<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.25)"><b>✨ 제미나이(Gemini) 키</b> <span id="gemState" class="muted"></span></div>
+<ol class="muted" style="margin:8px 0 8px;font-size:13px">
+<li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에 구글 계정으로 로그인해요.</li>
+<li>“Create API key”를 눌러 키를 만들고 복사해요.</li>
+<li>아래 칸에 붙여넣고 “저장”을 눌러요.</li>
+</ol>
+<div class="fline"><input type="password" id="gemKeyIn" placeholder="Gemini API 키 붙여넣기 (AIza...)" autocomplete="off"><button id="gemKeySave">저장</button></div>
+<div class="fline">
+  <select id="gemModelSel" aria-label="Gemini 모델 선택"><option value="gemini-2.5-flash">gemini-2.5-flash</option></select>
+  <button id="gemKeyClear" class="ghost">지우기</button>
+</div>
+<div class="fline" style="margin-top:12px;align-items:center;gap:8px">
+  <span style="font-size:14px;white-space:nowrap">먼저 쓸 AI</span>
+  <select id="aiPref" aria-label="먼저 쓸 AI"><option value="groq">Groq</option><option value="gemini">제미나이</option></select>
+</div>
+<div class="muted" style="margin-top:4px;font-size:12px">두 키를 모두 넣으면, 먼저 쓸 AI가 한도 초과나 오류로 막혔을 때 다른 AI로 자동으로 넘어가요.</div>
+<div id="gemMsg" class="muted" style="margin-top:6px;font-size:13px"></div>
+<div class="muted" style="margin-top:6px;font-size:12px">키는 이 기기의 브라우저에만 저장돼요. 다른 사람에게 알려 주지 마세요.</div>
+</section>
+</div>
 
 <div class="ver"><span>Version 5.4</span><span>Made by 성원 아름</span></div>
 </main>
@@ -586,12 +604,19 @@ $("keySave").onclick = async () => {
   }catch(e){ keyMsg("키를 확인하지 못했어요. 키가 맞는지, 인터넷이 연결됐는지 확인해 주세요.", true); }
 };
 $("keyClear").onclick = () => { apiKey = ""; model = DEFAULT_MODEL; tIdx = 0; try{ localStorage.removeItem(GK); localStorage.removeItem(GM); localStorage.removeItem("g:t"); }catch(e){} refreshKeyUI(); keyMsg("키를 지웠어요."); };
-$("gearBtn").onclick = () => { $("setBox").hidden = !$("setBox").hidden; if(!$("setBox").hidden) $("setBox").scrollIntoView({behavior:"smooth", block:"start"}); };
-$("setClose").onclick = () => { $("setBox").hidden = true; };
+function showTab(t){
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll(".tabp").forEach(p => { p.hidden = p.id !== "tab-" + t; });
+  if(t === "home") fitAllBoxes();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$("gearBtn").onclick = () => showTab("set");
+$("setClose").onclick = () => showTab("home");
 refreshKeyUI();
 function showKeyPop(){ $("keyPop").hidden = false; }
 function hideKeyPop(){ $("keyPop").hidden = true; }
-$("keyPopGo").onclick = () => { hideKeyPop(); $("setBox").hidden = false; $("setBox").scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(() => $("keyIn").focus(), 350); };
+$("keyPopGo").onclick = () => { hideKeyPop(); showTab("set"); setTimeout(() => $("keyIn").focus(), 350); };
 $("keyPopLater").onclick = hideKeyPop;
 $("keyPop").addEventListener("click", e => { if(e.target.id === "keyPop") hideKeyPop(); });
 try{ if(!apiKey && !localStorage.getItem("gem:key") && !sessionStorage.getItem("keypop:seen")){ sessionStorage.setItem("keypop:seen", "1"); setTimeout(showKeyPop, 500); } }catch(e){}
@@ -1124,6 +1149,7 @@ function fitBox(el){
 function fitAllBoxes(){ ["ko","en","retry","qa"].forEach(id => fitBox($(id))); }
 ["ko","en","retry","qa"].forEach(id => $(id).addEventListener("input", () => fitBox($(id))));
 function openEntry(x){
+  showTab("home");
   cur = x; openedId = x.id; curSel = x.fid || "base"; refreshSel();
   applyDir(x.dir || "ko2en", false);
   $("ko").value = x.ko; $("en").value = x.en; $("retry").value = ""; $("reOut").textContent = "";
@@ -1555,8 +1581,7 @@ async function addWord(raw, ctx){
   return {status: r ? "ok" : "bare", item};
 }
 function openVocab(id){
-  closeSheet(); $("vbox").open = true; vOpen.add(id); $("vfind").value = ""; renderVocab();
-  $("vbox").scrollIntoView({behavior:"smooth", block:"start"});
+  closeSheet(); showTab("vocab"); $("vbox").open = true; vOpen.add(id); $("vfind").value = ""; renderVocab();
 }
 function resultNode(res, noOpen){
   const d = el("div");
