@@ -283,6 +283,12 @@ body.ws main{padding-bottom:190px}
 .drow .dw b{font-size:15px}
 .drow .dw span{color:var(--sub);font-size:13.5px}
 .drow button{margin:0;padding:5px 10px;font-size:12.5px}
+.hidebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.hidebar button{margin:0;padding:8px 0;font-size:13px;font-weight:700;border-radius:10px;background:var(--card);color:var(--sub);border:1px solid var(--line)}
+.hidebar button.on{background:var(--hl);color:var(--acc);border-color:var(--acc)}
+#vlist.hw .vw:not(.peek),#vlist.hm .vmn:not(.peek){color:transparent!important;background:color-mix(in srgb,var(--sub) 28%,transparent);border-radius:6px;cursor:pointer;user-select:none}
+#vlist.hw .vw:not(.peek) *,#vlist.hm .vmn:not(.peek) *{color:transparent!important;background:transparent}
+#vlist.hw .vw.peek,#vlist.hm .vmn.peek{cursor:pointer;background:var(--hl);border-radius:6px}
 .guide h3{font-size:15px;margin:14px 0 4px}
 .guide h3:first-child{margin-top:0}
 .guide p,.guide li{font-size:14px}
@@ -410,6 +416,7 @@ body.ws main{padding-bottom:190px}
 <div class="fline"><input type="text" id="vnew" placeholder="🔎 단어찾기 (영어 또는 한국어)"><button id="vadd">검색</button></div>
 <div id="vmsg" class="muted" style="margin-top:6px"></div>
 <div class="fline"><input type="text" id="vfind" placeholder="저장한 단어 중에서 찾기"></div>
+<div class="hidebar"><button type="button" id="hideW">단어 모두 가리기</button><button type="button" id="hideM">뜻 모두 가리기</button></div>
 <div id="vlist" class="muted" style="margin-top:8px"></div>
 </details>
 </div>
@@ -1048,7 +1055,7 @@ function bankPick(lv, isE2K, avoid){
   return isE2K ? {t:p[1], model:p[0]} : {t:p[0], model:p[1]};
 }
 function showGen(sentence, lv, topic, model){
-  $("ko").value = sentence; genInfo = {ko: sentence, lv, model: model || ""}; fitBox($("ko")); $("en").focus();
+  $("ko").value = sentence; genInfo = {ko: sentence, lv, model: model || ""}; fitBox($("ko"));
   const all = ghLoad(); all.unshift({lv, d:dir, s:sentence, tp:topic, t:Date.now()}); ghSave(all);
 }
 const aiGen = async () => {
@@ -1197,7 +1204,6 @@ $("genSent").onclick = async () => {
       $("ko").value = shown; genInfo = {ko: shown, lv, model: isE2K ? "" : real.text}; fitBox($("ko"));
       const sc = $("srcCite"), w = WIKI[real.kind];
       sc.textContent = "📰 출처: " + w.name + " · “" + real.title + "” (" + w.lic + ")"; sc.hidden = false;
-      $("en").focus();
       const all = ghLoad(); all.unshift({lv, d:dir, s:shown, en:real.text, tp:"wiki", t:Date.now()}); ghSave(all);
       btn.disabled = false; btn.textContent = "✨ 문장 제시";
       return;
@@ -1896,7 +1902,6 @@ function renderCard(){
   if(!act.length){
     const e = el("div", null, "card fcempty"); e.appendChild(el("div", loadV().length ? "🎉" : "🃏", "pe"));
     e.appendChild(el("h3", loadV().length ? "모든 단어를 공부했어요!" : "아직 공부할 단어가 없어요"));
-    e.appendChild(el("p", loadV().length ? "‘학습 완료’에서 다시 학습할 단어를 골라 보세요." : "해설 속 단어를 누르거나 단어찾기로 단어를 담으면 카드로 공부할 수 있어요.", "muted"));
     w.appendChild(e); return;
   }
   const live = new Set(act.map(y => y.id));
@@ -1934,23 +1939,42 @@ function renderDone(every){
     r.append(t, sp, back); box.appendChild(r);
   });
 }
+let hideW = false, hideM = false;
+try{ hideW = localStorage.getItem("v:hideW") === "1"; hideM = localStorage.getItem("v:hideM") === "1"; }catch(e){}
+function applyHide(){
+  const L2 = $("vlist"); L2.classList.toggle("hw", hideW); L2.classList.toggle("hm", hideM);
+  L2.querySelectorAll(".peek").forEach(x => x.classList.remove("peek"));
+  $("hideW").textContent = hideW ? "단어 모두 보이기" : "단어 모두 가리기"; $("hideW").classList.toggle("on", hideW);
+  $("hideM").textContent = hideM ? "뜻 모두 보이기" : "뜻 모두 가리기"; $("hideM").classList.toggle("on", hideM);
+  try{ localStorage.setItem("v:hideW", hideW ? "1" : "0"); localStorage.setItem("v:hideM", hideM ? "1" : "0"); }catch(e){}
+}
+$("hideW").onclick = () => { hideW = !hideW; applyHide(); };
+$("hideM").onclick = () => { hideM = !hideM; applyHide(); };
+$("vlist").addEventListener("click", e => {
+  const m = e.target.closest(".msk"); if(!m) return;
+  const L2 = $("vlist"), masked = (m.classList.contains("vw") && L2.classList.contains("hw")) || (m.classList.contains("vmn") && L2.classList.contains("hm"));
+  if(!masked) return;
+  e.preventDefault(); e.stopPropagation();
+  const row = m.closest(".row"); const kind = m.classList.contains("vw") ? "vw" : "vmn";
+  row.querySelectorAll("." + kind).forEach(x => x.classList.toggle("peek"));
+}, true);
 function renderVocab(){
   const every = loadV(), all = every.filter(x => !x.done), box = $("vlist"); $("vcnt").textContent = all.length; $("vcnt2").textContent = all.length; renderVmini(all); renderDone(every);
   const q = $("vfind").value.trim().toLowerCase();
   const items = q ? all.filter(x => (x.w + " " + (x.meaning || "")).toLowerCase().includes(q)) : all;
   box.replaceChildren();
-  if(!items.length){ box.className = "muted"; box.textContent = all.length ? "찾는 단어가 없어요." : "아직 단어가 없어요. 해설 속 단어를 눌러 담아 보세요."; return; }
+  if(!items.length){ box.className = "muted"; box.textContent = all.length ? "찾는 단어가 없어요." : "아직 단어가 없어요."; return; }
   box.className = "";
   items.forEach(x => {
     const r = mk("details", {className:"row"}); r.open = vOpen.has(x.id);
     r.addEventListener("toggle", () => { r.open ? vOpen.add(x.id) : vOpen.delete(x.id); });
     const k = el("summary", null, "k"), kt = el("span");
-    kt.appendChild(document.createTextNode(x.w));
+    const ww = el("span", x.w, "vw msk"); kt.appendChild(ww);
     if(x.pos) kt.appendChild(el("span", x.pos, "badge"));
-    if(x.meaning) kt.appendChild(el("span", " · " + x.meaning, "e"));
+    if(x.meaning){ kt.appendChild(el("span", " · ", "e")); kt.appendChild(el("span", x.meaning, "e vmn msk")); }
     k.appendChild(kt); r.appendChild(k);
     if(x.pron) r.appendChild(el("div", x.pron, "e"));
-    if(x.meaning) r.appendChild(el("div", x.meaning, "vm"));
+    if(x.meaning) r.appendChild(el("div", x.meaning, "vm vmn msk"));
     if(x.ex && x.ex.length){
       r.appendChild(el("div", "📝 예문", "gh"));
       x.ex.forEach(e => {
@@ -1967,7 +1991,7 @@ function renderVocab(){
     dl.onclick = () => { if(!dl.dataset.s){ dl.dataset.s = 1; dl.textContent = "정말 삭제할까요?"; return; } saveV(loadV().filter(y => y.id !== x.id)); renderVocab(); };
     br.append(sw, mb, dl); r.appendChild(br); box.appendChild(r);
   });
-  wrapWords(box);
+  wrapWords(box); applyHide();
 }
 $("wx").onclick = closeSheet;
 $("wadd").onclick = async () => {
@@ -2059,7 +2083,7 @@ document.querySelectorAll("#spd button").forEach(b => b.onclick = () => {
   if(playing) listen();
 });
 setPlayIcon(false);
-$("newStudy").onclick = () => { qaTok++; freeQA = []; $("askBtn").disabled = false; clearAll(); $("ko").focus({preventScroll:true}); window.scrollTo({top:0, behavior:"smooth"}); };
+$("newStudy").onclick = () => { qaTok++; freeQA = []; $("askBtn").disabled = false; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); clearAll(); window.scrollTo({top:0, behavior:"smooth"}); };
 function dedupe(){ const all = load(), seen = new Set(), out = []; all.forEach(x => { const k = (x.fid || "base") + "|" + x.ko; if(seen.has(k)) return; seen.add(k); out.push(x); }); if(out.length !== all.length) persist(out); }
 function applyDir(nextDir, swapText){
   dir = nextDir === "en2ko" ? "en2ko" : "ko2en";
