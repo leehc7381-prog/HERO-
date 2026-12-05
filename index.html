@@ -997,6 +997,10 @@ function renderHist(){
     const ni = mk("input", {type:"text", value:f.name}); ni.onchange = () => { f.name = ni.value.trim() || f.name; saveFolders(); renderHist(); };
     t.appendChild(ni);
     if(items.length){ const qz = el("button","📝 문제 풀기","ctl"); qz.onclick = () => startQuiz(f.id); t.appendChild(qz); }
+    if(items.length){ const sp = el("button","📑 파일로 나누기","ctl"); sp.title = "챕터별 공부 파일을 고르면, 파일마다 폴더를 만들어 그 파일에 있는 문장을 옮겨요";
+      const fi = mk("input", {type:"file", multiple:true, accept:".txt,.docx,.pdf,text/plain"}); fi.style.display = "none";
+      sp.onclick = () => fi.click(); fi.onchange = () => { if(fi.files.length) splitByFiles(f, Array.from(fi.files)); };
+      t.append(sp, fi); }
     if(dn){ const rv = el("button","🔁 끝낸 문장 복습","ctl"); rv.onclick = () => startQuiz(f.id, null, "done"); t.appendChild(rv); }
     if(dn){ const uc = el("button","완료 체크 모두 풀기","ctl"); uc.onclick = () => { if(!uc.dataset.s){ uc.dataset.s = 1; uc.textContent = "완료 " + dn + "개를 모두 풀까요? 한 번 더 누르세요"; return; } setDone(items.filter(x => x.done).map(x => x.id), false); }; t.appendChild(uc); }
     if(items.length){
@@ -1047,6 +1051,28 @@ function renderHist(){
     }
     box.appendChild(d);
   });
+}
+/* 📑 파일로 나누기: 고른 파일마다 같은 이름의 폴더를 만들고, 이 폴더에서 그 파일에 들어 있는 문장을 옮긴다 (완료 체크·점수 그대로) */
+const splitKey = s => String(s || "").toLowerCase().replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(/[^0-9a-z가-힣\u00c0-\u024f\u3040-\u30ff\u4e00-\u9fff]/g, "");
+async function splitByFiles(src, files){
+  files.sort((a, b) => a.name.localeCompare(b.name, "ko", {numeric:true}));
+  const all = load(), moved = new Set(), report = [];
+  for(const file of files){
+    let text = ""; try{ text = await fileText(file); }catch(e){ report.push(file.name + ": 읽지 못함"); continue; }
+    const keys = new Set(String(text).split(/\r?\n/).map(splitKey).filter(k => k.length > 2));
+    const name = file.name.replace(/\.[^.]+$/, "").trim() || "새 폴더";
+    const hits = all.filter(x => (x.fid || "base") === src.id && !moved.has(x.id) && (keys.has(splitKey(x.r && x.r.model)) || keys.has(splitKey(x.ko))));
+    if(!hits.length){ report.push(name + ": 0개"); continue; }
+    let f = folders.find(x => x.name === name && x.id !== src.id);
+    if(!f){ f = {id: uid(), name}; folders.push(f); }
+    hits.forEach(x => { x.fid = f.id; moved.add(x.id); if(cur && cur.id === x.id) cur.fid = f.id; });
+    report.push(name + ": " + hits.length + "개");
+  }
+  if(!moved.size){ histWarn("고른 파일의 문장과 '" + src.name + "' 폴더의 문장이 하나도 일치하지 않았어요. 이 폴더에 넣을 때 쓴 파일을 나눈 것인지 확인해 주세요."); return; }
+  if(quiz && quiz.fid === src.id) quizEnd();
+  saveFolders(); persist(all); renderHist();
+  const left = all.filter(x => (x.fid || "base") === src.id).length;
+  histWarn("📑 " + moved.size + "문장을 나눴어요 (완료 체크는 그대로). " + report.join(", ") + (left ? ". '" + src.name + "'에 " + left + "개가 남았어요." : ". '" + src.name + "' 폴더는 비었으니 지워도 돼요."));
 }
 $("addFolder").onclick = () => {
   const f = {id:uid(), name:$("newFolder").value.trim() || "새 폴더"};
