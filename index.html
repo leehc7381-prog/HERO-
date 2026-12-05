@@ -511,7 +511,7 @@ html.paper .cin textarea{background:transparent!important}
 </div>
 
 <div class="tabp" id="tab-set" hidden>
-<div class="chips" id="setChips"><button type="button" data-p="study" class="on">📖 공부방법</button><button type="button" data-p="gram">📓 레벨별 문법</button><button type="button" data-p="api">🔑 API 설정법</button><button type="button" data-p="match">⚔️ 승급전 방법</button><button type="button" data-p="theme">🎨 테마</button><button type="button" data-p="reset">🔄 레벨 초기화</button></div>
+<div class="chips" id="setChips"><button type="button" data-p="study" class="on">📖 공부방법</button><button type="button" data-p="gram">📓 레벨별 문법</button><button type="button" data-p="reset">🔄 레벨 초기화</button><button type="button" data-p="match">⚔️ 승급전 방법</button><button type="button" data-p="api">🔑 API 설정법</button><button type="button" data-p="theme">🎨 테마</button></div>
 <div class="setp" id="sp-study">
 <section class="card guide">
 <h3>✍️ 이렇게 공부해요</h3>
@@ -2423,6 +2423,46 @@ ${chunk}
 JSON으로만 답하라: {"items":[{"fx":"${fn} 문장","ko":"한국어 문장"}]}`), null, null, {timeout: 90000, effort: "low"});
   return ((r && r.items) || []).map(x => ({fx: String(x.fx || "").trim(), ko: String(x.ko || "").trim()})).filter(x => x.fx.length > 2 && x.ko.length > 1);
 }
+/* 줄 단위 모드: 한 줄 = 한 문장(문제). 줄 안에 문장이 둘이어도 나누지 않는다 */
+function splitLines(t){
+  return t.replace(/\r/g, "").split("\n").map(x => x.replace(/^\s*(\d+[.)]|[-•·*])\s+/, "").replace(/\s+/g, " ").trim()).filter(x => x.length > 1);
+}
+function isLineList(lines){
+  if(lines.length < 3) return false;
+  return lines.filter(x => x.length <= 300).length >= lines.length * 0.9;
+}
+async function translateLines(lines){
+  const fn = L.name.replace(/\(.*\)/, "");
+  const r = await sample.json(fill(`다음은 학습자가 올린 문장 목록이다. 각 번호의 줄을 하나의 문제로 그대로 쓴다.
+[규칙]
+- 줄마다 정확히 하나의 항목을 만든다. 한 줄에 문장이 두 개 이상 있어도 절대 나누지 말고, 줄 전체를 한 덩어리로 번역한다. 줄을 합치거나 빼지도 마라.
+- 한국어 줄이면 "t"에 정확하고 자연스러운 ${fn} 번역을 쓴다. ${fn} 줄이면 "t"에 교과서처럼 정확하고 자연스러운 한국어 번역을 쓴다.
+- "n"은 줄 번호 그대로 쓴다.
+
+[목록]
+${lines.map((x, i) => (i + 1) + ". " + x).join("\n")}
+
+JSON으로만 답하라: {"items":[{"n":1,"t":"번역"}]}`), null, null, {timeout: 90000, effort: "low"});
+  const out = {};
+  ((r && r.items) || []).forEach(x => { const n = Number(x.n), t = String(x.t || "").trim(); if(n >= 1 && n <= lines.length && t.length > 1) out[n - 1] = t; });
+  return out;
+}
+async function linePairs(lines, onProg){
+  const pairs = new Array(lines.length).fill(null), B = 30;
+  for(let s0 = 0; s0 < lines.length; s0 += B){
+    onProg(Math.min(s0 + B, lines.length), lines.length);
+    const part = lines.slice(s0, s0 + B);
+    let got = {}; try{ got = await translateLines(part); }catch(e){ if(e && e.message === "nokey") throw e; }
+    const miss = part.map((_, i) => i).filter(i => !got[i]);
+    if(miss.length){ try{ const g2 = await translateLines(miss.map(i => part[i])); miss.forEach((i, k) => { if(g2[k]) got[i] = g2[k]; }); }catch(e){ if(e && e.message === "nokey") throw e; } }
+    part.forEach((line, i) => {
+      if(!got[i]) return;
+      const isKo = /[가-힣]/.test(line) && !(LC === "ko");
+      pairs[s0 + i] = isKo ? {fx: got[i], ko: line} : {fx: line, ko: got[i]};
+    });
+  }
+  return pairs;
+}
 $("uplGo").onclick = async () => {
   const file = $("uplFile").files[0], pasted = $("uplText").value.trim();
   if(!file && !pasted){ uplMsg("파일을 고르거나 글을 붙여 넣어 주세요.", true); return; }
@@ -2435,10 +2475,17 @@ $("uplGo").onclick = async () => {
       catch(e){ uplMsg(e.message === "noimgkey" ? "사진에서 글자를 읽으려면 설정에서 제미나이 키를 등록해 주세요." : e.message === "lib" ? "파일을 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요." : "파일을 읽지 못했어요. 다른 형식(txt, pdf, docx)으로 올려 보세요.", true); return; } }
     text = (text || "").trim();
     if(text.length < 10){ uplMsg("파일에서 글을 찾지 못했어요. 스캔한 PDF라면 사진으로 올려 보세요.", true); return; }
-    const chunks = chunkText(text, 900).slice(0, 30), pairs = [], seen = new Set();
-    for(let i = 0; i < chunks.length; i++){
-      uplMsg("AI가 문장을 고르고 번역하는 중… (" + (i + 1) + " / " + chunks.length + ")");
-      try{ (await extractPairs(chunks[i], 40)).forEach(p => { const k = p.fx.toLowerCase(); if(!seen.has(k)){ seen.add(k); pairs.push(p); } }); }catch(e){ if(e && e.message === "nokey") throw e; }
+    const pairs = [], seen = new Set(), isPdf = file && /\.pdf$/i.test(file.name || "") , lines = isPdf ? [] : splitLines(text);
+    let failed = 0, sameLines = 0;
+    if(lines.length && isLineList(lines)){
+      const lp = await linePairs(lines, (a, n) => uplMsg("AI가 한 줄씩 번역하는 중… (" + a + " / " + n + "줄)"));
+      lp.forEach(p => { if(!p){ failed++; return; } const k = (p.ko + "|" + p.fx).toLowerCase(); if(seen.has(k)){ sameLines++; return; } seen.add(k); pairs.push(p); });
+    } else {
+      const chunks = chunkText(text, 900).slice(0, 30);
+      for(let i = 0; i < chunks.length; i++){
+        uplMsg("AI가 문장을 고르고 번역하는 중… (" + (i + 1) + " / " + chunks.length + ")");
+        try{ (await extractPairs(chunks[i], 40)).forEach(p => { const k = p.fx.toLowerCase(); if(!seen.has(k)){ seen.add(k); pairs.push(p); } }); }catch(e){ if(e && e.message === "nokey") throw e; }
+      }
     }
     if(!pairs.length){ uplMsg("공부할 문장을 뽑지 못했어요. 잠시 후 다시 해 보세요.", true); return; }
     const pick = $("uplFolder").value;
@@ -2448,8 +2495,9 @@ $("uplGo").onclick = async () => {
       f = folders.find(x => x.name === base);
       if(!f){ f = {id: uid(), name: base}; folders.push(f); sortFolders(); saveFolders(); made = true; }
     }
-    const all = load(), have = new Set(all.filter(x => (x.fid || "base") === f.id).map(x => String((x.r && x.r.model) || "").toLowerCase()));
-    const fresh = pairs.filter(p => !have.has(p.fx.toLowerCase())), dup = pairs.length - fresh.length;
+    const all = load(), inF = all.filter(x => (x.fid || "base") === f.id);
+    const have = new Set(inF.map(x => String((x.r && x.r.model) || "").toLowerCase())), haveKo = new Set(inF.map(x => String(x.ko || "").toLowerCase()));
+    const fresh = pairs.filter(p => !have.has(p.fx.toLowerCase()) && !haveKo.has(p.ko.toLowerCase())), dup = pairs.length - fresh.length + sameLines;
     if(!fresh.length){ uplMsg("뽑은 문장 " + pairs.length + "개가 모두 '" + f.name + "' 폴더에 이미 있어요."); return; }
     const t0 = Date.now(), lv = curLv();
     const items = fresh.map((p, i) => ({id: t0 + "-" + i, t: t0 - i, ko: p.ko, en: "", r: {model: p.fx}, dir: "ko2en", revealed: false, solved: false, fid: f.id, lv, src: "file"}));
@@ -2457,7 +2505,7 @@ $("uplGo").onclick = async () => {
     if(persist(all) === false){ if(made){ folders = folders.filter(x => x !== f); saveFolders(); } renderHist(); return; }
     openIds.add(f.id); renderHist(); $("uplFolder").value = f.id; uplNewToggle();
     $("uplFile").value = ""; $("uplText").value = ""; $("uplName").value = "";
-    uplMsg("✅ 문장 " + items.length + "개를 '" + f.name + "' 폴더에 넣었어요." + (dup ? " (이미 있던 " + dup + "개는 뺐어요)" : "") + " 폴더의 📝 문제 풀기로 공부해 보세요.");
+    uplMsg("✅ 문장 " + items.length + "개를 '" + f.name + "' 폴더에 넣었어요." + (dup ? " (이미 있거나 겹치는 " + dup + "개는 뺐어요)" : "") + (failed ? " 번역을 받지 못한 " + failed + "줄은 빠졌어요. 다시 올리면 빠진 줄만 들어가요." : "") + " 폴더의 📝 문제 풀기로 공부해 보세요.");
   }catch(e){
     uplMsg(e && e.message === "nokey" ? "AI 연결(API 키 등록)을 마치고 다시 눌러 주세요." : "문장을 뽑는 중 문제가 생겼어요. 잠시 후 다시 해 보세요.", true);
   }finally{ btn.disabled = false; }
