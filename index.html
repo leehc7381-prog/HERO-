@@ -259,6 +259,17 @@ body.ws main{padding-bottom:190px}
 .chtop{display:flex;justify-content:center;margin:2px 0 8px}
 .chtop button{margin:0;padding:4px 8px;background:transparent;color:var(--sub);font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .qm.wait{display:inline-block;min-width:60%}
+.qchips{display:flex;gap:6px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none}
+.qchips::-webkit-scrollbar{display:none}
+.qchips button{flex:none;margin:0;padding:6px 11px;border-radius:16px;background:var(--bg);color:var(--ink,inherit);border:1px solid var(--line);font-size:13px;font-weight:500;white-space:nowrap}
+.dent{padding:8px 0;border-top:1px dashed var(--line)}
+.dent:first-of-type{border-top:0}
+.dent .dh{align-items:center}
+.dent .dh button{margin:0;padding:2px 8px;font-size:12.5px}
+.dex{font-size:13.5px;margin-top:4px;padding-left:8px;border-left:3px solid var(--line)}
+.dex i{font-style:normal}
+.dex .muted{display:block;font-size:12.5px}
+.dtip{margin-top:6px;font-size:13px;color:var(--sub)}
 .wrow2{display:flex;align-items:center;gap:8px;color:var(--sub)}
 .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--acc) 25%,transparent);border-top-color:var(--acc);animation:spn .8s linear infinite;flex:none}
 @keyframes spn{to{transform:rotate(360deg)}}
@@ -459,8 +470,9 @@ html.paper .cin textarea{background:transparent!important}
 <section class="chat" id="chatBox">
 <span id="chatMode" hidden></span>
 <div id="qaLog" class="chatlog"></div>
+<div class="qchips" id="qaChips" hidden><button type="button" data-q="cmp">🔍 비슷한 표현 비교</button><button type="button" data-q="sit">🧭 어떤 상황에 써요?</button><button type="button" data-q="gram">📐 문법 포인트</button><button type="button" data-q="best">✨ 이 상황엔 뭐가 좋아요?</button></div>
 <div class="chtop" id="chatTop" hidden><button type="button" id="qaNew">대화 지우기</button></div>
-<div class="cin"><textarea id="qa" rows="1" placeholder="질문이나 단어 입력"></textarea><button type="button" id="qaMic" class="cic" aria-label="말로 질문하기" title="말로 질문하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button id="askBtn" class="snd" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></div>
+<div class="cin"><textarea id="qa" rows="1" placeholder="질문, 영어·한국어 단어 입력"></textarea><button type="button" id="qaMic" class="cic" aria-label="말로 질문하기" title="말로 질문하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button id="askBtn" class="snd" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></div>
 </section>
 
 <section class="card dcard" hidden>
@@ -1074,21 +1086,59 @@ async function splitByFiles(src, files){
     }catch(e){ report.push(file.name + ": 읽지 못함"); }
   }
   groups.sort((a, b) => a.name.localeCompare(b.name, "ko", {numeric:true}));
+  if(!groups.length){ histWarn("파일에서 문장을 찾지 못했어요." + (report.length ? " (" + report.join(", ") + " · zip은 인터넷 연결이 필요해요)" : "")); return; }
+  const keyOf = x => [splitKey(x.src0), splitKey(x.r && x.r.model), splitKey(x.ko)].filter(k => k.length > 2);
+  const has = (x, keys) => keyOf(x).some(k => keys.has(k));
+  /* 챕터 폴더 찾기: 같은 이름 → 이름 앞의 "Ch01" 같은 표시가 들어간 폴더(이름을 바꿨어도) → 새로 만들기 */
+  const tag = n => { const m = String(n).match(/\bch\s*0*(\d+)\b/i); return m ? "ch" + m[1] : ""; };
+  const findFolder = name => folders.find(x => x.name === name) || (tag(name) && folders.find(x => tag(x.name) === tag(name))) || null;
+  const chapterIds = new Set(), fill = [], before = {};
+  all.forEach(x => { const k = x.fid || "base"; before[k] = (before[k] || 0) + 1; });
+  let made = 0;
   for(const gr of groups){
-    const keys = new Set(gr.lines.map(splitKey).filter(k => k.length > 2));
-    const name = gr.name;
-    const hits = all.filter(x => (x.fid || "base") === src.id && !moved.has(x.id) && (keys.has(splitKey(x.r && x.r.model)) || keys.has(splitKey(x.ko))));
-    if(!hits.length){ report.push(name + ": 0개"); continue; }
-    let f = folders.find(x => x.name === name && x.id !== src.id);
-    if(!f){ f = {id: uid(), name}; folders.push(f); }
-    hits.forEach(x => { x.fid = f.id; moved.add(x.id); if(cur && cur.id === x.id) cur.fid = f.id; });
-    report.push(name + ": " + hits.length + "개");
+    const lines = gr.lines.map(l => l.trim()).filter(l => splitKey(l).length > 2);
+    const keys = new Set(lines.map(splitKey));
+    let f = findFolder(gr.name);
+    const hits = all.filter(x => (x.fid || "base") === src.id && !moved.has(x.id) && has(x, keys));
+    if(!f && (hits.length || lines.length)){ f = {id: uid(), name: gr.name}; folders.push(f); made++; }
+    if(!f) continue;
+    chapterIds.add(f.id);
+    hits.forEach(x => { if(f.id !== src.id){ x.fid = f.id; moved.add(x.id); if(cur && cur.id === x.id) cur.fid = f.id; } });
+    /* 이 챕터 폴더에 아직 없는 줄 */
+    const inF = all.filter(x => (x.fid || "base") === f.id), haveK = new Set(inF.flatMap(keyOf));
+    lines.forEach((l, i) => { const k = splitKey(l); if(!haveK.has(k)){ haveK.add(k); fill.push({line: l, k, f, i, lines}); } });
   }
-  if(!moved.size){ histWarn("고른 파일의 문장과 '" + src.name + "' 폴더의 문장이 하나도 일치하지 않았어요. 이 폴더에 넣을 때 쓴 파일을 나눈 것인지 확인해 주세요." + (report.some(x => /읽지 못함/.test(x)) ? " (" + report.filter(x => /읽지 못함/.test(x)).join(", ") + " · zip은 인터넷 연결이 필요해요)" : "")); return; }
-  if(quiz && quiz.fid === src.id) quizEnd();
+  /* 빠진 줄: 기본 폴더나 나누기 전 폴더에 남아 있으면 옮기고, 없으면 새로 번역해서 넣는다 */
+  /* 원래 순서 자리: 파일에서 바로 앞 줄 기록의 시간 바로 뒤 */
+  const placeT = (m, j, dflt) => { for(let i = m.i - 1; i >= 0; i--){ const k = splitKey(m.lines[i]); const prev = all.find(y => (y.fid || "base") === m.f.id && keyOf(y).includes(k)); if(prev) return prev.t - 0.001 * (j + 1); } return dflt; };
+  const need = fill.filter((m, j) => {
+    const x = all.find(y => !chapterIds.has(y.fid || "base") && keyOf(y).includes(m.k));
+    if(x){ x.fid = m.f.id; x.t = placeT(m, j, x.t); moved.add(x.id); return false; }
+    return true;
+  });
+  let added = 0, failed = 0;
+  if(need.length){
+    if(!hasKey()){ histWarn("빠진 문장 " + need.length + "개를 번역하려면 AI 연결(API 키)이 필요해요."); }
+    else{
+      histWarn("빠진 문장 " + need.length + "개를 번역해서 넣는 중… 잠시만요.");
+      let pairs = []; try{ pairs = await linePairs(need.map(m => m.line), (a, n) => histWarn("빠진 문장 번역 중… (" + a + " / " + n + ")")); }catch(e){}
+      const t0 = Date.now(), lv = curLv();
+      need.forEach((m, j) => {
+        const pr = pairs[j]; if(!pr){ failed++; return; }
+        /* 원래 순서 자리에 끼워 넣기: 바로 앞 줄 기록의 시간 바로 뒤로 */
+        const t = placeT(m, j, t0 - j);
+        all.push({id: t0 + "-f" + j, t, ko: pr.ko, en: "", r: {model: pr.fx}, src0: m.line, dir: "ko2en", revealed: false, solved: false, fid: m.f.id, lv, src: "file"});
+        added++;
+      });
+    }
+  }
+  all.sort((a, b) => b.t - a.t);
+  folders.filter(f => chapterIds.has(f.id)).forEach(f => { const n = all.filter(x => (x.fid || "base") === f.id).length; if(n !== (before[f.id] || 0)) report.push(f.name + " " + (before[f.id] || 0) + "→" + n + "개"); });
+  if(!moved.size && !added){ histWarn((need.length && failed ? "빠진 문장 번역에 실패했어요. 잠시 후 다시 해 보세요." : "모든 챕터 폴더에 문장이 이미 다 있어요. 옮기거나 더할 문장이 없었어요.") + (report.some(x => /읽지 못함/.test(x)) ? " (" + report.filter(x => /읽지 못함/.test(x)).join(", ") + ")" : "")); if(made){ saveFolders(); renderHist(); } return; }
+  if(quiz && (quiz.fid === src.id || chapterIds.has(quiz.fid))) quizEnd();
   saveFolders(); persist(all); renderHist();
   const left = all.filter(x => (x.fid || "base") === src.id).length;
-  histWarn("📑 " + moved.size + "문장을 나눴어요 (완료 체크는 그대로). " + report.join(", ") + (left ? ". '" + src.name + "'에 " + left + "개가 남았어요." : ". '" + src.name + "' 폴더는 비었으니 지워도 돼요."));
+  histWarn("📑 " + [moved.size ? moved.size + "문장을 옮겼어요" : "", added ? "빠진 문장 " + added + "개를 채웠어요" : ""].filter(Boolean).join(", ") + " (완료 체크는 그대로). " + report.join(", ") + (failed ? ". 번역 못 한 " + failed + "개는 다시 누르면 채워져요" : "") + (left && !chapterIds.has(src.id) ? ". '" + src.name + "'에 " + left + "개가 남았어요." : "."));
 }
 $("addFolder").onclick = () => {
   const f = {id:uid(), name:$("newFolder").value.trim() || "새 폴더"};
@@ -1700,10 +1750,20 @@ function renderQA(){
     log.appendChild(el("div", m.content, "qm " + (m.role === "user" ? "me" : "ai")));
   });
   $("chatMode").textContent = cur ? "📝 지금 문장 기준" : "";
+  $("qaChips").hidden = !cur;
   $("chatTop").hidden = !((cur && cur.qa) || freeQA).length;
   wrapWords(log); log.scrollTop = log.scrollHeight;
 }
 const isWordQ = q => !/[?？]/.test(q) && /^[A-Za-zÀ-ÿ'’\- ]+$/.test(q) && q.trim().split(/\s+/).length <= 3;
+/* 한국어 단어만 입력했거나 "사과 영어로 뭐야" 같은 질문이면 사전으로 찾을 한국어 단어를 돌려준다 */
+function koWordQ(q){
+  q = q.trim().replace(/[.!~]+$/, "");
+  const m = q.match(/^["“']?([가-힣][가-힣 ]{0,14}?)["”']?\s*(?:은|는|이|가|을|를)?\s*(?:영어|英語)\s*(?:로|로는|로 하면)\s*(?:뭐야|뭐예요|뭐에요|뭐지|뭔가요|뭐라고\s*해(?:요)?|뭐라고\s*하나요|어떻게\s*말해(?:요)?|어떻게\s*해(?:요)?|알려\s*줘|알려\s*주세요)?\s*[?？]?$/);
+  if(m) return m[1].trim();
+  if(/[?？]/.test(q) || !/^[가-힣 ]+$/.test(q) || q.replace(/\s/g, "").length > 10 || q.split(/\s+/).length > 2) return "";
+  if(/(뭐야|뭐지|뭐예요|뭔가요|알려줘|알려주세요|해줘|해주세요|인가요|일까|할까|나요|까요|어때|어때요|하는법|하는 법|차이|설명)$/.test(q)) return "";
+  return q;
+}
 let qaTok = 0;
 function waitBubble(label, onStop){
   const w = el("div", null, "qm ai wait");
@@ -1714,13 +1774,14 @@ function waitBubble(label, onStop){
   return w;
 }
 function qaFail(q, msg){ $("qa").value = q; fitQa(); renderQA(); $("qaLog").appendChild(el("div", msg, "muted")); $("askBtn").disabled = false; }
-async function askDict(q){
+async function askDict(q, word){
+  word = word || q;
   const list = cur ? (cur.qa = cur.qa || []) : freeQA, tok = ++qaTok;
   $("qa").value = ""; fitQa(); renderQA(); $("chatTop").hidden = false;
   $("qaLog").appendChild(el("div", q, "qm me"));
   waitBubble("사전에서 찾는 중이에요…", () => { $("qa").value = q; fitQa(); renderQA(); });
   $("askBtn").disabled = true;
-  try{ const d = await dictFetch(q); if(tok !== qaTok) return; list.push({role:"dict", w:d.w, r:d.r, isKo:d.isKo}); if(cur) saveCur(); $("askBtn").disabled = false; renderQA(); }
+  try{ const d = await dictFetch(word); if(tok !== qaTok) return; list.push({role:"dict", w:d.w, r:d.r, isKo:d.isKo}); if(cur) saveCur(); $("askBtn").disabled = false; renderQA(); }
   catch(e){ if(tok === qaTok) qaFail(q, "단어를 찾지 못했어요. 다시 시도해 주세요."); }
 }
 async function askChat(q){
@@ -1734,11 +1795,27 @@ async function askChat(q){
     ctx = SYS + "\n\n[학습 중인 문장]\n" + (isE2K ? "원문 영어: " : "한국어: ") + c.ko + "\n" + (isE2K ? "학습자의 한국어 해석: " : "학습자의 번역: ") + c.en + "\n" +
       (c.r.model ? "학습자 문장 교정본: " + c.r.corrected + "\n" : "") +
       (c.revealed ? "정답: " + (c.r.model || c.r.corrected) : "정답(비공개, 학습자가 직접 알려달라고 하기 전에는 절대 말하지 마라): " + (c.r.model || c.r.corrected)) +
-      "\n\n학습자의 질문에 아주 쉬운 한국어로 짧게 답하라. 마크다운 기호는 쓰지 마라. 학습자가 정답을 직접 알려달라고 요청했을 때만 정답을 알려주고, 그때는 gaveAnswer를 true로 한다. 그 외에는 힌트와 쉬운 설명으로 스스로 찾게 돕는다. 필요하면 왜 그렇게 쓰는지, 언제 어떻게 쓰는지도 함께 설명한다. JSON으로만 답하라: {\"answer\":\"답변\",\"gaveAnswer\":true 또는 false}\n\n[대화]\n";
+      "\n\n너는 이 문장을 함께 공부하는 노련한 영어 선생님이다. 학습자의 질문 의도를 먼저 정확히 파악하고, 위 문장을 근거로 구체적으로 답하라." +
+      "\n[답하는 방법]\n- 첫 줄에 질문에 대한 핵심 답을 바로 쓴다. 그 다음 이유와 예시를 덧붙인다. 질문이 간단하면 2~4줄, 비교·차이·상황 질문이면 필요한 만큼 충분히 쓴다." +
+      "\n- 문법이나 표현의 미묘한 차이를 물으면: 위 문장에 들어갈 수 있는 비슷한 표현 2~4개를 한 줄에 하나씩 '1. 표현 — 뉘앙스 / 주로 쓰는 상황' 형식으로 비교하고, 마지막에 '👉 이 문장 상황에는 ○○가 가장 좋아요. 이유: ...'로 이 문장의 상황(누가, 어디서, 어떤 분위기)에 맞는 것을 하나 추천한다." +
+      "\n- 어떤 상황에 쓰는지 물으면: 격식/비격식, 말/글, 시제·태도 차이 등을 구체적인 상황 예와 함께 설명한다." +
+      "\n- 예문은 교과서나 뉴스처럼 정제되고 어법에 맞는 문장으로 쓰고, 예문 바로 다음 줄에 짧은 한국어 해석을 붙인다." +
+      "\n- 문장과 관계없는 질문(일반 상식, 다른 단어, 공부법 등)에도 성실하고 정확하게 답한다. 모르는 사실은 지어내지 말고 모른다고 말한다." +
+      "\n- 마크다운 기호(**, #, ``` 등)는 쓰지 말고 줄바꿈, '1.', '•', '👉'로만 정리한다." +
+      "\n- 정답이 비공개면 정답 문장 전체를 그대로 보여주지 않는다. 표현 비교는 핵심 단어·구 단위로 하고, 학습자가 정답을 직접 알려달라고 요청했을 때만 정답을 알려주며 그때 gaveAnswer를 true로 한다." +
+      "\nJSON으로만 답하라: {\"answer\":\"답변(줄바꿈은 \\n)\",\"gaveAnswer\":true 또는 false}\n\n[대화]\n";
   } else {
-    ctx = SYS + "\n\n학습자는 영어를 공부하는 한국인이다. 학습자의 질문에 아주 쉬운 한국어로 짧고 정확하게 답하라. 마크다운 기호는 쓰지 마라. 문법이나 표현을 물으면 교과서처럼 어법에 맞는 예문을 한두 개 들어 설명한다. JSON으로만 답하라: {\"answer\":\"답변\"}\n\n[대화]\n";
+    ctx = SYS + "\n\n지금은 특정 문장 없이 자유롭게 묻는 대화다. 너는 영어를 공부하는 한국인 학습자를 돕는 똑똑하고 친절한 선생님이자 만능 도우미다." +
+      "\n[답하는 방법]\n- 질문 의도를 먼저 정확히 파악한다. 질문이 모호하면 가장 그럴듯한 뜻으로 답하고, 필요할 때만 마지막에 한 줄로 되묻는다. 앞의 대화 흐름을 기억하고 이어서 답한다." +
+      "\n- 첫 줄에 핵심 답을 바로 쓰고, 그 다음 이유·예시·팁을 붙인다. 간단한 질문은 짧게, 설명이 필요한 질문은 충분히 자세하게 쓴다." +
+      "\n- 영어 표현을 물으면 자주 쓰는 표현 2~3개를 뉘앙스와 쓰는 상황(격식/비격식, 말/글)과 함께 비교하고 어느 것이 무난한지 추천한다." +
+      "\n- 문법을 물으면 규칙을 쉬운 말로 풀고, 틀리기 쉬운 예와 바른 예를 비교한다." +
+      "\n- 예문은 교과서나 뉴스처럼 정제되고 어법에 맞는 문장으로 쓰고, 예문 바로 다음 줄에 짧은 한국어 해석을 붙인다." +
+      "\n- 영어와 관계없는 질문(상식, 공부 계획, 생활 등)에도 성실하고 정확하게 답한다. 모르는 사실이나 최신 정보는 지어내지 말고 모른다고 말한다." +
+      "\n- 마크다운 기호(**, #, ``` 등)는 쓰지 말고 줄바꿈, '1.', '•', '👉'로만 정리한다." +
+      "\nJSON으로만 답하라: {\"answer\":\"답변(줄바꿈은 \\n)\"}\n\n[대화]\n";
   }
-  const convo = list.filter(m => m.role !== "dict").slice(-12).map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
+  const convo = list.filter(m => m.role !== "dict").slice(-16).map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
   try{
     const r = await sample.json(fill(ctx + convo));
     if(tok !== qaTok) return;
@@ -1754,8 +1831,20 @@ async function askChat(q){
 $("askBtn").onclick = () => {
   const q = $("qa").value.trim();
   if(!q || !sample || $("askBtn").disabled) return;
-  return isWordQ(q) ? askDict(q) : askChat(q);
+  if(isWordQ(q)) return askDict(q);
+  const kw = koWordQ(q);
+  return kw ? askDict(q, kw) : askChat(q);
 };
+const CHIPQ = {
+  cmp: "이 문장에서 쓴 핵심 표현이나 문법과 비슷한 표현들을 비교해 줘. 미묘한 뉘앙스 차이와 각각 어떤 상황에서 쓰는지 알려 주고, 이 문장 상황에는 어떤 게 가장 좋은지 추천해 줘.",
+  sit: "이 문장의 핵심 표현은 주로 어떤 상황에서 써요? 격식/비격식, 말/글 차이도 알려 주고 다른 상황이면 어떻게 바꿔 말하는지 예문으로 보여 줘.",
+  gram: "이 문장의 문법 포인트를 쉽게 설명해 줘. 틀리기 쉬운 부분과 비슷한 문법과의 차이도 예문으로 비교해 줘.",
+  best: "내가 쓴 문장과 다른 표현들을 비교해서, 이 상황에 가장 알맞은 표현이 무엇인지 이유와 함께 추천해 줘."
+};
+$("qaChips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-q]"); if(!b || !cur || !sample || $("askBtn").disabled) return;
+  askChat(CHIPQ[b.dataset.q]);
+});
 
 /* ---- 재도전 ---- */
 $("recheck").onclick = async () => {
@@ -2263,12 +2352,40 @@ $("vfind").addEventListener("input", () => { vPage = 0; renderVocab(); });
 async function dictFetch(w){
   const isKo = /[가-힣]/.test(w);
   const r = await ask(isKo
-      ? `한국어 "${w}"에 해당하는 자연스러운 영어 표현을 1~3개 알려줘. 각 후보 표현이 어떤 상황에서 쓰이는지도 간략히 1구절로 적어라. JSON:\n{"word":"${w}","pron":"","pos":"품사(한국어)","meanings":[{"expr":"영어 표현 ({PRON})","use":"어느 상황에 쓰는지 짧게(예: 편한 사이, 공식적인 자리, 움직이는 걸 볼 때)"}]}`
-      : `사전에서 영어 단어/표현 "${w}"를 찾아 한국어 뜻과 어느 상황에 쓰이는지 간략히 알려줘. JSON:\n{"word":"표제어(영어)","pron":"{PRON}","pos":"품사(한국어)","meanings":[{"expr":"한국어 뜻","use":"어느 상황에 쓰는지 짧게"}]}\n간결하게 답하고 오타로 보이면 가장 가까운 단어로 찾는다.`);
+      ? `한국어 단어 "${w}"를 한영사전처럼 풀이하라. 이 뜻으로 쓰는 영어 단어나 표현을 자주 쓰는 순서로 2~4개 고른다(뜻이 여러 개인 단어면 대표적인 뜻들을 고루 포함). 각 표현마다 발음, 품사, 뜻과 다른 후보와의 뉘앙스 차이, 주로 쓰는 상황, 교과서 수준의 어법에 맞는 영어 예문 1개와 자연스러운 한국어 해석을 쓴다. "tip"에는 헷갈릴 때 무엇을 고르면 되는지 한 문장으로 쓴다. JSON만 출력:\n{"word":"${w}","entries":[{"en":"영어 표현","pron":"{PRON}","pos":"품사(한국어)","mean":"뜻과 뉘앙스(쉬운 한국어, 1~2구절)","use":"주로 쓰는 상황(짧게)","ex":{"en":"영어 예문","ko":"한국어 해석"}}],"tip":"고르는 요령 한 문장"}`
+      : `사전에서 영어 단어/표현 "${w}"를 찾아 대표적인 한국어 뜻(1~3개)과 각각 어느 상황에 쓰이는지 간략히 알려 주고, 교과서 수준의 어법에 맞는 예문 2개와 자연스러운 한국어 해석을 붙여라. 오타로 보이면 가장 가까운 단어로 찾는다. JSON만 출력:\n{"word":"표제어(영어)","pron":"{PRON}","pos":"품사(한국어)","meanings":[{"expr":"한국어 뜻","use":"어느 상황에 쓰는지 짧게"}],"ex":[{"en":"영어 예문","ko":"한국어 해석"}]}`);
   return {w, r, isKo};
+}
+function dictEx(x){
+  if(!x || !x.en) return null;
+  const d = el("div", null, "dex"); d.appendChild(el("i", x.en));
+  if(x.ko) d.appendChild(el("span", x.ko, "muted"));
+  return d;
+}
+function saveBtns(word, wrap){
+  const sp = el("button", "🔊", "ghost"); sp.type = "button"; sp.onclick = () => speak(word, 0.9);
+  const sv = el("button", "📒 저장", "ghost"), sm = el("div", null, "muted"); sv.type = "button";
+  sv.onclick = async () => { sv.disabled = true; sm.replaceChildren(el("span", "정리하는 중…")); const res = await addWord(word, ""); sm.replaceChildren(resultNode(res)); sv.disabled = false; };
+  return [sp, sv, sm];
 }
 function dictNode(d){
   const r = d.r, w = d.w, out = el("div");
+  if(d.isKo && Array.isArray(r.entries) && r.entries.length){
+    const hd = el("div",null,"dh"); hd.appendChild(el("b", r.word || w)); hd.appendChild(el("span", "영어로 " + r.entries.length + "가지", "muted")); out.appendChild(hd);
+    r.entries.forEach((x, i) => {
+      if(!x || !x.en) return;
+      const box = el("div", null, "dent"), h = el("div", null, "dh");
+      const [sp, sv, sm] = saveBtns(x.en);
+      h.appendChild(el("b", (i+1) + ". " + x.en)); h.appendChild(el("span", [x.pron, x.pos].filter(Boolean).join(" · "), "muted")); h.append(sp, sv);
+      box.appendChild(h);
+      if(x.mean) box.appendChild(el("div", x.mean, "dm"));
+      if(x.use) box.appendChild(el("div", "🧭 " + x.use, "dm muted"));
+      const ex = dictEx(x.ex); if(ex) box.appendChild(ex);
+      box.appendChild(sm); out.appendChild(box);
+    });
+    if(r.tip) out.appendChild(el("div", "👉 " + r.tip, "dtip"));
+    return out;
+  }
   const hd = el("div",null,"dh"); hd.appendChild(el("b",r.word || w)); hd.appendChild(el("span",[r.pron,r.pos].filter(Boolean).join(" · "),"muted")); out.appendChild(hd);
   (r.meanings||[]).forEach((m,i) => {
     const row = el("div", null, "dm");
@@ -2279,6 +2396,7 @@ function dictNode(d){
     }
     out.appendChild(row);
   });
+  if(!d.isKo && Array.isArray(r.ex)) r.ex.forEach(x => { const e = dictEx(x); if(e) out.appendChild(e); });
   if(!d.isKo){
     const br = el("div", null, "cbtn"); br.style.marginTop = "6px";
     const sp = el("button", "🔊", "ghost"); sp.onclick = () => speak(r.word || w, 0.9);
@@ -2569,8 +2687,8 @@ async function linePairs(lines, onProg){
     onProg(Math.min(s0 + B, lines.length), lines.length);
     const idx = lines.slice(s0, s0 + B).map((_, i) => s0 + i);
     const koIdx = idx.filter(i => HANGUL.test(lines[i])), fxIdx = idx.filter(i => !HANGUL.test(lines[i]));
-    if(fxIdx.length){ const g = await translateSome(fxIdx.map(i => lines[i]), true); fxIdx.forEach((i, k) => { if(g[k]) pairs[i] = {fx: lines[i], ko: g[k]}; }); }
-    if(koIdx.length){ const g = await translateSome(koIdx.map(i => lines[i]), false); koIdx.forEach((i, k) => { if(g[k]) pairs[i] = {fx: g[k], ko: lines[i]}; }); }
+    if(fxIdx.length){ const g = await translateSome(fxIdx.map(i => lines[i]), true); fxIdx.forEach((i, k) => { if(g[k]) pairs[i] = {fx: lines[i], ko: g[k], src0: lines[i]}; }); }
+    if(koIdx.length){ const g = await translateSome(koIdx.map(i => lines[i]), false); koIdx.forEach((i, k) => { if(g[k]) pairs[i] = {fx: g[k], ko: lines[i], src0: lines[i]}; }); }
   }
   return pairs;
 }
@@ -2611,7 +2729,7 @@ $("uplGo").onclick = async () => {
     const fresh = pairs.filter(p => !have.has(p.fx.toLowerCase()) && !haveKo.has(p.ko.toLowerCase())), dup = pairs.length - fresh.length + sameLines;
     if(!fresh.length){ uplMsg("뽑은 문장 " + pairs.length + "개가 모두 '" + f.name + "' 폴더에 이미 있어요."); return; }
     const t0 = Date.now(), lv = curLv();
-    const items = fresh.map((p, i) => ({id: t0 + "-" + i, t: t0 - i, ko: p.ko, en: "", r: {model: p.fx}, dir: "ko2en", revealed: false, solved: false, fid: f.id, lv, src: "file"}));
+    const items = fresh.map((p, i) => ({id: t0 + "-" + i, t: t0 - i, ko: p.ko, en: "", r: {model: p.fx}, src0: p.src0 || "", dir: "ko2en", revealed: false, solved: false, fid: f.id, lv, src: "file"}));
     all.push(...items); all.sort((a, b) => b.t - a.t);
     if(persist(all) === false){ if(made){ folders = folders.filter(x => x !== f); saveFolders(); } renderHist(); return; }
     openIds.add(f.id); renderHist(); $("uplFolder").value = f.id; uplNewToggle();
@@ -2728,7 +2846,7 @@ function setLang(code){
   try{ localStorage.setItem("app:lang", code); }catch(e){}
   KEY = L.ek + ":entries"; FK = L.ek + ":folders"; VK = L.ek + ":vocab"; LC = code;
   document.title = "HERO"; $("ttl").textContent = L.name + " 문장 학습";
-  $("word").placeholder = L.name + " 또는 한국어"; $("qa").placeholder = "질문이나 단어 입력";
+  $("word").placeholder = L.name + " 또는 한국어"; $("qa").placeholder = "질문, " + L.name + "·한국어 단어 입력";
   $("langSel").value = code;
   clearAll(); applyDir(dir, false); $("word").value = ""; $("dictOut").replaceChildren();
   folders = loadFolders(); sortFolders(); curSel = "base"; openIds.clear(); Object.keys(pageOf).forEach(k => delete pageOf[k]);
