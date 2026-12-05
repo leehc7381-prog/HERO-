@@ -2340,6 +2340,16 @@ function quizBar(){
 function quizLoad(){
   const x = load().find(y => y.id === quiz.ids[quiz.i]);
   if(!x){ quiz.ids.splice(quiz.i, 1); if(!quiz.ids.length){ quizEnd(); return; } if(quiz.i >= quiz.ids.length) quiz.i = 0; quizLoad(); return; }
+  if(x.src === "file" && (x.dir || "ko2en") === "ko2en" && x.score == null && !HANGUL.test(x.ko || "") && !quiz.fixing && quiz.noFix !== x.id){
+    /* 예전에 잘못 들어간 기록(한국어 칸에 외국어) 고치기 */
+    const m = String((x.r && x.r.model) || "");
+    const save = (ko, fx) => { const all = load(), y = all.find(z => z.id === x.id); if(y){ y.ko = ko; y.r = Object.assign({}, y.r, {model: fx}); persist(all); } };
+    if(HANGUL.test(m)){ save(m, x.ko); quizLoad(); return; }
+    const orig = m || x.ko; quiz.fixing = true; $("ko").value = "한국어 해석을 다시 만드는 중…";
+    translateSome([orig], true).then(g => { quiz.fixing = false; if(g[0]) save(g[0], orig); else quiz.noFix = x.id; quizLoad(); }).catch(() => { quiz.fixing = false; quiz.noFix = x.id; quizLoad(); });
+    return;
+  }
+  quiz.fixing = false;
   qaTok++; freeQA = [];
   clearAll(); applyDir(x.dir || "ko2en", false);
   $("ko").value = x.ko; fitBox($("ko"));
@@ -2347,6 +2357,11 @@ function quizLoad(){
   quizBar(); showTab("home");
 }
 function startQuiz(fid, firstId){
+  { /* 한국어 칸과 외국어 칸이 뒤바뀐 파일 기록은 한 번에 바로잡기 */
+    const all = load(); let n = 0;
+    all.forEach(y => { if(y.src === "file" && (y.fid || "base") === fid && (y.dir || "ko2en") === "ko2en" && y.score == null && !HANGUL.test(y.ko || "") && y.r && HANGUL.test(y.r.model || "")){ const k = y.r.model; y.r = Object.assign({}, y.r, {model: y.ko}); y.ko = k; n++; } });
+    if(n) persist(all);
+  }
   const ids = load().filter(x => (x.fid || "base") === fid).map(x => x.id);
   if(!ids.length) return;
   for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
@@ -2431,35 +2446,43 @@ function isLineList(lines){
   if(lines.length < 3) return false;
   return lines.filter(x => x.length <= 300).length >= lines.length * 0.9;
 }
-async function translateLines(lines){
-  const fn = L.name.replace(/\(.*\)/, "");
-  const r = await sample.json(fill(`다음은 학습자가 올린 문장 목록이다. 각 번호의 줄을 하나의 문제로 그대로 쓴다.
+const HANGUL = /[가-힣]/;
+/* toKo=true: 외국어 줄 → 한국어 번역, false: 한국어 줄 → 외국어 번역. 방향이 틀린 답(예: 영어를 그대로 돌려줌)은 버린다 */
+async function translateLines(lines, toKo){
+  const fn = L.name.replace(/\(.*\)/, ""), src = toKo ? fn : "한국어", dst = toKo ? "한국어" : fn;
+  const r = await sample.json(fill(`다음은 ${src} 문장 목록이다. 각 줄을 ${dst}로 번역하라.
 [규칙]
 - 줄마다 정확히 하나의 항목을 만든다. 한 줄에 문장이 두 개 이상 있어도 절대 나누지 말고, 줄 전체를 한 덩어리로 번역한다. 줄을 합치거나 빼지도 마라.
-- 한국어 줄이면 "t"에 정확하고 자연스러운 ${fn} 번역을 쓴다. ${fn} 줄이면 "t"에 교과서처럼 정확하고 자연스러운 한국어 번역을 쓴다.
+- "t"에는 반드시 ${dst}로 쓴 번역만 쓴다. 원문(${src})을 그대로 옮겨 쓰면 안 된다.${toKo ? " 교과서처럼 정확하고 자연스러운 한국어로 쓴다." : " 원어민이 쓰는 정확하고 자연스러운 문장으로 쓴다."}
 - "n"은 줄 번호 그대로 쓴다.
 
 [목록]
 ${lines.map((x, i) => (i + 1) + ". " + x).join("\n")}
 
-JSON으로만 답하라: {"items":[{"n":1,"t":"번역"}]}`), null, null, {timeout: 90000, effort: "low"});
+JSON으로만 답하라: {"items":[{"n":1,"t":"${dst} 번역"}]}`), null, null, {timeout: 90000, effort: "low"});
   const out = {};
-  ((r && r.items) || []).forEach(x => { const n = Number(x.n), t = String(x.t || "").trim(); if(n >= 1 && n <= lines.length && t.length > 1) out[n - 1] = t; });
+  ((r && r.items) || []).forEach(x => {
+    const n = Number(x.n), t = String(x.t || "").trim();
+    if(!(n >= 1 && n <= lines.length && t.length > 1)) return;
+    if(toKo ? !HANGUL.test(t) : (LC !== "ko" && HANGUL.test(t))) return;
+    out[n - 1] = t;
+  });
   return out;
+}
+async function translateSome(lines, toKo){
+  let got = {}; try{ got = await translateLines(lines, toKo); }catch(e){ if(e && e.message === "nokey") throw e; }
+  const miss = lines.map((_, i) => i).filter(i => !got[i]);
+  if(miss.length){ try{ const g2 = await translateLines(miss.map(i => lines[i]), toKo); miss.forEach((i, k) => { if(g2[k]) got[i] = g2[k]; }); }catch(e){ if(e && e.message === "nokey") throw e; } }
+  return got;
 }
 async function linePairs(lines, onProg){
   const pairs = new Array(lines.length).fill(null), B = 30;
   for(let s0 = 0; s0 < lines.length; s0 += B){
     onProg(Math.min(s0 + B, lines.length), lines.length);
-    const part = lines.slice(s0, s0 + B);
-    let got = {}; try{ got = await translateLines(part); }catch(e){ if(e && e.message === "nokey") throw e; }
-    const miss = part.map((_, i) => i).filter(i => !got[i]);
-    if(miss.length){ try{ const g2 = await translateLines(miss.map(i => part[i])); miss.forEach((i, k) => { if(g2[k]) got[i] = g2[k]; }); }catch(e){ if(e && e.message === "nokey") throw e; } }
-    part.forEach((line, i) => {
-      if(!got[i]) return;
-      const isKo = /[가-힣]/.test(line) && !(LC === "ko");
-      pairs[s0 + i] = isKo ? {fx: got[i], ko: line} : {fx: line, ko: got[i]};
-    });
+    const idx = lines.slice(s0, s0 + B).map((_, i) => s0 + i);
+    const koIdx = idx.filter(i => HANGUL.test(lines[i])), fxIdx = idx.filter(i => !HANGUL.test(lines[i]));
+    if(fxIdx.length){ const g = await translateSome(fxIdx.map(i => lines[i]), true); fxIdx.forEach((i, k) => { if(g[k]) pairs[i] = {fx: lines[i], ko: g[k]}; }); }
+    if(koIdx.length){ const g = await translateSome(koIdx.map(i => lines[i]), false); koIdx.forEach((i, k) => { if(g[k]) pairs[i] = {fx: g[k], ko: lines[i]}; }); }
   }
   return pairs;
 }
@@ -2481,7 +2504,7 @@ $("uplGo").onclick = async () => {
       const lp = await linePairs(lines, (a, n) => uplMsg("AI가 한 줄씩 번역하는 중… (" + a + " / " + n + "줄)"));
       lp.forEach(p => { if(!p){ failed++; return; } const k = (p.ko + "|" + p.fx).toLowerCase(); if(seen.has(k)){ sameLines++; return; } seen.add(k); pairs.push(p); });
     } else {
-      const chunks = chunkText(text, 900).slice(0, 30);
+      const chunks = chunkText(text, 900).slice(0, 40);
       for(let i = 0; i < chunks.length; i++){
         uplMsg("AI가 문장을 고르고 번역하는 중… (" + (i + 1) + " / " + chunks.length + ")");
         try{ (await extractPairs(chunks[i], 40)).forEach(p => { const k = p.fx.toLowerCase(); if(!seen.has(k)){ seen.add(k); pairs.push(p); } }); }catch(e){ if(e && e.message === "nokey") throw e; }
