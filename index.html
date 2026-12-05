@@ -192,8 +192,12 @@ body.ws main{padding-bottom:190px}
 .lvrow{padding:9px 10px;border-radius:12px;border:1px solid var(--line);margin-top:6px}
 .lvrow b{font-size:14px}.lvrow .lvs{font-size:12.5px;color:var(--mut,#777);margin-top:2px;line-height:1.5}
 .lvrow.me{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.row.done>summary{opacity:.55}
+.row .dchk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:8px;border:1.5px solid var(--line);border-radius:6px;font-size:14px;line-height:1;color:var(--accink);background:var(--bg);cursor:pointer}
+.row.done .dchk{background:var(--acc);border-color:var(--acc)}
 .quizbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:13.5px}
 .quizbar b{flex:1 1 auto;min-width:0}
+.quizbar select.qmode{height:30px;margin:0;padding:0 22px 0 8px;font-size:12.5px;border-radius:10px;flex:none}
 .quizbar button{margin:0;height:30px;padding:0 10px;font-size:12.5px}
 .upl textarea{width:100%;box-sizing:border-box;min-height:80px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;resize:vertical}
 .upl input[type=file]{width:100%;margin-top:8px;font-size:13px}
@@ -528,6 +532,7 @@ html.paper .cin textarea{background:transparent!important}
 <ul>
 <li>직접 적은 문장을 검사하면 보관함 기본 폴더에 저장돼요. ‘✨ 문장 제시’로 받은 문장은 저장하지 않아요.</li>
 <li>기본 폴더는 최근 2,000개까지, 직접 만든 폴더는 개수 제한 없이 보관해요.</li>
+<li>완벽하게 공부한 문장은 보관함에서 문장 앞 네모를 누르거나, 문제를 풀 때 위쪽 ‘✅ 완료’를 눌러 체크하세요. 체크한 문장은 폴더에 그대로 남지만 문제에는 더 나오지 않아요. 체크한 문장만 다시 보고 싶으면 폴더의 ‘🔁 완료 문장 복습’을 누르거나, 문제 위쪽 칸에서 ‘완료 문장 복습’이나 ‘전체 문장’을 고르세요. ‘완료 체크 모두 풀기’로 체크를 한꺼번에 풀 수도 있어요.</li>
 <li>폴더 안의 ‘🗑 문장 모두 삭제’를 두 번 누르면 그 폴더의 문장을 한 번에 지울 수 있어요(기본 폴더 포함). 지운 문장은 되돌릴 수 없으니 필요하면 먼저 내보내기로 받아 두세요.</li>
 <li>폴더마다 ‘📝 문제 풀기’를 누르면 그 폴더의 문장이 섞여서 하나씩 문제로 나와요. 홈에서 ‘보관함’을 골라도 같아요.</li>
 <li>‘📄 공부 파일로 문장 넣기’에 영어 문장이 담긴 txt·pdf·docx 파일이나 사진, 붙여 넣은 글을 주면 AI가 문장을 골라 한국어로 해석해 원하는 폴더에 넣어 줘요. 원하는 폴더가 없으면 ‘새 폴더 만들어 넣기’를 고르세요.</li>
@@ -982,11 +987,14 @@ function renderHist(){
     const d = mk("details", {className:"fold"}); d.open = openIds.has(f.id);
     d.addEventListener("toggle", () => { d.open ? openIds.add(f.id) : openIds.delete(f.id); });
     const sm = el("summary"); sm.appendChild(el("b", f.name));
-    sm.appendChild(el("span", items.filter(x => x.solved).length + "/" + items.length, "cnt")); d.appendChild(sm);
+    const dn = items.filter(x => x.done).length;
+    sm.appendChild(el("span", (dn ? "✅ " + dn + " / " : "") + items.length + "문장", "cnt")); d.appendChild(sm);
     const t = el("div", null, "srow");
     const ni = mk("input", {type:"text", value:f.name}); ni.onchange = () => { f.name = ni.value.trim() || f.name; saveFolders(); renderHist(); };
     t.appendChild(ni);
     if(items.length){ const qz = el("button","📝 문제 풀기","ctl"); qz.onclick = () => startQuiz(f.id); t.appendChild(qz); }
+    if(dn){ const rv = el("button","🔁 완료 문장 복습","ctl"); rv.onclick = () => startQuiz(f.id, null, "done"); t.appendChild(rv); }
+    if(dn){ const uc = el("button","완료 체크 모두 풀기","ctl"); uc.onclick = () => { if(!uc.dataset.s){ uc.dataset.s = 1; uc.textContent = "완료 " + dn + "개를 모두 풀까요? 한 번 더 누르세요"; return; } setDone(items.filter(x => x.done).map(x => x.id), false); }; t.appendChild(uc); }
     if(items.length){
       const ca = el("button","🗑 문장 모두 삭제","ctl");
       ca.onclick = () => {
@@ -1010,8 +1018,11 @@ function renderHist(){
     const PER = 10, pages = Math.max(1, Math.ceil(items.length / PER));
     const pg = Math.min(pageOf[f.id] || 0, pages - 1); pageOf[f.id] = pg;
     items.slice(pg * PER, pg * PER + PER).forEach(x => {
-      const r = mk("details", {className:"row"});
-      const k = el("summary", x.ko, "k");
+      const r = mk("details", {className:"row" + (x.done ? " done" : "")});
+      const k = el("summary", null, "k");
+      const ck = el("span", x.done ? "✓" : "", "dchk"); ck.title = x.done ? "완료 취소" : "완벽하게 공부했어요 (완료로 체크)";
+      ck.onclick = e => { e.preventDefault(); e.stopPropagation(); setDone([x.id], !x.done); };
+      k.appendChild(ck); k.appendChild(document.createTextNode(x.ko));
       k.appendChild(el("span", (x.score != null ? x.score + "점 · " : "") + (x.solved ? "✓ 해결" : (x.revealed ? "정답 확인" : (x.src === "file" && x.score == null ? "아직 안 풂" : "공부 중"))), "badge" + (x.solved ? " ok" : ""))); r.appendChild(k);
       if(x.src === "file" && !x.revealed && x.r && x.r.model) r.appendChild(el("div", "원문: " + x.r.model, "e"));
       if(x.revealed) r.appendChild(el("div", (x.r.model ? "모범 답안: " + x.r.model : "정답: " + x.r.corrected), "e"));
@@ -2309,7 +2320,8 @@ function srcSheet(view){
     back(); ttl.appendChild(document.createTextNode("보관함 · 폴더 고르기"));
     const all = load();
     folders.forEach(f => { const n = all.filter(x => (x.fid || "base") === f.id).length;
-      item("📁 " + f.name, n + "문장", srcMode === "arch" && f.id === srcFid, () => {
+      const dn = all.filter(x => (x.fid || "base") === f.id && x.done).length;
+      item("📁 " + f.name, n + "문장" + (dn ? " · 완료 " + dn : ""), srcMode === "arch" && f.id === srcFid, () => {
         srcFid = f.id; try{ localStorage.setItem(L.ek + ":srcF", f.id); }catch(e){}
         $("srcPop").hidden = true; startQuiz(f.id);
       }, !n); });
@@ -2326,15 +2338,26 @@ $("srcClose").onclick = () => { $("srcPop").hidden = true; };
 $("srcPop").addEventListener("click", e => { if(e.target.id === "srcPop") $("srcPop").hidden = true; });
 
 /* ---- 폴더 문제 풀기 ---- */
+function setDone(ids, on){
+  const set = new Set(ids), all = load(), t = Date.now();
+  all.forEach(x => { if(set.has(x.id)){ if(on){ x.done = true; x.doneT = t; } else { delete x.done; delete x.doneT; } } });
+  if(cur && set.has(cur.id)){ if(on){ cur.done = true; cur.doneT = t; } else { delete cur.done; delete cur.doneT; } }
+  persist(all); renderHist();
+}
 function quizBar(){
   const b = $("quizBar");
   if(!quiz){ b.hidden = true; $("newStudy").textContent = "✏️ 새 문장 학습하기"; return; }
   const f = folders.find(x => x.id === quiz.fid);
   b.replaceChildren();
-  b.appendChild(el("b", "📝 " + (f ? f.name : "폴더") + " 문제 " + (quiz.i + 1) + " / " + quiz.ids.length));
+  b.appendChild(el("b", "📝 " + (f ? f.name : "폴더") + " " + (quiz.i + 1) + " / " + quiz.ids.length));
+  const ms = mk("select", {className:"ctl qmode"}); [["todo","안 끝낸 문장"],["done","완료 문장 복습"],["all","전체 문장"]].forEach(o => ms.appendChild(mk("option", {value:o[0], textContent:o[1]})));
+  ms.value = quiz.mode || "todo"; ms.onchange = () => startQuiz(quiz.fid, null, ms.value); b.appendChild(ms);
   const nx = el("button", quiz.i + 1 >= quiz.ids.length ? "처음부터 다시 ›" : "다음 문제 ›", "ghost"); nx.onclick = quizNext;
   const st = el("button", "그만", "ghost"); st.onclick = quizEnd;
-  b.append(nx, st); b.hidden = false;
+  const cid = quiz.ids[quiz.i], ce = load().find(x => x.id === cid);
+  const dk = el("button", ce && ce.done ? "✓ 완료됨" : "✅ 완료", "ghost"); dk.title = "완벽하게 공부한 문장으로 체크하면 다음부터 문제에 안 나와요";
+  dk.onclick = () => { const on = !(ce && ce.done); setDone([cid], on); if(on && quiz.mode === "todo") quizNext(); else quizBar(); };
+  b.append(dk, nx, st); b.hidden = false;
   $("newStudy").textContent = "📝 다음 문제 ›";
 }
 function quizLoad(){
@@ -2356,17 +2379,29 @@ function quizLoad(){
   genInfo = {ko: x.ko, lv: x.lv || curLv(), model: (x.r && x.r.model) || "", quiz: x.id};
   quizBar(); showTab("home");
 }
-function startQuiz(fid, firstId){
+function startQuiz(fid, firstId, mode){
+  mode = mode || (quiz && quiz.fid === fid && quiz.mode) || "todo";
   { /* 한국어 칸과 외국어 칸이 뒤바뀐 파일 기록은 한 번에 바로잡기 */
     const all = load(); let n = 0;
     all.forEach(y => { if(y.src === "file" && (y.fid || "base") === fid && (y.dir || "ko2en") === "ko2en" && y.score == null && !HANGUL.test(y.ko || "") && y.r && HANGUL.test(y.r.model || "")){ const k = y.r.model; y.r = Object.assign({}, y.r, {model: y.ko}); y.ko = k; n++; } });
     if(n) persist(all);
   }
-  const ids = load().filter(x => (x.fid || "base") === fid).map(x => x.id);
+  const inF = load().filter(x => (x.fid || "base") === fid);
+  let ids = inF.filter(x => x.id === firstId || (mode === "all" ? true : mode === "done" ? x.done : !x.done)).map(x => x.id);
+  if(!ids.length && mode === "done"){ startQuiz(fid, null, "todo"); return; }
+  if(!ids.length && inF.length){
+    const f = folders.find(x => x.id === fid);
+    quiz = null; quizBar(); showTab("home");
+    const b = $("quizBar"); b.replaceChildren();
+    b.appendChild(el("b", "🎉 " + (f ? f.name : "이 폴더") + "의 문장 " + inF.length + "개를 모두 완료했어요!"));
+    const rv = el("button", "🔁 완료 문장 복습", "ghost"); rv.onclick = () => startQuiz(fid, null, "done");
+    b.appendChild(rv); b.hidden = false;
+    return;
+  }
   if(!ids.length) return;
   for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
   if(firstId){ const k = ids.indexOf(firstId); if(k > 0){ ids.splice(k, 1); ids.unshift(firstId); } }
-  quiz = {fid, ids, i: 0};
+  quiz = {fid, ids, i: 0, mode};
   srcFid = fid; try{ localStorage.setItem(L.ek + ":srcF", fid); }catch(e){}
   if(srcMode !== "arch") setSrc("arch", true); else fillSub();
   quizLoad();
@@ -2374,7 +2409,7 @@ function startQuiz(fid, firstId){
 function quizNext(){
   if(!quiz) return;
   quiz.i++;
-  if(quiz.i >= quiz.ids.length){ const fid = quiz.fid; startQuiz(fid); return; }
+  if(quiz.i >= quiz.ids.length){ startQuiz(quiz.fid, null, quiz.mode); return; }
   quizLoad();
 }
 function quizEnd(){ quiz = null; genInfo = null; quizBar(); }
@@ -2565,7 +2600,7 @@ $("expGo").onclick = () => {
       lines.push("   한국어: " + ko);
       if(x.en) lines.push("   내 답: " + x.en);
       if(r.corrected && r.corrected !== x.en) lines.push("   교정: " + r.corrected);
-      lines.push("   " + (x.score != null ? "점수 " + x.score + "점 · " : "") + (x.solved ? "해결" : (x.score == null ? "아직 안 풂" : "공부 중")) + " · " + new Date(x.t).toLocaleDateString("ko-KR"));
+      lines.push("   " + (x.score != null ? "점수 " + x.score + "점 · " : "") + (x.done ? "✅ 완료 · " : "") + (x.solved ? "해결" : (x.score == null ? "아직 안 풂" : "공부 중")) + " · " + new Date(x.t).toLocaleDateString("ko-KR"));
       lines.push("");
       total++;
     });
