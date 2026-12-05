@@ -528,6 +528,7 @@ html.paper .cin textarea{background:transparent!important}
 <ul>
 <li>직접 적은 문장을 검사하면 보관함 기본 폴더에 저장돼요. ‘✨ 문장 제시’로 받은 문장은 저장하지 않아요.</li>
 <li>기본 폴더는 최근 2,000개까지, 직접 만든 폴더는 개수 제한 없이 보관해요.</li>
+<li>폴더 안의 ‘🗑 문장 모두 삭제’를 두 번 누르면 그 폴더의 문장을 한 번에 지울 수 있어요(기본 폴더 포함). 지운 문장은 되돌릴 수 없으니 필요하면 먼저 내보내기로 받아 두세요.</li>
 <li>폴더마다 ‘📝 문제 풀기’를 누르면 그 폴더의 문장이 섞여서 하나씩 문제로 나와요. 홈에서 ‘보관함’을 골라도 같아요.</li>
 <li>‘📄 공부 파일로 문장 넣기’에 영어 문장이 담긴 txt·pdf·docx 파일이나 사진, 붙여 넣은 글을 주면 AI가 문장을 골라 한국어로 해석해 원하는 폴더에 넣어 줘요. 원하는 폴더가 없으면 ‘새 폴더 만들어 넣기’를 고르세요.</li>
 <li>‘⬇️ 내보내기’로 전체 또는 한 폴더의 문장을 텍스트 파일로 받을 수 있어요. 백업용으로도 좋아요.</li>
@@ -986,6 +987,16 @@ function renderHist(){
     const ni = mk("input", {type:"text", value:f.name}); ni.onchange = () => { f.name = ni.value.trim() || f.name; saveFolders(); renderHist(); };
     t.appendChild(ni);
     if(items.length){ const qz = el("button","📝 문제 풀기","ctl"); qz.onclick = () => startQuiz(f.id); t.appendChild(qz); }
+    if(items.length){
+      const ca = el("button","🗑 문장 모두 삭제","ctl");
+      ca.onclick = () => {
+        if(!ca.dataset.s){ ca.dataset.s = 1; ca.textContent = "문장 " + items.length + "개를 모두 지울까요? 한 번 더 누르세요"; setTimeout(() => { if(ca.isConnected){ delete ca.dataset.s; ca.textContent = "🗑 문장 모두 삭제"; } }, 5000); return; }
+        if(quiz && quiz.fid === f.id) quizEnd();
+        if(cur && (cur.fid || "base") === f.id) cur.noSave = true;
+        persist(load().filter(x => (x.fid || "base") !== f.id)); pageOf[f.id] = 0; renderHist();
+      };
+      t.appendChild(ca);
+    }
     if(f.id !== "base"){
       const df = el("button","폴더 삭제","ctl");
       df.onclick = () => {
@@ -2409,7 +2420,7 @@ async function extractPairs(chunk, want){
 [자료]
 ${chunk}
 
-JSON으로만 답하라: {"items":[{"fx":"${fn} 문장","ko":"한국어 문장"}]}`), null, null, {timeout: 45000, effort: "low"});
+JSON으로만 답하라: {"items":[{"fx":"${fn} 문장","ko":"한국어 문장"}]}`), null, null, {timeout: 90000, effort: "low"});
   return ((r && r.items) || []).map(x => ({fx: String(x.fx || "").trim(), ko: String(x.ko || "").trim()})).filter(x => x.fx.length > 2 && x.ko.length > 1);
 }
 $("uplGo").onclick = async () => {
@@ -2424,10 +2435,10 @@ $("uplGo").onclick = async () => {
       catch(e){ uplMsg(e.message === "noimgkey" ? "사진에서 글자를 읽으려면 설정에서 제미나이 키를 등록해 주세요." : e.message === "lib" ? "파일을 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요." : "파일을 읽지 못했어요. 다른 형식(txt, pdf, docx)으로 올려 보세요.", true); return; } }
     text = (text || "").trim();
     if(text.length < 10){ uplMsg("파일에서 글을 찾지 못했어요. 스캔한 PDF라면 사진으로 올려 보세요.", true); return; }
-    const chunks = chunkText(text, 3500).slice(0, 8), pairs = [], seen = new Set();
+    const chunks = chunkText(text, 900).slice(0, 30), pairs = [], seen = new Set();
     for(let i = 0; i < chunks.length; i++){
       uplMsg("AI가 문장을 고르고 번역하는 중… (" + (i + 1) + " / " + chunks.length + ")");
-      try{ (await extractPairs(chunks[i], 20)).forEach(p => { const k = p.fx.toLowerCase(); if(!seen.has(k)){ seen.add(k); pairs.push(p); } }); }catch(e){ if(e && e.message === "nokey") throw e; }
+      try{ (await extractPairs(chunks[i], 40)).forEach(p => { const k = p.fx.toLowerCase(); if(!seen.has(k)){ seen.add(k); pairs.push(p); } }); }catch(e){ if(e && e.message === "nokey") throw e; }
     }
     if(!pairs.length){ uplMsg("공부할 문장을 뽑지 못했어요. 잠시 후 다시 해 보세요.", true); return; }
     const pick = $("uplFolder").value;
