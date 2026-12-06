@@ -288,6 +288,11 @@ body.ws main{padding-bottom:190px}
 .mine{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 10px;font-size:16px;font-weight:600;line-height:1.7}
 .errmk{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-bottom:2px solid var(--bad);border-radius:3px;padding:0 2px}
 .errn{font-size:10.5px;font-weight:800;vertical-align:super;color:var(--bad);margin-left:1px}
+.natmk{color:inherit;background:color-mix(in srgb,#e0a800 22%,transparent);border-bottom:2px dashed #d39b00;border-radius:3px;padding:0 2px}
+.natn{font-size:10.5px;font-weight:800;vertical-align:super;color:#b98700;margin-left:1px}
+.tag.nat{background:color-mix(in srgb,#e0a800 22%,transparent);color:#a77a00}
+.fitem{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.fitem.err{border-left:4px solid var(--bad)}.fitem.nat{border-left:4px solid #e0a800}
+.fitem .fx{font-weight:600;margin:2px 0 4px}.mnote{font-size:13.5px;margin:-4px 0 10px;padding:6px 10px;border-radius:8px;background:var(--bg)}
 .player{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pbtn{width:48px;height:48px;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--acc);color:var(--accink);flex:none}
 .pbtn svg{width:22px;height:22px;fill:currentColor}
@@ -928,7 +933,7 @@ $("keyPop").addEventListener("click", e => { if(e.target.id === "keyPop") hideKe
 try{ if(!apiKey && !localStorage.getItem("gem:key") && !sessionStorage.getItem("keypop:seen")){ sessionStorage.setItem("keypop:seen", "1"); setTimeout(showKeyPop, 500); } }catch(e){}
 
 function notKorean(r){
-  const skip = new Set(["better", "corrected", "part", "fl", "reading", "answer", "en", "target", "t", "b"]);
+  const skip = new Set(["better", "corrected", "part", "fl", "reading", "answer", "en", "target", "t", "b", "original", "fixed", "model_answer", "model_reading", "type"]);
   let txt = "";
   const walk = (v, k) => { if(typeof v === "string"){ if(!skip.has(k)) txt += " " + v; } else if(Array.isArray(v)) v.forEach(x => walk(x, k)); else if(v && typeof v === "object") Object.keys(v).forEach(kk => walk(v[kk], kk)); };
   walk(r, "");
@@ -1491,20 +1496,23 @@ $("genSent").onclick = async () => {
 
 /* ---- 해설 표시 ---- */
 function badParts(points){ return (points || []).filter(p => !p.ok && p.part).map(p => String(p.part).trim()).filter(Boolean); }
-function markMine(text, points){
+/* 표시할 곳 목록: 오류(빨강) / 더 자연스럽게(노랑). 맞는 부분은 표시하지 않는다 */
+function markList(points){ return (points || []).filter(p => p.part && (!p.ok || p.nat)).map(p => ({p: String(p.part).trim(), nat: !!p.nat})).filter(m => m.p); }
+function itemMarks(items){ return (items || []).filter(x => x.original).map(x => ({p: String(x.original).trim(), nat: x.type === "natural"})).filter(m => m.p); }
+function markMine(text, points, marks){
   const box = el("div", null, "mine"), t = String(text || ""), low = t.toLowerCase(), hits = [];
-  badParts(points).forEach((pt, k) => {
-    const i = low.indexOf(pt.toLowerCase());
-    if(i >= 0 && !hits.some(h => i < h.e && i + pt.length > h.s)) hits.push({s:i, e:i + pt.length, n:k + 1});
+  (marks || markList(points)).forEach((m, k) => {
+    const i = low.indexOf(m.p.toLowerCase());
+    if(i >= 0 && !hits.some(h => i < h.e && i + m.p.length > h.s)) hits.push({s:i, e:i + m.p.length, n:k + 1, nat:m.nat});
   });
   hits.sort((a, b) => a.s - b.s);
   let last = 0;
   hits.forEach(h => {
     if(h.s > last) box.appendChild(document.createTextNode(t.slice(last, h.s)));
-    const m = el("span", t.slice(h.s, h.e), "errmk"); box.appendChild(m); box.appendChild(el("span", String(h.n), "errn")); last = h.e;
+    box.appendChild(el("span", t.slice(h.s, h.e), h.nat ? "natmk" : "errmk")); box.appendChild(el("span", String(h.n), h.nat ? "natn" : "errn")); last = h.e;
   });
   if(last < t.length) box.appendChild(document.createTextNode(t.slice(last)));
-  if(!hits.length && (points || []).every(p => p.ok)) box.appendChild(el("div", "고칠 곳이 없어요 👍", "muted"));
+  if(!hits.some(h => !h.nat) && (marks ? !marks.some(m => !m.nat) : (points || []).every(p => p.ok))) box.appendChild(el("div", hits.length ? "문법 오류는 없어요 👍 노란 곳은 더 자연스럽게 말하는 방법이 있는 곳이에요." : "고칠 곳이 없어요 👍", "muted"));
   return box;
 }
 function renderPoints(out, points){
@@ -1513,12 +1521,12 @@ function renderPoints(out, points){
     const b = el("div", null, "gbox");
     const hd = el("div", null, "dh");
     hd.appendChild(el("span", (i+1) + ". " + (pt.title || ""), "gname"));
-    hd.appendChild(el("span", pt.ok ? "✓ 잘 적용했어요" : "✎ 고치면 좋아요", "tag " + (pt.ok ? "ok" : "bad")));
+    hd.appendChild(el("span", pt.nat ? "💡 더 자연스럽게" : pt.ok ? "✓ 잘 적용했어요" : "❌ 오류", "tag " + (pt.nat ? "nat" : pt.ok ? "ok" : "bad")));
     b.appendChild(hd);
     if(pt.part){
       const ph = el("div", null, "gh"); ph.appendChild(document.createTextNode("📌 해당 부분: "));
-      if(pt.ok) ph.appendChild(document.createTextNode(pt.part));
-      else { const bi = badParts(points).indexOf(String(pt.part).trim()); ph.appendChild(el("span", pt.part, "errmk")); if(bi >= 0) ph.appendChild(el("span", String(bi + 1), "errn")); }
+      if(pt.ok && !pt.nat) ph.appendChild(document.createTextNode(pt.part));
+      else { const bi = markList(points).findIndex(m => m.p === String(pt.part).trim()); ph.appendChild(el("span", pt.part, pt.nat ? "natmk" : "errmk")); if(bi >= 0) ph.appendChild(el("span", String(bi + 1), pt.nat ? "natn" : "errn")); }
       b.appendChild(ph);
     }
     if(!pt.ok && pt.hint) b.appendChild(el("div", "💡 " + pt.hint));
@@ -1589,17 +1597,27 @@ function showAnswer(){
   if(!cur.revealed) return;
   const r = cur.r;
   if(r.model){
-    a.appendChild(el("div","✍️ 내가 처음 쓴 문장","sec")); a.appendChild(markMine(cur.en, r.points || []));
+    a.appendChild(el("div","✍️ 내가 처음 쓴 문장","sec")); a.appendChild(markMine(cur.en, r.points || [], r.items ? itemMarks(r.items) : null));
     a.appendChild(el("div","✏️ 내 문장 교정","sec"));
     const same = String(r.corrected || "").trim().replace(/[.!?。]$/, "") === String(cur.en || "").trim().replace(/[.!?。]$/, "");
     a.appendChild(el("div", r.corrected, "fix")); if(r.reading) a.appendChild(el("div", r.reading, "muted"));
     if(same) a.appendChild(el("div", "내 문장은 고칠 곳이 없어요 👍", "muted"));
     a.appendChild(el("div","⭐ 모범 답안","sec")); a.appendChild(el("div", r.model, "fix")); if(r.modelReading) a.appendChild(el("div", r.modelReading, "muted"));
+    if(r.modelNote && normS(r.model) !== normS(r.corrected)) a.appendChild(el("div", "🔍 교정본과 모범 답안의 차이: " + r.modelNote, "mnote"));
   } else {
     a.appendChild(el("div","✍️ 내가 처음 쓴 문장","sec")); a.appendChild(markMine(cur.en, r.points || []));
     a.appendChild(el("div","정답","sec")); a.appendChild(el("div", r.corrected, "fix")); if(r.reading) a.appendChild(el("div", r.reading, "muted"));
   }
-  if(r.why && r.why.length){ a.appendChild(el("div","이렇게 고친 이유","sec")); a.appendChild(olist(r.why)); }
+  if(r.items && r.items.length){
+    a.appendChild(el("div","이렇게 고친 이유","sec"));
+    r.items.forEach((x, i) => {
+      const nat = x.type === "natural", b = el("div", null, "fitem " + (nat ? "nat" : "err"));
+      b.appendChild(el("span", (i + 1) + ". " + (nat ? "💡 더 자연스럽게" : "❌ 오류"), "tag " + (nat ? "nat" : "bad")));
+      b.appendChild(el("div", "\"" + x.original + "\" → \"" + x.fixed + "\"", "fx"));
+      if(x.reason) b.appendChild(el("div", x.reason));
+      a.appendChild(b);
+    });
+  } else if(r.why && r.why.length){ a.appendChild(el("div","이렇게 고친 이유","sec")); a.appendChild(olist(r.why)); }
   if((cur.dir || "ko2en") !== "en2ko") addChips(a, cur.r.phrases);
   wrapWords(a);
 }
@@ -1653,6 +1671,77 @@ async function makeModel(src, d){
   return {model: m, reading: String((r && r.reading) || "").trim()};
 }
 
+/* ---- 해설·교정본·모범 답안 일관성 검사 ---- */
+const normS = v => String(v || "").toLowerCase().replace(/[’']/g, "'").replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+const hasPhrase = (txt, ph) => { const a = " " + normS(txt) + " ", b = normS(ph); return b.length > 1 && a.includes(" " + b + " "); };
+const cntPhrase = (txt, ph) => { const a = " " + normS(txt) + " ", b = " " + normS(ph) + " "; let n = 0, i = 0; if(b.trim().length < 2) return 0; while((i = a.indexOf(b, i)) >= 0){ n++; i += b.length - 1; } return n; };
+/* '오류'라고 한 표현이 교정본/모범 답안에 그대로 남아 있는지 (짧은 낱말은 다른 자리에 우연히 있을 수 있어 개수로 비교) */
+function usedIn(txt, x, en){
+  const w = normS(x.original).split(" ").length, k = cntPhrase(en, x.original) || 1, c = cntPhrase(txt, x.original);
+  if(!c) return false;
+  if(w >= 2) return c >= k;
+  return normS(x.original).length >= 4 && c >= k;
+}
+const BAD_NAT = /틀렸|틀린|틀립|틀려|잘못|오류|비문|어법에 맞지|문법에 맞지|해야 (한다|해요|합니다)|써야|해야만/;
+function normItems(r, en){
+  r.items = (Array.isArray(r.items) ? r.items : []).map(x => ({
+    original: String((x && x.original) || "").trim(), fixed: String((x && x.fixed) || "").trim(),
+    type: x && x.type === "natural" ? "natural" : "error", reason: String((x && x.reason) || "").trim()
+  })).filter(x => x.original && x.fixed && normS(x.original) !== normS(x.fixed));
+}
+function findIssues(r){
+  const out = [];
+  r.items.forEach((x, i) => {
+    if(x.type === "error" && (usedIn(r.model, x, r._en) || usedIn(r.corrected, x, r._en)))
+      out.push(`${i + 1}번 항목: "${x.original}"을(를) 오류라고 했지만 ${usedIn(r.model, x, r._en) ? "모범 답안" : "교정본"}에 그대로 쓰였다.`);
+    if(x.type === "natural" && BAD_NAT.test(x.reason))
+      out.push(`${i + 1}번 항목: "더 자연스럽게" 항목인데 이유에 틀렸다·해야 한다는 표현이 있다.`);
+  });
+  if(r.model && normS(r.model) !== normS(r.corrected) && !r.modelNote) out.push("모범 답안이 교정본과 다른데 뉘앙스 차이 설명(model_note)이 없다.");
+  return out;
+}
+function syncPoints(r){
+  (r.points || []).forEach(p => {
+    if(p.type === "natural" || p.type === "error" || p.type === "ok"){ p.ok = p.type !== "error"; p.nat = p.type === "natural"; }
+    const it = p.part && r.items.find(x => normS(x.original) === normS(p.part) || hasPhrase(x.original, p.part) || hasPhrase(p.part, x.original));
+    if(it && !p.ok && it.type === "natural"){ p.ok = true; p.nat = true; p.type = "natural"; p.hint = ""; }
+    if(p.nat) p.hint = "";
+  });
+}
+async function checkConsistency(r, en, fixedModel, ko, dir){
+  r.model = fixedModel || String(r.model_answer || "").trim();
+  if(r.model_reading) r.modelReading = String(r.model_reading).trim();
+  r.modelNote = String(r.model_note || "").trim();
+  delete r.model_answer; delete r.model_reading; delete r.model_note; delete r.why; delete r.better;
+  if(!r.corrected) r.corrected = en;
+  Object.defineProperty(r, "_en", {value: en, enumerable: false, configurable: true});
+  normItems(r, en);
+  if(!r.model){ try{ const m = await makeModel(ko, dir); r.model = m.model; if(m.reading) r.modelReading = m.reading; }catch(e){} }
+  let issues = findIssues(r);
+  if(issues.length){
+    /* 자체 검증에서 모순이 나오면 한 번 더 고쳐 받는다 */
+    try{
+      const learner = dir === "en2ko" ? "학습자 해석" : "학습자 문장";
+      const fx = await sample.json(`너는 영어 선생님의 해설을 검토하는 사람이다. 아래 해설에 모순이 있다. 문법을 정확히 다시 따져서 고쳐라.\n\n원문: ${ko}\n${learner}: ${en}\n교정본(corrected): ${r.corrected}\n모범 답안(고정, 바꾸지 마라): ${r.model}\n현재 items: ${JSON.stringify(r.items)}\n\n[발견된 문제]\n- ${issues.join("\n- ")}\n\n[규칙]\n- "error"는 문법·철자·어법이 실제로 틀렸거나 뜻이 어긋난 것만. 문법적으로 맞는 표현(예: 감정 형용사 + to부정사로 원인을 나타내는 angry to see)은 "natural"로 바꾸거나 빼라.\n- 모범 답안이나 교정본에 그대로 쓰인 표현을 "error"로 두지 마라.\n- "natural"의 reason에는 틀렸다·잘못·~해야 한다는 말을 쓰지 말고 "원래 표현도 맞아요. ~처럼도 말할 수 있어요", "이게 더 일상적이에요"처럼 한국어로 쓴다.\n- corrected는 ${learner}에서 error 항목만 고친 문장이다.\n- 모범 답안이 corrected와 다른 표현을 쓰면 model_note에 뉘앙스 차이를 한국어 한 줄로 쓴다.\n\nJSON으로만 답하라: {"corrected":"...","items":[{"original":"...","fixed":"...","type":"error 또는 natural","reason":"..."}],"model_note":"..."}`, null, null, {temperature:0});
+      if(fx && Array.isArray(fx.items)){
+        const keep = {corrected: r.corrected, items: r.items, modelNote: r.modelNote};
+        r.items = fx.items; normItems(r, en);
+        if(fx.corrected && String(fx.corrected).trim()) r.corrected = String(fx.corrected).trim();
+        if(fx.model_note) r.modelNote = String(fx.model_note).trim();
+        if(notKorean({items: r.items, n: r.modelNote})) Object.assign(r, keep);
+      }
+    }catch(e){}
+    issues = findIssues(r);
+  }
+  /* 그래도 남은 모순은 코드로 정리: 모범 답안에 쓰인 '오류'는 더 자연스럽게로 낮추고, 단정적 이유는 부드럽게 바꾼다 */
+  r.items.forEach(x => {
+    if(x.type === "error" && (usedIn(r.model, x, en) || usedIn(r.corrected, x, en))){ x.type = "natural"; x.reason = ""; }
+    if(x.type === "natural" && (!x.reason || BAD_NAT.test(x.reason))) x.reason = `"${x.original}"도 맞는 표현이에요. "${x.fixed}"처럼도 말할 수 있어요.`;
+  });
+  syncPoints(r);
+  r.why = r.items.map(x => (x.type === "natural" ? "💡 " : "❌ ") + `"${x.original}" → "${x.fixed}": ${x.reason}`);
+}
+
 /* ---- 검사 ---- */
 $("check").onclick = async () => {
   const ko = $("ko").value.trim(), en = $("en").value.trim();
@@ -1683,23 +1772,42 @@ $("check").onclick = async () => {
     if(!cm && !pts.length) return;
     out.className = "res"; out.replaceChildren();
     if(cm){ const ok = cm[1] === "true"; out.appendChild(el("span", ok ? "정확해요 👍" : "고칠 부분이 있어요", "tag " + (ok ? "ok" : "bad"))); }
+    pts.forEach(p => { if(p.type){ p.ok = p.type !== "error"; p.nat = p.type === "natural"; } });
     if(pts.length) renderPoints(out, pts);
     out.appendChild(el("div","작성 중…","muted"));
   };
   const gen0 = (genInfo && genInfo.ko === ko) ? genInfo : null;
   const oldE = load().find(x => x.ko === ko && (x.dir || "ko2en") === dir && x.r && x.r.model);
-  const modelP = gen0 && gen0.model ? Promise.resolve({model: gen0.model, reading: ""})
-    : oldE ? Promise.resolve({model: oldE.r.model, reading: oldE.r.modelReading || ""})
-    : makeModel(ko, dir).catch(() => null);
+  /* 모범 답안이 이미 정해져 있으면(문장 제시·파일·이전 기록) 그대로 쓰고, 없으면 같은 AI 호출에서 함께 만든다 */
+  const fixedModel = gen0 && gen0.model ? gen0.model : oldE ? oldE.r.model : "";
   try{
-    const prevE = load().find(x => x.ko === ko && (x.dir || "ko2en") === dir && x.r && x.r.better);
-    const prevNote = prevE ? `\n\n[이전 검사 기록]\n이전에 같은 문장에서 "${prevE.r.better}"라고 제안했고(당시 학습자 문장: ${prevE.en}), 학습자는 이를 참고해 다시 썼을 수 있다. 학습자 문장이 그 제안을 반영했다면 반드시 인정하고, 그 제안을 뒤집는 조언(예: 원래 표현이 더 낫다)을 하지 마라. "better"는 빈 문자열로 둔다.` : "";
-    const BETTER = `\n\n["better" 규칙]\n- 학습자 문장이 이미 자연스러우면 "better"는 반드시 빈 문자열이다. 비슷한 단어끼리 바꾸자는 취향 차원의 제안은 하지 마라.\n- 원어민이 실제로 더 흔히 쓰고 차이가 분명할 때만 제안한다. 이때 제안한 표현이 학습자가 다음에 그대로 써도 문제없는 완전한 표현이어야 한다(제안과 판정이 서로 모순되면 안 된다).` + prevNote;
-    const RULES = BETTER + `\n\n[points 작성 규칙]\n- 문장 앞에서부터 순서대로 핵심 포인트 2~4개를 쓴다. 학습자 문장에서 틀리거나 어색한 곳은 하나도 빠뜨리지 말고 각각 ok:false 포인트로 만든다. 같은 내용을 다른 포인트나 "why"에서 반복하지 마라.\n- "part"에는 학습자 문장에서 해당하는 부분을 글자 그대로(대소문자·철자 그대로) 짧게 인용한다. ok가 false면 문제가 되는 단어나 구만 정확히 인용해 화면에서 빨간색으로 표시할 수 있게 한다.\n- "hint"(ok가 false일 때만): 영어를 잘 모르는 학습자에게 말하듯 친근하게 2~3문장으로 쓴다. 먼저 무엇이 왜 문제인지(시제, 수 일치, 관사, 어순, 단어 선택 등) 짚고, 이어서 스스로 답을 떠올릴 수 있는 단서를 준다. 정답 단어나 정답 표현을 직접 쓰지 말고, "이럴 땐 어떤 모양을 쓸까요?"처럼 생각할 거리를 던져라.\n- "comment": 문법 설명 2~3문장. 이 문법이 왜 필요한지, 언제 어떻게 쓰는지를 쉬운 말로 설명한다. ok가 true면 잘 쓴 이유를 짧은 칭찬과 함께, false면 정답을 그대로 드러내지 않는 선에서 규칙만 설명한다.\n- 서론과 반복 칭찬은 쓰지 마라.\n- "why"는 반드시 한국어로, 바뀐 곳마다 '"원래 표현" → "고친 표현": 이유' 형식으로 1~2문장씩 자세히 쓴다(왜 틀렸는지와 규칙을 함께).`;
-    const EXTRA = `\n\n[점수 규칙]\n- "m"(0~40): 뜻 전달의 정확도. "g"(0~40): 문법·철자(맞춤법)의 정확도. "n"(0~20): 원어민이 쓰는 자연스러움.\n- 군더더기 없이 정확하면 합계 90 이상, 사소한 차이만 있으면 80~89. 뜻이 다르거나 문법 오류가 있으면 해당 항목을 확실히 깎아라.\n- "correct"가 true면 m+g+n이 반드시 80 이상, false면 79 이하여야 한다.\n\n["phrases" 규칙]\n- ${dir === "en2ko" ? "원문 영어 문장" : "모범 문장(corrected)"} 속에서 두 단어 이상이 한 덩어리로 쓰이는 숙어·구동사·합성어·연어(예: look forward to, a lot of, ice cream, take care of)만 골라, 문장에 나온 그대로 "t", 원형을 "b"에 쓴다.\n- 주어+동사 같은 일반 문장 구조는 넣지 마라. 없으면 빈 배열, 최대 4개.`;
+    const prevE = load().find(x => x.ko === ko && (x.dir || "ko2en") === dir && x.r && (x.r.better || (x.r.items || []).some(i => i.type === "natural")));
+    const prevSug = prevE ? (prevE.r.better || prevE.r.items.filter(i => i.type === "natural").map(i => i.fixed).join(" / ")) : "";
+    const prevNote = prevE ? `\n\n[이전 검사 기록]\n이전에 같은 문장에서 "${prevSug}"라고 제안했고(당시 학습자 문장: ${prevE.en}), 학습자는 이를 참고해 다시 썼을 수 있다. 학습자 문장이 그 제안을 반영했다면 반드시 인정하고, 그 제안을 뒤집는 조언(예: 원래 표현이 더 낫다)을 하지 마라. 같은 제안을 다시 natural 항목으로 넣지 마라.` : "";
+    const learner = dir === "en2ko" ? "학습자 해석" : "학습자 문장";
+    const modelRule = fixedModel
+      ? `\n\n[모범 답안]\n이 문장의 모범 답안은 이미 정해져 있다: "${fixedModel}"\n"model_answer"에는 이 문장을 한 글자도 바꾸지 말고 그대로 쓴다. 모범 답안에 쓰인 표현은 맞는 표현이므로, ${learner}에 같은 표현이 있으면 절대 오류로 판정하지 마라.`
+      : `\n\n[모범 답안]\n"model_answer"는 ${learner}을 고친 것이 아니라 원문만 보고 새로 쓴 모범 답안 하나다. 원문의 뜻을 빠짐없이 담고, 교과서·신문처럼 어법이 정확하고 정제된 문장으로 쓴다.`;
+    const BETTER = modelRule + `\n\n[수정 항목 "items" 규칙 — 가장 중요]
+- ${learner}에서 바꿀 곳을 하나씩 "items"에 담고, 반드시 두 종류로 나눈다.
+  · "error"(❌ 오류): 문법·철자·어법이 실제로 틀렸거나 뜻이 원문과 어긋나는 것만. 예: "my room messing"(→ "my room messy").
+  · "natural"(💡 더 자연스럽게): 문법적으로 맞지만 더 자연스럽거나 일상적인 표현이 있는 것. 예: "angry to see"(→ "angry when she saw").
+- 판정 전에 그 표현이 표준 문법에서 허용되는지 먼저 따져라. 허용되는 표현은 절대 "error"가 아니다. 예: 감정 형용사 + to부정사(angry/happy/sad/surprised to see 등, 감정의 원인)는 맞는 문법이다. 확신이 없으면 "error"로 하지 말고 "natural"로 하거나 넣지 마라.
+- "natural"의 reason에는 "틀렸다", "잘못", "오류", "~해야 한다", "~써야 한다" 같은 말을 절대 쓰지 말고, "원래 표현도 맞아요. ~처럼도 말할 수 있어요", "이게 더 일상적이에요"처럼 쓴다.
+- "error"의 reason에는 왜 틀렸는지와 규칙을 1~2문장으로 쓴다.
+- "original"에는 ${learner}에 나온 글자 그대로를 짧게 인용하고, "fixed"에는 바꾼 표현을 쓴다. 맞는 부분은 items에 넣지 않는다. 취향 차원의 사소한 동의어 교체는 넣지 마라.
+- "corrected"(교정본)는 ${learner}에서 "error" 항목만 고친 문장이다. 맞는 부분과 "natural" 항목은 그대로 둔다(이미 오류가 없으면 ${learner} 그대로).
+
+[출력 전 자체 검증 — 반드시 지킬 것]
+1) "error"로 판정한 original 표현이 "model_answer"나 "corrected"에 그대로 들어 있으면 모순이다. 그 항목을 "natural"로 바꾸거나(맞는 표현이었다면) 판정을 다시 하라.
+2) "natural" 항목의 reason에 틀렸다는 말이 있으면 다시 써라.
+3) points의 type은 같은 부분의 items type과 같아야 한다.
+4) "model_answer"가 "corrected"와 다른 표현을 쓰면 "model_note"에 두 표현의 뉘앙스 차이를 한국어 한 줄로 쓴다(같으면 빈 문자열).` + prevNote;
+    const RULES = BETTER + `\n\n[points 작성 규칙]\n- 문장 앞에서부터 순서대로 핵심 포인트 2~4개를 쓴다. 각 포인트의 "type"은 "ok"(잘 씀), "error"(❌ 오류), "natural"(💡 맞지만 더 자연스러운 표현이 있음) 중 하나다. items의 error 항목은 하나도 빠뜨리지 말고 각각 type:"error" 포인트로 만든다. 같은 내용을 다른 포인트나 "why"에서 반복하지 마라.\n- "part"에는 학습자 문장에서 해당하는 부분을 글자 그대로(대소문자·철자 그대로) 짧게 인용한다. error나 natural이면 해당 단어나 구만 정확히 인용한다(error는 빨간색, natural은 노란색으로 표시된다. 맞는 부분은 type:"ok").\n- "hint"(type이 error일 때만, 나머지는 빈 문자열): 영어를 잘 모르는 학습자에게 말하듯 친근하게 2~3문장으로 쓴다. 먼저 무엇이 왜 문제인지(시제, 수 일치, 관사, 어순, 단어 선택 등) 짚고, 이어서 스스로 답을 떠올릴 수 있는 단서를 준다. 정답 단어나 정답 표현을 직접 쓰지 말고, "이럴 땐 어떤 모양을 쓸까요?"처럼 생각할 거리를 던져라.\n- "comment": 문법 설명 2~3문장. 이 문법이 왜 필요한지, 언제 어떻게 쓰는지를 쉬운 말로 설명한다. ok면 잘 쓴 이유를 짧은 칭찬과 함께, error면 정답을 그대로 드러내지 않는 선에서 규칙만 설명하고, natural이면 원래 표현도 맞다는 점을 먼저 말하고 더 자연스러운 방향만 부드럽게 알려 준다(정답 표현은 드러내지 않는다).\n- 서론과 반복 칭찬은 쓰지 마라.`;
+    const EXTRA = `\n\n[점수 규칙]\n- "m"(0~40): 뜻 전달의 정확도. "g"(0~40): 문법·철자(맞춤법)의 정확도. "n"(0~20): 원어민이 쓰는 자연스러움.\n- 군더더기 없이 정확하면 합계 90 이상, 사소한 차이만 있으면 80~89. 뜻이 다르거나 문법 오류가 있으면 해당 항목을 확실히 깎아라.\n- "natural" 항목은 문법 점수(g)를 깎지 않는다(자연스러움 n만 조금 반영). "error" 항목만 g를 깎는다.\n- "correct"가 true면 m+g+n이 반드시 80 이상, false면 79 이하여야 한다.\n\n["phrases" 규칙]\n- ${dir === "en2ko" ? "원문 영어 문장" : "모범 문장(corrected)"} 속에서 두 단어 이상이 한 덩어리로 쓰이는 숙어·구동사·합성어·연어(예: look forward to, a lot of, ice cream, take care of)만 골라, 문장에 나온 그대로 "t", 원형을 "b"에 쓴다.\n- 주어+동사 같은 일반 문장 구조는 넣지 마라. 없으면 빈 배열, 최대 4개.`;
     const bodyPrompt = dir === "en2ko"
-      ? `원문 영어 문장: ${ko}\n학습자의 한국어 해석: ${en}\n\n학습자의 해석을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 뜻이 자연스럽게 통하면 사소한 조사나 어투가 달라도 "correct": true. 명백히 틀리거나 말이 안 될 때만 false.\n- true여도 더 매끄러운 한국어가 있으면 "better"에 한 문장으로 부드럽게 제안(없으면 "").` + RULES + EXTRA + `\n\n{"correct": true 또는 false,\n"better": "더 자연스러운 한국어 표현 제안 1문장(없으면 빈 문자열)",\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"원문과 학습자 해석에서 해당하는 부분","ok": true 또는 false,"hint":"ok가 false일 때만 정답을 숨긴 친근한 힌트(true면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"corrected": "학습자 해석에서 틀리거나 어색한 곳만 고친 문장(이미 좋으면 학습자 해석 그대로)",\n"phrases": [{"t":"원문에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"why": ["정답 공개 후 보여줄 짧은 이유 1~3개. 학습자 해석과 corrected가 달라진 곳만 한 줄씩"],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`
-      : `한국어 문장: ${ko}\n학습자의 영어 번역: ${en}\n\n학습자의 번역을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 원어민이 들었을 때 어색하지 않고 뜻이 통하면 사소한 어휘·어순 차이가 있어도 "correct": true. 명백한 문법 오류나 뜻이 어긋날 때만 false.\n- true여도 더 자연스러운 일상 표현이 있으면 "better"에 한 문장으로 부드럽게 제안(없으면 "").` + RULES + EXTRA + `\n\n{"correct": true 또는 false,\n"better": "더 자연스러운 원어민 표현 제안 1문장(없으면 빈 문자열)",\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 문장에서 이 문법이 쓰인 실제 부분","ok": true 또는 false,"hint":"ok가 false일 때만 정답을 숨긴 친근한 힌트(true면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"corrected": "학습자 문장에서 틀리거나 어색한 곳만 고친 올바른 문장(이미 좋으면 학습자 문장 그대로)",{READING}\n"phrases": [{"t":"모범 문장에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"why": ["정답 공개 후 보여줄 짧은 이유 1~3개. 학습자 문장과 corrected가 달라진 곳만 한 줄씩"],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`;
+      ? `원문 영어 문장: ${ko}\n학습자의 한국어 해석: ${en}\n\n학습자의 해석을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 뜻이 자연스럽게 통하면 사소한 조사나 어투가 달라도 "correct": true. 명백히 틀리거나 말이 안 될 때만 false.\n- true여도 더 매끄러운 한국어가 있으면 items에 "natural"로 담는다.` + RULES + EXTRA + `\n\n아래 순서대로 JSON을 쓴다.\n{"correct": true 또는 false,\n"corrected": "학습자 해석에서 error 항목만 고친 문장(오류가 없으면 학습자 해석 그대로)",\n"model_answer": "모범 한국어 해석",\n"items": [{"original":"학습자 해석에 나온 그대로","fixed":"바꾼 표현","type":"error 또는 natural","reason":"한국어 이유 1~2문장"}],\n"model_note": "모범 답안이 교정본과 다르면 뉘앙스 차이 한 줄(같으면 빈 문자열)",\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 해석에서 해당하는 부분","type":"ok 또는 error 또는 natural","hint":"error일 때만 정답을 숨긴 친근한 힌트(아니면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"phrases": [{"t":"원문에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`
+      : `한국어 문장: ${ko}\n학습자의 영어 번역: ${en}\n\n학습자의 번역을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 원어민이 들었을 때 어색하지 않고 뜻이 통하면 사소한 어휘·어순 차이가 있어도 "correct": true. 명백한 문법 오류나 뜻이 어긋날 때만 false.\n- 맞지만 더 자연스러운 표현이 있으면 items에 "natural"로 담는다(이것만으로 false로 하지 마라).` + RULES + EXTRA + `\n\n아래 순서대로 JSON을 쓴다.\n{"correct": true 또는 false,\n"corrected": "학습자 문장에서 error 항목만 고친 문장(오류가 없으면 학습자 문장 그대로)",{READING}\n"model_answer": "모범 영어 문장",${L.reading ? '\n"model_reading": "모범 답안의 ' + L.readingLabel + '",' : ""}\n"items": [{"original":"학습자 문장에 나온 그대로","fixed":"바꾼 표현","type":"error 또는 natural","reason":"한국어 이유 1~2문장"}],\n"model_note": "모범 답안이 교정본과 다른 표현을 쓰면 두 표현의 뉘앙스 차이 한 줄(같으면 빈 문자열)",\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 문장에서 이 문법이 쓰인 실제 부분","type":"ok 또는 error 또는 natural","hint":"error일 때만 정답을 숨긴 친근한 힌트(아니면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"phrases": [{"t":"모범 문장에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`;
     const prompt = fill(SYS + "\n\n" + bodyPrompt);
     const onSt = msg => { $("exOut").className = "muted"; $("exOut").textContent = msg; };
     let r = await sample.json(prompt, onStream, onSt);
@@ -1708,8 +1816,8 @@ $("check").onclick = async () => {
       try{ const r2 = await sample.json(prompt + "\n\n[주의] 모든 설명(why, hint, 이유, 해설 등)은 반드시 한국어로 써라. 설명을 영어로 쓰면 안 된다.", onStream, onSt); if(r2 && !notKorean(r2)) r = r2; }catch(e){}
     }
     finalizeResult(r);
-    const mdl = await modelP;
-    if(mdl && mdl.model){ r.model = mdl.model; if(mdl.reading) r.modelReading = mdl.reading; }
+    onSt("해설과 모범 답안이 서로 맞는지 확인하는 중…");
+    await checkConsistency(r, en, fixedModel, ko, dir);
     const gen = (genInfo && genInfo.ko === ko) ? genInfo : null, prev = load();
     const qE = gen && gen.quiz ? prev.find(x => x.id === gen.quiz) : null;
     if(qE){
