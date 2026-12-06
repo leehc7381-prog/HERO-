@@ -215,7 +215,7 @@ body.ws main{padding-bottom:190px}
 .tabsw{margin:8px 0 14px}
 .tabs{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .tabs button{flex:1;margin:0;padding:10px 0;border-radius:13px;background:transparent;color:var(--sub);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.tabs button.th{flex:0 0 64px}
+.tabs button.th{flex:0 0 56px}
 .tabs button.th svg{width:22px;height:22px;fill:currentColor}
 .tabs button.on{background:color-mix(in srgb,var(--ink) 9%,var(--card));color:var(--ink)}
 .tabp>.box>summary{pointer-events:none}
@@ -238,6 +238,7 @@ body.ws main{padding-bottom:190px}
 .rgt.ok{color:var(--ok)}
 .snav button{margin:0}
 .snav .nx{flex:1}
+.s4nav #moreBtn,.s4nav #perfBtn{flex:1;padding-left:4px;padding-right:4px;white-space:nowrap;font-size:clamp(13px,3.9vw,15px)}
 .stg.slR{animation:slR .38s cubic-bezier(.22,.8,.3,1)}
 .stg.slL{animation:slL .38s cubic-bezier(.22,.8,.3,1)}
 @keyframes slR{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
@@ -305,6 +306,32 @@ body.ws main{padding-bottom:190px}
 .spd button{margin:0;padding:5px 9px;border-radius:99px;background:transparent;color:var(--sub);font-size:12.5px;font-weight:700}
 .spd button.on{background:var(--hl);color:var(--acc)}
 .vchips{grid-template-columns:1fr 1fr 1fr}
+.gchips{grid-template-columns:1fr 1fr 1fr 1fr}
+.gchips button{padding:8px 2px;font-size:12.5px}
+#gChat .chat{margin:10px 0 12px}
+.gadd{margin-top:6px}
+.garow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.garow>span{flex:1;min-width:0}
+.garow button{margin:0;flex:none;white-space:nowrap}
+.garow button.on{color:var(--ok);border-color:var(--ok)}
+.gitem .gh{margin-top:10px}
+.fcat{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.fcat button{margin:0;padding:5px 10px;font-size:12.5px;border-radius:999px;background:transparent;color:var(--sub);border:1px solid var(--line);box-shadow:none;height:auto}
+.fcat button.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.fcat button:disabled{opacity:.45}
+.badge.more{color:#a5631c}
+.gitem{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 10px}
+.gitem>summary{cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;list-style:none}
+.gitem>summary::-webkit-details-marker{display:none}
+.gitem .gn{font-weight:700;flex:1;min-width:0}
+.gitem .gc{font-size:12px;color:var(--sub);white-space:nowrap}
+.gitem .gc .e1{color:#b5473a}
+.gitem .gnote{margin:8px 0 4px;line-height:1.55}
+.gitem .gex{border-left:3px solid var(--line);padding:4px 0 4px 9px;margin:6px 0;font-size:13.5px;line-height:1.5}
+.gitem .gex.err{border-left-color:#d9776b}.gitem .gex.nat{border-left-color:#e0b84a}.gitem .gex.ok{border-left-color:#7fb07f}
+.gitem .gbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gitem .gbtns button{margin:0}
+#gNote{min-height:64px}
 .vchips button{padding:8px 4px;font-size:13px}
 .fc{position:relative;margin-bottom:18px;perspective:1200px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fci{position:relative;min-height:340px;transition:transform .45s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d}
@@ -422,7 +449,7 @@ applyLook(t,c)})()</script>
 <body>
 <main>
 <div class="top"><h1 id="ttl">영어 문장 학습</h1><div class="topr"><select id="langSel" class="lang"><option value="en">🇺🇸 영어</option><option value="es">🇪🇸 스페인어</option><option value="ja">🇯🇵 일본어</option><option value="zh">🇨🇳 중국어(간체)</option></select><button id="gearBtn" class="lang" title="AI 키 설정" hidden>🔑</button></div></div>
-<div class="tabsw"><nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="th on" aria-label="홈" title="홈"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-6h3v6h5v-9h2.7z"/></svg></button><button type="button" data-tab="vocab">단어장</button><button type="button" data-tab="arch">보관함</button><button type="button" data-tab="set">설정</button></nav></div>
+<div class="tabsw"><nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="th on" aria-label="홈" title="홈"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-6h3v6h5v-9h2.7z"/></svg></button><button type="button" data-tab="vocab">단어장</button><button type="button" data-tab="gram">문법</button><button type="button" data-tab="arch">보관함</button><button type="button" data-tab="set">설정</button></nav></div>
 <div class="tabp" id="tab-home">
 <div class="lvbar" id="lvBar"></div>
 <div hidden><button id="dirBtn" type="button" class="lvdir" title="한국어와 외국어 입력 방향 바꾸기">한국어 → 영어</button></div>
@@ -472,6 +499,7 @@ applyLook(t,c)})()</script>
   <button id="genSent" type="button" class="ctl">✨ 문장 제시</button>
 </div>
 <div class="quizbar" id="quizBar" hidden></div>
+<div class="quizbar" id="gramBar" hidden></div>
 <div class="fb ko" id="srcBox"><label for="ko" id="srcLabel">🇰🇷 한국어 문장</label>
 <textarea id="ko" rows="2" placeholder="예) 나는 어제 친구와 함께 영화를 봤어."></textarea><div id="srcCite" class="muted" hidden style="font-size:12px;margin-top:4px"></div></div>
 <div class="fb en" id="enBox"><label for="en" id="enLabel">🇺🇸 내 영어 번역</label>
@@ -506,8 +534,8 @@ applyLook(t,c)})()</script>
   <div id="speakRow" class="player" hidden><button id="speak" class="pbtn" aria-label="재생" title="재생"></button><div class="spd" id="spd"><button type="button" data-r="0.5">0.5x</button><button type="button" data-r="0.75">0.75x</button><button type="button" data-r="1" class="on">1x</button><button type="button" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button></div><button id="speakStop" hidden></button></div>
   <div id="speakMsg" class="muted" style="margin-top:6px"></div>
 </div>
-<div id="quizDone" hidden><button type="button" id="doneBtn" class="ghost">✅ 완벽하게 외웠어요 · 완료로 체크</button></div>
-<div class="snav"><button type="button" class="ghost" data-go="3">‹ 이전</button><button id="newStudy" type="button" class="nx">✏️ 새 문장 학습하기</button></div>
+<div id="quizDone" hidden><button type="button" id="doneBtn" class="ghost">🌟 완벽하게 외웠어요 · 완벽으로 체크</button></div>
+<div class="snav s4nav"><button type="button" id="moreBtn" class="ghost">조금 더 공부할게요</button><button type="button" id="perfBtn" class="nx">완벽하게 공부했어요</button><button id="newStudy" type="button" class="nx">✏️ 새 문장 학습하기</button></div>
 </section>
 
 <section class="chat" id="chatBox">
@@ -552,6 +580,24 @@ applyLook(t,c)})()</script>
 
 </div>
 
+<div class="tabp" id="tab-gram" hidden>
+<div class="chips gchips" id="gChips"><button type="button" data-g="list" class="on">📐 문법 <span id="gcnt">0</span></button><button type="button" data-g="nu">🔍 뉘앙스 <span id="gncnt">0</span></button><button type="button" data-g="weak">❌ 자주 틀린 <span id="gwcnt">0</span></button><button type="button" data-g="done">✅ 익힌 <span id="gdcnt">0</span></button></div>
+<div id="gChat"></div>
+<section class="card">
+<div class="fline" style="margin-top:0"><input type="text" id="gfind" placeholder="🔎 문법 찾기"></div>
+<div id="glist" class="muted" style="margin-top:8px"></div>
+<div id="gpager" class="srow" style="justify-content:center;gap:12px;margin-top:10px" hidden></div>
+</section>
+<details class="card box" id="gAddBox" open>
+<summary><span>✍️ 공부한 문법 직접 넣기</span></summary>
+<div class="fline"><input type="text" id="gName" placeholder="문법 이름 (예: 현재완료, 관계대명사 what)"></div>
+<textarea id="gNote" placeholder="내 메모 (비워 두면 AI가 설명과 예문을 써 줘요)"></textarea>
+<div class="fline"><button id="gAdd" style="flex:1">문법 넣기</button></div>
+<div id="gMsg" class="muted" style="margin-top:6px;font-size:13px"></div>
+<p class="muted" style="margin:8px 0 0;font-size:12px">4단계 정답 확인 아래 ‘📐 문법 탭에 담기’에서 문법이나 뉘앙스 차이를 담으면, AI가 내가 공부한 지문을 예로 들어 자세히 설명해 줘요. 위의 비서에게 언제든 물어볼 수 있어요.</p>
+</details>
+</div>
+
 <div class="tabp" id="tab-arch" hidden>
 <details class="card box" id="box" open>
 <summary><span>🗄️ 학습 보관함<span class="cnt" id="cnt">0</span></span></summary>
@@ -591,7 +637,9 @@ applyLook(t,c)})()</script>
 <ul>
 <li>직접 적은 문장을 검사하면 보관함 기본 폴더에 저장돼요. ‘✨ 문장 제시’로 받은 문장은 저장하지 않아요.</li>
 <li>기본 폴더는 최근 2,000개까지, 직접 만든 폴더는 개수 제한 없이 보관해요.</li>
-<li>완벽하게 공부한 문장은 보관함에서 문장 앞 네모를 누르거나, 문제를 풀고 4단계 아래의 ‘✅ 완벽하게 외웠어요’를 눌러 체크하세요. 체크한 문장은 폴더에 그대로 남지만 문제에는 더 나오지 않아요. 홈에서 보관함 폴더를 고를 때 ‘안 끝낸 문장 / 끝낸 문장 / 전체 문장’ 중에서 고를 수 있어요. 폴더의 ‘🔁 끝낸 문장 복습’을 눌러도 돼요. ‘완료 체크 모두 풀기’로 체크를 한꺼번에 풀 수도 있어요.</li>
+<li>보관함의 문장은 네 가지로 나뉘어요. <b>안 한 문장</b>은 아직 검사하지 않은 문장, <b>완벽</b>은 가장 최근 검사에서 ❌ 오류 없이 정확하다(80점 이상)고 나온 문장이나 직접 완벽으로 체크한 문장, <b>조금 더</b>는 검사했지만 ❌ 오류가 있었던 문장이에요. 💡 ‘더 자연스럽게’ 제안은 오류가 아니라서 완벽에 들어가요. 다시 풀어서 오류 없이 맞히면 완벽으로, 틀리면 조금 더로 자동으로 옮겨져요(직접 체크한 완벽은 그대로).</li>
+<li>폴더를 열면 ‘안 한 문장 · 전체 문장 · 완벽 · 조금 더’ 버튼으로(처음엔 안 한 문장이 골라져 있어요) 골라 볼 수 있고, ‘📝 문제 풀기’는 고른 분류의 문장만 문제로 내요. 홈에서 보관함 폴더를 고를 때도 네 가지 중에서 골라요. 문제를 풀고 4단계 아래 ‘조금 더 공부할게요’나 ‘완벽하게 공부했어요’를 누르면 그 분류로 옮기고 다음 문제로 넘어가요. 보관함에서 문장 앞 네모를 눌러도 완벽으로 체크돼요.</li>
+<li>📐 문법 탭: 4단계 정답 확인 아래 ‘📐 문법 탭에 담기’에서 핵심 문법이나 🔍 뉘앙스 차이를 ‘＋ 담기’로 넣어요. AI가 공부한 지문을 예로 들어 규칙·형태·언제 쓰는지·자주 틀리는 점(뉘앙스는 상황별 쓰임)을 자세히 정리해 줘요. 담은 문법이 나중 문장에 또 나오면 맞힌·틀린 횟수가 쌓여 ‘❌ 자주 틀린’에서 모아 볼 수 있어요. 문법 탭 위쪽 비서에게 언제든 질문할 수 있고, ‘✨ 이 문법으로 연습’으로 그 문법이 들어간 새 문장을 풀 수 있어요.</li>
 <li>폴더 안의 ‘🗑 문장 모두 삭제’를 두 번 누르면 그 폴더의 문장을 한 번에 지울 수 있어요(기본 폴더 포함). 지운 문장은 되돌릴 수 없으니 필요하면 먼저 내보내기로 받아 두세요.</li>
 <li>폴더마다 ‘📝 문제 풀기’를 누르면 그 폴더의 문장이 섞여서 하나씩 문제로 나와요. 홈에서 ‘보관함’을 골라도 같아요.</li>
 <li>‘📄 공부 파일로 문장 넣기’에 영어 문장이 담긴 txt·pdf·docx 파일이나 사진, 붙여 넣은 글을 주면 AI가 문장을 골라 한국어로 해석해 원하는 폴더에 넣어 줘요. 원하는 폴더가 없으면 ‘새 폴더 만들어 넣기’를 고르세요.</li>
@@ -917,10 +965,12 @@ $("keySave").onclick = async () => {
 };
 $("keyClear").onclick = () => { apiKey = ""; model = DEFAULT_MODEL; tIdx = 0; try{ localStorage.removeItem(GK); localStorage.removeItem(GM); localStorage.removeItem("g:t"); }catch(e){} refreshKeyUI(); keyMsg("키를 지웠어요."); };
 function showTab(t){
+  moveChat(t);
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll(".tabp").forEach(p => { p.hidden = p.id !== "tab-" + t; });
   if(t === "home") fitAllBoxes();
   if(t === "vocab" && !$("vp-card").hidden) renderCard();
+  if(t === "gram") renderGram();
   window.scrollTo({top:0});
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -970,7 +1020,7 @@ function goStep(n, quiet){
   if(n === 4 && cur && !cur.revealed){ cur.revealed = true; $("reveal").hidden = true; showAnswer(); saveCur(); rewrapAll(); }
   [1,2,3,4].forEach(i => { $("stage" + i).hidden = i !== n; });
   document.querySelectorAll("#stepper button").forEach(b => { const i = +b.dataset.s; b.classList.toggle("on", i === n); b.classList.toggle("done", i < n || (i === 1 && !!cur)); });
-  $("lead").hidden = true;
+  $("lead").hidden = true; s4Nav();
   if(n === 1 || n === 3) fitAllBoxes();
   if(!quiet){ const t = $("stepper").getBoundingClientRect().top + window.scrollY - 80; if(window.scrollY > t) window.scrollTo({top:Math.max(0, t), behavior:"smooth"}); }
 }
@@ -1052,6 +1102,25 @@ function refreshSel(){
   folders.forEach(f => s.appendChild(mk("option", {value:f.id, textContent:"📁 " + f.name})));
   if(!folders.some(f => f.id === curSel)) curSel = "base"; s.value = curSel;
 }
+/* 보관함 4분류: 완벽(직접 체크했거나 가장 최근 검사에서 ❌ 오류 없이 정확) / 조금 더(검사했지만 ❌ 오류) / 안 한 문장(아직 검사 안 함) */
+const CATS = [["todo", "📝 안 한 문장"], ["all", "📚 전체 문장"], ["perfect", "🌟 완벽"], ["more", "💪 조금 더"]];
+const CATN = {all:"전체 문장", perfect:"완벽", more:"조금 더", todo:"안 한 문장"};
+function entryErrs(x){
+  const r = x.r || {};
+  if(Array.isArray(r.items) && r.items.length) return r.items.some(i => i && i.type === "error");
+  if(Array.isArray(r.points) && r.points.length) return r.points.some(p => p && p.ok === false && !p.nat);
+  return false;
+}
+function tried(x){ return x.score != null || !!String(x.en || "").trim(); }
+function catOf(x){
+  if(x.done) return "perfect";
+  if(x.more) return "more";
+  if(!tried(x)) return "todo";
+  return (x.r && x.r.correct) && !entryErrs(x) ? "perfect" : "more";
+}
+function inCat(x, m){ return !m || m === "all" || catOf(x) === m; }
+function catCount(list){ const c = {all: list.length, perfect: 0, more: 0, todo: 0}; list.forEach(x => c[catOf(x)]++); return c; }
+const fcat = {};
 function renderHist(){
   if(srcMode === "arch" && typeof fillSub === "function") fillSub();
   if(typeof fillArchSels === "function") fillArchSels();
@@ -1062,18 +1131,17 @@ function renderHist(){
     const d = mk("details", {className:"fold"}); d.open = openIds.has(f.id);
     d.addEventListener("toggle", () => { d.open ? openIds.add(f.id) : openIds.delete(f.id); });
     const sm = el("summary"); sm.appendChild(el("b", f.name));
-    const dn = items.filter(x => x.done).length;
-    sm.appendChild(el("span", (dn ? "✅ " + dn + " / " : "") + items.length + "문장", "cnt")); d.appendChild(sm);
+    const dn = items.filter(x => x.done).length, cc = catCount(items), fc = fcat[f.id] || (cc.todo ? "todo" : "all");
+    sm.appendChild(el("span", (cc.perfect ? "🌟 " + cc.perfect + " / " : "") + items.length + "문장", "cnt")); d.appendChild(sm);
     const t = el("div", null, "srow");
     const ni = mk("input", {type:"text", value:f.name}); ni.onchange = () => { f.name = ni.value.trim() || f.name; saveFolders(); renderHist(); };
     t.appendChild(ni);
-    if(items.length){ const qz = el("button","📝 문제 풀기","ctl"); qz.onclick = () => startQuiz(f.id); t.appendChild(qz); }
+    if(items.length){ const qz = el("button", fc === "all" ? "📝 문제 풀기" : "📝 " + CATN[fc] + " 문제 풀기", "ctl"); qz.disabled = !cc[fc]; qz.onclick = () => startQuiz(f.id, null, fc); t.appendChild(qz); }
     if(items.length){ const sp = el("button","📑 파일로 나누기","ctl"); sp.title = "챕터별 파일(여러 개, zip 하나, 또는 # 제목 줄로 나눈 txt 하나)을 고르면 챕터마다 폴더를 만들어 문장을 옮겨요";
       const fi = mk("input", {type:"file", multiple:true, accept:".zip,.txt,.docx,.pdf,text/plain,application/zip"}); fi.style.display = "none";
       sp.onclick = () => fi.click(); fi.onchange = () => { if(fi.files.length) splitByFiles(f, Array.from(fi.files)); };
       t.append(sp, fi); }
-    if(dn){ const rv = el("button","🔁 끝낸 문장 복습","ctl"); rv.onclick = () => startQuiz(f.id, null, "done"); t.appendChild(rv); }
-    if(dn){ const uc = el("button","완료 체크 모두 풀기","ctl"); uc.onclick = () => { if(!uc.dataset.s){ uc.dataset.s = 1; uc.textContent = "완료 " + dn + "개를 모두 풀까요? 한 번 더 누르세요"; return; } setDone(items.filter(x => x.done).map(x => x.id), false); }; t.appendChild(uc); }
+    if(dn){ const uc = el("button","완벽 체크 모두 풀기","ctl"); uc.title = "직접 완벽으로 체크한 표시만 풀어요(검사 결과로 완벽인 문장은 그대로)"; uc.onclick = () => { if(!uc.dataset.s){ uc.dataset.s = 1; uc.textContent = "직접 체크한 " + dn + "개를 모두 풀까요? 한 번 더 누르세요"; return; } setDone(items.filter(x => x.done).map(x => x.id), false); }; t.appendChild(uc); }
     if(items.length){
       const ca = el("button","🗑 문장 모두 삭제","ctl");
       ca.onclick = () => {
@@ -1094,15 +1162,24 @@ function renderHist(){
     }
     d.appendChild(t);
     if(!items.length) d.appendChild(el("div","비어 있어요.","muted"));
-    const PER = 10, pages = Math.max(1, Math.ceil(items.length / PER));
+    else {
+      const cb = el("div", null, "fcat");
+      CATS.forEach(([k, lab]) => { const b = el("button", lab + " " + cc[k]); b.type = "button"; if(k === fc) b.classList.add("on");
+        b.onclick = () => { fcat[f.id] = k; pageOf[f.id] = 0; renderHist(); }; cb.appendChild(b); });
+      d.appendChild(cb);
+    }
+    const shown = items.filter(x => inCat(x, fc));
+    if(items.length && !shown.length) d.appendChild(el("div", "‘" + CATN[fc] + "’ 문장이 없어요.", "muted"));
+    const PER = 10, pages = Math.max(1, Math.ceil(shown.length / PER));
     const pg = Math.min(pageOf[f.id] || 0, pages - 1); pageOf[f.id] = pg;
-    items.slice(pg * PER, pg * PER + PER).forEach(x => {
+    shown.slice(pg * PER, pg * PER + PER).forEach(x => {
       const r = mk("details", {className:"row" + (x.done ? " done" : "")});
       const k = el("summary", null, "k");
-      const ck = el("span", x.done ? "✓" : "", "dchk"); ck.title = x.done ? "완료 취소" : "완벽하게 공부했어요 (완료로 체크)";
+      const ck = el("span", x.done ? "✓" : "", "dchk"); ck.title = x.done ? "완벽 체크 취소" : "완벽하게 공부했어요 (완벽으로 체크)";
       ck.onclick = e => { e.preventDefault(); e.stopPropagation(); setDone([x.id], !x.done); };
       k.appendChild(ck); k.appendChild(document.createTextNode(x.ko));
-      k.appendChild(el("span", (x.score != null ? x.score + "점 · " : "") + (x.solved ? "✓ 해결" : (x.revealed ? "정답 확인" : (x.src === "file" && x.score == null ? "아직 안 풂" : "공부 중"))), "badge" + (x.solved ? " ok" : ""))); r.appendChild(k);
+      const xc = catOf(x);
+      k.appendChild(el("span", (x.score != null ? x.score + "점 · " : "") + (xc === "perfect" ? "🌟 완벽" : xc === "more" ? "💪 조금 더" : "안 한 문장"), "badge" + (xc === "perfect" ? " ok" : xc === "more" ? " more" : ""))); r.appendChild(k);
       if(x.src === "file" && !x.revealed && x.r && x.r.model) r.appendChild(el("div", "원문: " + x.r.model, "e"));
       if(x.revealed) r.appendChild(el("div", (x.r.model ? "모범 답안: " + x.r.model : "정답: " + x.r.corrected), "e"));
       r.appendChild(el("div", new Date(x.t).toLocaleDateString("ko-KR"), "e"));
@@ -1408,7 +1485,9 @@ const aiGen = async () => {
   const enTarget = isEnglish();
   const prompt = "너는 한국 " + (edu ? "영어 교과서" : "수능·신문 독해 지문") + " 집필자다. 한국인 학습자의 " + (isE2K ? "해석" : "번역") + " 연습용 문장 3개를 만든다.\n\n"
     + "[난이도] " + lv + " — " + guide + "\n"
-    + "[주제] " + topic + " / 소재: " + scene + " (3개 모두 서로 다른 내용)\n\n"
+    + "[주제] " + topic + " / 소재: " + scene + " (3개 모두 서로 다른 내용)\n"
+    + (gramFocus ? "[꼭 쓸 문법] " + gramFocus.name + (gramFocus.note ? " — " + String(gramFocus.note).slice(0, 160) : "") + "\n3개 문장 모두 이 문법이 문장의 핵심이 되도록 자연스럽게 쓴다. 난이도는 이 문법을 쓸 수 있는 범위에서 맞춘다.\n" : "")
+    + "\n"
     + "[본보기: 이 단계의 좋은 문장. 이 수준·문체·길이를 그대로 따르되 내용은 새로 쓴다]\n" + (enTarget ? shots : shots.replace(/"[^"]*" \/ /g, "")) + "\n\n"
     + "[규칙]\n"
     + "1. " + (edu ? "교과서 본문처럼" : "신문 기사나 칼럼처럼") + " 어법이 정확하고 정제된 문장. 구어체·반말·속어·감탄사 금지.\n"
@@ -1524,6 +1603,7 @@ $("genSent").onclick = async () => {
   const lv = curLv();
   if(!sample) return;
   if(!hasKey()){ showKeyPop(); return; }
+  if(gramFocus) return aiGen();
   // 영어만 위키 문장 사용, 그 외 언어 또는 실패 시 AI 생성
   if(USE_WIKI && L.ek === "es"){
     const btn = $("genSent"); btn.disabled = true; btn.textContent = "가져오는 중…";
@@ -1697,6 +1777,7 @@ function showAnswer(){
     });
   } else if(r.why && r.why.length){ a.appendChild(el("div","이렇게 고친 이유","sec")); a.appendChild(olist(r.why)); }
   if((cur.dir || "ko2en") !== "en2ko") addChips(a, cur.r.phrases);
+  gramAddBox(a);
   wrapWords(a);
 }
 function fitBox(el){
@@ -1710,7 +1791,7 @@ function fitAllBoxes(){ ["ko","en","retry"].forEach(id => fitBox($(id))); }
 ["ko","en","retry"].forEach(id => $(id).addEventListener("input", () => fitBox($(id))));
 function fitQa(){ const t = $("qa"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; t.style.overflowY = t.scrollHeight > 120 ? "auto" : "hidden"; t.parentNode.classList.toggle("has", !!t.value.trim()); }
 $("qaNew").onclick = () => {
-  if(cur){ cur.qa = []; saveCur(); } else freeQA = [];
+  if(chatIn === "gram") gramQA = []; else if(cur){ cur.qa = []; saveCur(); } else freeQA = [];
   renderQA();
 };
 (() => {
@@ -1964,7 +2045,7 @@ $("check").onclick = async () => {
       /* 폴더 문제: 원래 폴더의 그 기록을 새 결과로 갱신 (레벨 기록에는 넣지 않음) */
       cur = Object.assign({}, qE, {t: Date.now(), ko, en, r, dir, revealed:false, solved:!!r.correct || !!qE.solved, score:r.score, tries:(qE.tries || 0) + 1});
       $("retry").value = ""; $("reOut").textContent = "";
-      showExplain(); saveCur();
+      showExplain(); saveCur(); gramCollect(cur);
     } else {
       /* 자동 생성(문장 제시) 문장은 보관함에 저장하지 않음. 직접 쓴 문장만 기본 폴더에 저장 */
       const fid = "base", lvUsed = gen ? gen.lv : curLv();
@@ -1972,7 +2053,7 @@ $("check").onclick = async () => {
       cur = {id: ex ? ex.id : Date.now()+"", t: Date.now(), ko, en, r, dir, revealed:false, solved:!!r.correct, fid: ex ? (ex.fid || "base") : fid, lv:lvUsed, score:r.score, counted:true};
       if(gen) cur.noSave = true;
       $("retry").value = ""; $("reOut").textContent = "";
-      showExplain(); saveCur();
+      showExplain(); saveCur(); gramCollect(cur);
       if(typeof r.score === "number" && !(ex && ex.counted) && !(gen && gen.counted)){ if(gen) gen.counted = true; recordResult(r.score, lvUsed); }
     }
   }catch(e){
@@ -1993,13 +2074,14 @@ const clearAll = () => { goStep(1, true); setPlayIcon(false); if($("srcCite")) $
 let freeQA = [];
 function renderQA(){
   const log = $("qaLog"); log.replaceChildren();
-  ((cur && cur.qa) || freeQA).forEach(m => {
+  const qc = chatIn === "gram" ? null : cur;
+  (chatIn === "gram" ? gramQA : ((cur && cur.qa) || freeQA)).forEach(m => {
     if(m.role === "dict"){ log.appendChild(el("div", m.w, "qm me")); const b = el("div", null, "qm ai"); b.appendChild(dictNode(m)); log.appendChild(b); return; }
     log.appendChild(el("div", m.content, "qm " + (m.role === "user" ? "me" : "ai")));
   });
-  $("chatMode").textContent = cur ? "📝 지금 문장 기준" : "";
-  $("qaChips").hidden = !cur;
-  $("chatTop").hidden = !((cur && cur.qa) || freeQA).length;
+  $("chatMode").textContent = qc ? "📝 지금 문장 기준" : "";
+  $("qaChips").hidden = !qc;
+  $("chatTop").hidden = !(chatIn === "gram" ? gramQA : ((cur && cur.qa) || freeQA)).length;
   wrapWords(log); log.scrollTop = log.scrollHeight;
 }
 const isWordQ = q => !/[?？]/.test(q) && /^[A-Za-zÀ-ÿ'’\- ]+$/.test(q) && q.trim().split(/\s+/).length <= 3;
@@ -2024,7 +2106,7 @@ function waitBubble(label, onStop){
 function qaFail(q, msg){ $("qa").value = q; fitQa(); renderQA(); $("qaLog").appendChild(el("div", msg, "muted")); $("askBtn").disabled = false; }
 async function askDict(q, word){
   word = word || q;
-  const list = cur ? (cur.qa = cur.qa || []) : freeQA, tok = ++qaTok;
+  const list = chatIn === "gram" ? gramQA : cur ? (cur.qa = cur.qa || []) : freeQA, tok = ++qaTok;
   $("qa").value = ""; fitQa(); renderQA(); $("chatTop").hidden = false;
   $("qaLog").appendChild(el("div", q, "qm me"));
   waitBubble("사전에서 찾는 중이에요…", () => { $("qa").value = q; fitQa(); renderQA(); });
@@ -2033,7 +2115,7 @@ async function askDict(q, word){
   catch(e){ if(tok === qaTok) qaFail(q, "단어를 찾지 못했어요. 다시 시도해 주세요."); }
 }
 async function askChat(q){
-  const c = cur, list = c ? (c.qa = c.qa || []) : freeQA, tok = ++qaTok;
+  const gm = chatIn === "gram", c = gm ? null : cur, list = gm ? gramQA : c ? (c.qa = c.qa || []) : freeQA, tok = ++qaTok;
   list.push({role:"user", content:q}); $("qa").value = ""; fitQa(); renderQA();
   waitBubble("생각하는 중이에요…", () => { const last = list[list.length - 1]; if(last && last.role === "user" && last.content === q) list.pop(); $("qa").value = q; fitQa(); renderQA(); });
   $("askBtn").disabled = true;
@@ -2061,6 +2143,7 @@ async function askChat(q){
       "\n- 예문은 교과서나 뉴스처럼 정제되고 어법에 맞는 문장으로 쓰고, 예문 바로 다음 줄에 짧은 한국어 해석을 붙인다." +
       "\n- 영어와 관계없는 질문(상식, 공부 계획, 생활 등)에도 성실하고 정확하게 답한다. 모르는 사실이나 최신 정보는 지어내지 말고 모른다고 말한다." +
       "\n- 마크다운 기호(**, #, ``` 등)는 쓰지 말고 줄바꿈, '1.', '•', '👉'로만 정리한다." +
+      (gm ? gramCtx() : "") +
       "\nJSON으로만 답하라: {\"answer\":\"답변(줄바꿈은 \\n)\"}\n\n[대화]\n";
   }
   const convo = list.filter(m => m.role !== "dict").slice(-16).map(m => (m.role === "user" ? "학습자: " : "선생님: ") + m.content).join("\n");
@@ -2720,6 +2803,7 @@ function setSrc(m, keep){
   try{ localStorage.setItem(L.ek + ":src", m); }catch(e){}
   if(m !== "custom" && $("lvlSel").value){ $("lvlSel").value = ""; try{ localStorage.setItem(L.ek + ":lvl", ""); }catch(e){} }
   if(m !== "arch" && quiz && !keep) quizEnd();
+  if(m === "arch" && gramFocus) gramStop(true);
   fillSub(); renderLv();
 }
 function srcSheet(view){
@@ -2730,12 +2814,10 @@ function srcSheet(view){
     const f = folders.find(x => x.id === arguments[1]); if(!f){ srcSheet("arch"); return; }
     const bk = el("button", "‹", "ghost"); bk.type = "button"; bk.onclick = () => srcSheet("arch"); ttl.appendChild(bk);
     ttl.appendChild(document.createTextNode("📁 " + f.name));
-    const inF = load().filter(x => (x.fid || "base") === f.id), dn = inF.filter(x => x.done).length;
+    const inF = load().filter(x => (x.fid || "base") === f.id), cc = catCount(inF);
     const go = m => { srcFid = f.id; try{ localStorage.setItem(L.ek + ":srcF", f.id); }catch(e){} $("srcPop").hidden = true; startQuiz(f.id, null, m); };
     const curM = quiz && quiz.fid === f.id ? quiz.mode : "";
-    item("📝 안 끝낸 문장", (inF.length - dn) + "문장", curM === "todo", () => go("todo"), !(inF.length - dn));
-    item("✅ 끝낸 문장", dn + "문장", curM === "done", () => go("done"), !dn);
-    item("📚 전체 문장", inF.length + "문장", curM === "all", () => go("all"), !inF.length);
+    CATS.forEach(([k, lab]) => item(lab, cc[k] + "문장", curM === k, () => go(k), !cc[k]));
   } else if(view === "custom"){
     back(); ttl.appendChild(document.createTextNode("커스텀 · 레벨 고르기"));
     const curV = srcMode === "custom" ? ($("lvlSel").value || prog.my) : "";
@@ -2747,8 +2829,8 @@ function srcSheet(view){
     back(); ttl.appendChild(document.createTextNode("보관함 · 폴더 고르기"));
     const all = load();
     folders.forEach(f => { const n = all.filter(x => (x.fid || "base") === f.id).length;
-      const dn = all.filter(x => (x.fid || "base") === f.id && x.done).length;
-      item("📁 " + f.name, n + "문장" + (dn ? " · 완료 " + dn : ""), srcMode === "arch" && f.id === srcFid, () => {
+      const pf = all.filter(x => (x.fid || "base") === f.id && catOf(x) === "perfect").length;
+      item("📁 " + f.name, n + "문장" + (pf ? " · 완벽 " + pf : ""), srcMode === "arch" && f.id === srcFid, () => {
         srcSheet("scope", f.id);
       }, !n); });
   } else {
@@ -2763,25 +2845,257 @@ $("srcBtn").onclick = () => srcSheet("top");
 $("srcClose").onclick = () => { $("srcPop").hidden = true; };
 $("srcPop").addEventListener("click", e => { if(e.target.id === "srcPop") $("srcPop").hidden = true; });
 
+/* ---- 📐 문법 탭: 4단계에서 담은 문법·뉘앙스를 자세한 설명과 함께 다시 공부하기 ---- */
+var gramFocus = null, gView = "list", gOpen = new Set(), gPage = 0, gBusy = new Set();
+const GRK = () => L.ek + ":grammar";
+function gLoad(){ try{ return JSON.parse(localStorage.getItem(GRK())) || []; }catch(e){ return []; } }
+function gSave(a){ try{ localStorage.setItem(GRK(), JSON.stringify(a)); }catch(e){ histWarn("저장 공간이 가득 차서 문법을 저장하지 못했어요."); } }
+const gKey = n => String(n || "").replace(/\([^)]*\)|\[[^\]]*\]/g, "").toLowerCase().replace(/[^0-9a-z가-힣À-ɏ぀-ヿ一-鿿]/g, "");
+const gClean = n => String(n || "").replace(/^\s*\d+[.)]\s*/, "").trim();
+const ptType = pt => pt.nat ? "nat" : pt.ok === false ? "err" : "ok";
+/* 문장 하나(x)를 예문으로 남긴다 */
+function gEx(x, part, type, fix){
+  const r = x.r || {};
+  return {eid: x.id, ko: x.ko, en: String(x.en || ""), part: String(part || ""), fix: String(fix || ""), corrected: String(r.corrected || ""), model: String(r.model || r.corrected || ""), type: type || "ok", t: x.t || Date.now()};
+}
+function gFix(r, part){ const p = String(part || "").toLowerCase(); const it = (r.items || []).find(i => i && i.original && p && p.includes(String(i.original).toLowerCase().trim())); return it ? it.fixed : ""; }
+/* 검사할 때: 이미 담아 둔 문법이 이번 문장에도 나오면 횟수와 예문을 갱신한다(새로 담지는 않음) */
+function gramCollect(x){
+  try{
+    const r = x && x.r; if(!r) return;
+    const a = gLoad(); let ch = false;
+    (r.points || []).forEach(pt => {
+      const g = a.find(y => y.kind !== "nuance" && y.key === gKey(gClean(pt && pt.title))); if(!g) return;
+      const type = ptType(pt); g[type] = (g[type] || 0) + 1; if(type === "err") g.done = false;
+      g.ex = [gEx(x, pt.part, type, type === "ok" ? "" : gFix(r, pt.part))].concat((g.ex || []).filter(e => e.eid !== x.id)).slice(0, 5); g.t = Date.now(); ch = true;
+    });
+    if(gramFocus){ const g = a.find(y => y.id === gramFocus.id); if(g){ g.prac = (g.prac || 0) + 1; ch = true; } }
+    if(ch){ gSave(a); if(!$("tab-gram").hidden) renderGram(); else gramCounts(a); }
+  }catch(e){}
+}
+/* 4단계 '문법 탭에 담기' */
+function gHas(kind, name){ const k = gKey(name); return gLoad().some(y => (y.kind || "gram") === kind && y.key === k); }
+function gramAdd(kind, src, x){
+  const a = gLoad(), name = kind === "nuance" ? String(src.vs) : gClean(src.title), k = gKey(name);
+  if(!k) return null;
+  let g = a.find(y => (y.kind || "gram") === kind && y.key === k);
+  if(!g){ g = {id: uid(), kind, name, key: k, note: "", ex: [], ok: 0, err: 0, nat: 0, t0: Date.now()}; a.push(g); }
+  g.t = Date.now(); g.done = false;
+  if(kind === "nuance"){ g.note = String(src.nuance || g.note || ""); g.when = String(src.when || g.when || ""); g.dk = String(src.kind || ""); if(x) g.ex = [gEx(x, "", "nat")].concat(g.ex.filter(e => e.eid !== x.id)).slice(0, 5); }
+  else { if(src.comment) g.note = String(src.comment); if(x){ const type = ptType(src); g[type] = (g[type] || 0) + 1; g.ex = [gEx(x, src.part, type, type === "ok" ? "" : gFix(x.r || {}, src.part))].concat(g.ex.filter(e => e.eid !== x.id)).slice(0, 5); } }
+  gSave(a); gramCounts(a);
+  if(!g.detail) gramDetail(g.id);
+  return g;
+}
+/* AI로 자세한 설명 만들기: 문법은 규칙·형태·이 지문에서·언제 쓰나·자주 틀리는 점·예문, 뉘앙스는 차이·상황별 쓰임·이 지문에서 */
+async function gramDetail(id){
+  if(gBusy.has(id) || !sample || !hasKey()) return;
+  const g = gLoad().find(y => y.id === id); if(!g) return;
+  gBusy.add(id); if(!$("tab-gram").hidden) renderGram();
+  const e = (g.ex || [])[0];
+  const ctx = e ? "\n\n[학습자가 공부한 지문]\n한국어: " + e.ko + (e.en ? "\n학습자가 쓴 문장: " + e.en : "") + (e.corrected ? "\n교정본: " + e.corrected : "") + (e.model ? "\n모범 답안: " + e.model : "") + (e.part ? "\n이 문법이 나온 부분: " + e.part : "") : "";
+  const rules = "\n- 설명은 모두 한국어로 쉽고 자세하게. 예문은 교과서나 뉴스처럼 정제되고 어법에 맞는 " + L.name + " 문장, 고유명사 없이.\n- 마크다운 기호(**, # 등)는 쓰지 않는다.";
+  const prompt = (g.kind === "nuance"
+    ? "한국인 학습자가 공부한 " + L.name + " 표현의 뉘앙스 차이: " + g.name + (g.note ? "\n참고: " + g.note : "") + ctx
+      + "\n\n이 차이를 자세히 가르쳐라. 지문이 있으면 반드시 그 지문을 예로 들어, 지문에서는 어느 쪽이 왜 어울리는지 설명하라." + rules
+      + '\nJSON으로만 답하라: {"diff":"뉘앙스 차이를 자세히 3~5문장","uses":[{"expr":"표현 A","situ":"주로 쓰는 상황(격식/비격식, 말/글, 말하는 사람의 태도 등) 2문장","en":"그 상황의 예문","ko":"해석"},{"expr":"표현 B","situ":"","en":"","ko":""}],"inThis":"이 지문에서의 선택과 이유 2~3문장(지문이 없으면 빈 문자열)","tip":"헷갈릴 때 고르는 요령 1문장"}'
+    : "한국인 학습자가 공부한 " + L.name + " 문법: " + g.name + (g.note ? "\n참고: " + g.note : "") + ctx
+      + "\n\n이 문법을 자세히 가르쳐라. 지문이 있으면 반드시 그 지문의 해당 부분을 인용해 이 문법이 어떻게 쓰였는지 설명하라." + rules
+      + '\nJSON으로만 답하라: {"rule":"규칙과 의미를 자세히 3~5문장","form":"형태(공식). 예: 주어 + have + 과거분사","inThis":"이 지문에서 어떻게 쓰였는지 2~3문장(지문이 없으면 빈 문자열)","when":"언제, 어떤 상황에서 쓰는지와 비슷한 문법과의 뉘앙스 차이 2~3문장","mistakes":"자주 틀리는 점과 바른 예 1~2문장","examples":[{"en":"예문","ko":"해석"},{"en":"","ko":""},{"en":"","ko":""}]}');
+  try{
+    let r = await ask(prompt);
+    if(r && notKorean({a: r.rule || r.diff, b: r.when || r.tip})){ try{ const r2 = await ask(prompt + "\n\n[주의] 설명은 반드시 한국어로 써라."); if(r2) r = r2; }catch(_){} }
+    const a = gLoad(), y = a.find(z => z.id === id);
+    if(y && r){
+      const S = v => String(v || "").trim(), ex = arr => (Array.isArray(arr) ? arr : []).filter(s => s && s.en).slice(0, 4).map(s => ({en: S(s.en), ko: S(s.ko), expr: S(s.expr), situ: S(s.situ)}));
+      y.detail = g.kind === "nuance" ? {diff: S(r.diff), uses: ex(r.uses), inThis: S(r.inThis), tip: S(r.tip)} : {rule: S(r.rule), form: S(r.form), inThis: S(r.inThis), when: S(r.when), mistakes: S(r.mistakes), examples: ex(r.examples)};
+      gSave(a);
+    }
+  }catch(e){ const a = gLoad(), y = a.find(z => z.id === id); if(y){ y.dfail = 1; gSave(a); } }
+  finally{ gBusy.delete(id); if(!$("tab-gram").hidden) renderGram(); }
+}
+function gramCounts(a){
+  a = a || gLoad();
+  $("gcnt").textContent = a.filter(g => !g.done && g.kind !== "nuance").length;
+  $("gncnt").textContent = a.filter(g => !g.done && g.kind === "nuance").length;
+  $("gwcnt").textContent = a.filter(g => !g.done && g.err > 0).length;
+  $("gdcnt").textContent = a.filter(g => g.done).length;
+}
+function gramUpd(id, fn){ const a = gLoad(), g = a.find(y => y.id === id); if(g){ fn(g, a); gSave(a); } renderGram(); }
+function gSec(box, title, text){ if(!text) return; box.appendChild(el("div", title, "gh")); box.appendChild(el("div", text, "gnote")); }
+function renderGram(){
+  const a = gLoad(); gramCounts(a);
+  document.querySelectorAll("#gChips button").forEach(b => b.classList.toggle("on", b.dataset.g === gView));
+  const q = gKey($("gfind").value);
+  let list = a.filter(g => gView === "done" ? g.done : !g.done);
+  if(gView === "list") list = list.filter(g => g.kind !== "nuance");
+  if(gView === "nu") list = list.filter(g => g.kind === "nuance");
+  if(gView === "weak") list = list.filter(g => g.err > 0).sort((x, y) => (y.err - x.err) || (y.t - x.t));
+  else list.sort((x, y) => y.t - x.t);
+  if(q) list = list.filter(g => g.key.includes(q) || gKey(g.note).includes(q));
+  const box = $("glist"); box.replaceChildren(); box.className = list.length ? "" : "muted";
+  if(!list.length){
+    box.textContent = q ? "찾는 항목이 없어요." : gView === "done" ? "아직 익힌 항목이 없어요. 다 익힌 문법은 ‘✅ 익혔어요’를 눌러 이리로 옮기세요."
+      : gView === "weak" ? "담아 둔 문법 중 틀린 적 있는 문법이 없어요 👍"
+      : gView === "nu" ? "아직 담은 뉘앙스가 없어요. 4단계 정답 확인에서 ‘🔍 교정본과 모범 답안의 차이’ 아래 ‘＋ 담기’를 눌러 보세요."
+      : "아직 담은 문법이 없어요. 홈에서 문장을 검사하고 4단계 정답 확인 아래 ‘📐 문법 탭에 담기’에서 ‘＋ 담기’를 눌러 보세요. 아래에서 직접 넣을 수도 있어요.";
+    $("gpager").hidden = true; return;
+  }
+  const PER = 15, pages = Math.ceil(list.length / PER); gPage = Math.min(gPage, pages - 1);
+  list.slice(gPage * PER, gPage * PER + PER).forEach(g => {
+    const nu = g.kind === "nuance", d = mk("details", {className: "gitem"}); d.open = gOpen.has(g.id);
+    d.addEventListener("toggle", () => { d.open ? gOpen.add(g.id) : gOpen.delete(g.id); });
+    const sm = el("summary"); sm.appendChild(el("span", (nu ? "🔍 " : "📐 ") + g.name, "gn"));
+    const c = el("span", null, "gc");
+    if(g.err) c.appendChild(el("span", "❌ " + g.err + " ", "e1"));
+    if(!nu && g.ok) c.appendChild(document.createTextNode("✓ " + g.ok + " "));
+    if(nu && g.dk) c.appendChild(document.createTextNode(g.dk));
+    sm.appendChild(c); d.appendChild(sm);
+    const dt = g.detail;
+    if(dt && !nu){
+      gSec(d, "📖 규칙", dt.rule); gSec(d, "🧩 형태", dt.form); gSec(d, "📌 내가 공부한 지문에서", dt.inThis); gSec(d, "🧭 언제 쓰나 · 뉘앙스", dt.when); gSec(d, "⚠️ 자주 틀리는 점", dt.mistakes);
+      if(dt.examples && dt.examples.length){ d.appendChild(el("div", "📝 예문", "gh")); dt.examples.forEach(s => { const e = el("div", null, "gex ok"); e.appendChild(el("div", s.en)); if(s.ko) e.appendChild(el("div", s.ko, "muted")); d.appendChild(e); }); }
+    } else if(dt && nu){
+      gSec(d, "🔍 뉘앙스 차이", dt.diff);
+      if(dt.uses && dt.uses.length){ d.appendChild(el("div", "🧭 이럴 때 써요", "gh")); dt.uses.forEach(s => { const e = el("div", null, "gex nat"); if(s.expr) e.appendChild(el("b", s.expr)); if(s.situ) e.appendChild(el("div", s.situ)); e.appendChild(el("div", "예) " + s.en)); if(s.ko) e.appendChild(el("div", s.ko, "muted")); d.appendChild(e); }); }
+      gSec(d, "📌 내가 공부한 지문에서", dt.inThis); gSec(d, "💡 고르는 요령", dt.tip);
+    } else {
+      if(g.note) gSec(d, nu ? "🔍 뉘앙스" : "📖 설명", g.note);
+      if(nu && g.when) gSec(d, "🧭 언제 쓰나", g.when);
+      (g.samples || []).forEach(sp => { const e = el("div", null, "gex ok"); e.appendChild(el("div", sp.en)); if(sp.ko) e.appendChild(el("div", sp.ko, "muted")); d.appendChild(e); });
+      if(gBusy.has(g.id)) d.appendChild(el("div", "⏳ AI가 지문을 예로 들어 자세한 설명을 쓰는 중이에요…", "muted"));
+      else { const db = el("button", g.dfail ? "📖 자세한 설명 다시 받기" : "📖 자세한 설명 받기", "ghost sm"); db.onclick = () => { if(!hasKey()){ showKeyPop(); return; } gramDetail(g.id); }; d.appendChild(db); }
+    }
+    if(g.memo) gSec(d, "📝 내 메모", g.memo);
+    if(g.ex && g.ex.length) d.appendChild(el("div", "✍️ 내가 공부한 문장", "gh"));
+    (g.ex || []).forEach(e => {
+      const b = el("div", null, "gex " + e.type);
+      b.appendChild(el("div", e.ko, "muted"));
+      if(nu){ if(e.corrected) b.appendChild(el("div", "내 문장 교정: " + e.corrected)); }
+      else if(e.part){ const ln = el("div"); ln.appendChild(document.createTextNode(e.type === "err" ? "❌ " : e.type === "nat" ? "💡 " : "✓ "));
+        ln.appendChild(el("span", e.part, e.type === "err" ? "errmk" : e.type === "nat" ? "natmk" : ""));
+        if(e.fix) ln.appendChild(document.createTextNode(" → " + e.fix)); b.appendChild(ln); }
+      if(e.model) b.appendChild(el("div", "모범 답안: " + e.model));
+      d.appendChild(b);
+    });
+    const bt = el("div", null, "gbtns");
+    const pr = el("button", "✨ 이 " + (nu ? "표현" : "문법") + "으로 연습", "ctl"); pr.onclick = () => gramPractice(g);
+    const ak = el("button", "💬 비서에게 묻기", "ctl"); ak.onclick = () => {
+      $("qa").value = nu ? "‘" + g.name + "’의 뉘앙스 차이를 더 자세히 알려 줘. 각각 어떤 상황에서 쓰는지 예문으로 비교해 줘." : "‘" + g.name + "’ 문법을 더 자세히 설명해 줘. 비슷한 문법과의 차이도 예문으로 비교해 줘.";
+      fitQa(); $("askBtn").disabled = false; $("askBtn").click(); $("chatBox").scrollIntoView({behavior: "smooth", block: "center"}); };
+    const dn = el("button", g.done ? "↩︎ 다시 공부할래요" : "✅ 익혔어요", "ctl"); dn.onclick = () => gramUpd(g.id, y => { y.done = !y.done; });
+    const dl = el("button", "삭제", "ctl"); dl.onclick = () => { if(!dl.dataset.s){ dl.dataset.s = 1; dl.textContent = "한 번 더 누르면 삭제"; return; }
+      gSave(gLoad().filter(y => y.id !== g.id)); renderGram(); };
+    bt.append(pr, ak, dn, dl); d.appendChild(bt);
+    box.appendChild(d);
+  });
+  const pv = $("gpager"); pv.replaceChildren(); pv.hidden = pages < 2;
+  if(pages > 1){
+    const p1 = el("button", "‹ 이전", "ctl"); p1.disabled = gPage === 0; p1.onclick = () => { gPage--; renderGram(); };
+    const p2 = el("button", "다음 ›", "ctl"); p2.disabled = gPage >= pages - 1; p2.onclick = () => { gPage++; renderGram(); };
+    pv.append(p1, el("span", (gPage + 1) + " / " + pages, "muted"), p2);
+  }
+}
+document.querySelectorAll("#gChips button").forEach(b => b.onclick = () => { gView = b.dataset.g; gPage = 0; renderGram(); });
+$("gfind").addEventListener("input", () => { gPage = 0; renderGram(); });
+/* 4단계 정답 확인 아래: 이번 문장의 핵심 문법·뉘앙스를 문법 탭에 담는 버튼 */
+function gramAddBox(a){
+  const pts = (cur.r.points || []).filter(p => p && gClean(p.title)), ds = cur.r.diffs || [];
+  if(!pts.length && !ds.length) return;
+  const box = el("div", null, "gadd");
+  box.appendChild(el("div", "📐 문법 탭에 담기", "sec"));
+  const row = (label, kind, src) => {
+    const r = el("div", null, "garow"); r.appendChild(el("span", label));
+    const name = kind === "nuance" ? src.vs : gClean(src.title), b = el("button", null, "ghost sm");
+    const set = on => { b.textContent = on ? "✓ 담았어요" : "＋ 담기"; b.classList.toggle("on", on); };
+    set(gHas(kind, name));
+    b.onclick = () => { if(gHas(kind, name)){ gView = kind === "nuance" ? "nu" : "list"; gOpen.add((gLoad().find(y => (y.kind || "gram") === kind && y.key === gKey(name)) || {}).id); showTab("gram"); return; }
+      const g = gramAdd(kind, src, cur); if(g){ set(true); gOpen.add(g.id); b.textContent = "✓ 담았어요 · 보러 가기"; } };
+    r.appendChild(b); box.appendChild(r);
+  };
+  pts.forEach(p => row((p.nat ? "💡 " : p.ok === false ? "❌ " : "✓ ") + gClean(p.title), "gram", p));
+  ds.forEach(d => row("🔍 " + d.vs, "nuance", d));
+  a.appendChild(box);
+}
+function gramBarShow(){
+  const b = $("gramBar"); b.replaceChildren();
+  if(!gramFocus){ b.hidden = true; return; }
+  b.appendChild(el("b", "📐 연습: " + gramFocus.name));
+  const st = el("button", "그만하기", "qlink"); st.type = "button"; st.onclick = () => gramStop(); b.appendChild(st);
+  b.hidden = false;
+}
+function gramStop(){ gramFocus = null; gramBarShow(); }
+function gramPractice(g){
+  if(!hasKey()){ showKeyPop(); return; }
+  if(quiz) quizEnd();
+  if(srcMode === "arch") setSrc("my");
+  const nu = g.kind === "nuance";
+  gramFocus = {id: g.id, name: nu ? g.name + " (뉘앙스 차이가 드러나게)" : g.name, note: (g.detail && (g.detail.rule || g.detail.diff)) || g.note || g.memo || ""};
+  gramBarShow(); showTab("home"); aiGen();
+}
+$("gAdd").onclick = () => {
+  const name = $("gName").value.trim(), memo = $("gNote").value.trim(), msg = $("gMsg");
+  if(!name){ msg.textContent = "문법 이름을 적어 주세요."; return; }
+  const a = gLoad(), k = gKey(name);
+  let g = a.find(y => (y.kind || "gram") === "gram" && y.key === k);
+  if(!g){ g = {id: uid(), kind: "gram", name, key: k, note: "", ex: [], ok: 0, err: 0, nat: 0, t0: Date.now(), manual: true}; a.push(g); }
+  g.t = Date.now(); g.done = false; if(memo) g.memo = memo;
+  gSave(a); gOpen.add(g.id); gView = "list"; gPage = 0;
+  $("gName").value = ""; $("gNote").value = "";
+  msg.textContent = "‘" + g.name + "’을(를) 넣었어요." + (hasKey() && !g.detail ? " 자세한 설명을 만드는 중이에요." : "");
+  if(!g.detail) gramDetail(g.id); renderGram();
+};
+/* 비서(챗봇)는 홈과 문법 탭을 오가며 같은 상자를 쓴다. 문법 탭에서는 문법·뉘앙스 대화가 따로 이어진다 */
+var chatIn = "home", gramQA = [];
+const chatHome = $("chatBox").nextElementSibling;
+function moveChat(t){
+  const cb = $("chatBox");
+  if(t === "gram"){ chatIn = "gram"; $("gChat").appendChild(cb); $("qa").placeholder = "문법·뉘앙스 무엇이든 물어보세요"; }
+  else if(t === "home"){ chatIn = "home"; chatHome.before(cb); $("qa").placeholder = "질문, " + L.name + "·한국어 단어 입력"; }
+  else return;
+  renderQA();
+}
+function gramCtx(){
+  const a = gLoad(), op = a.filter(g => gOpen.has(g.id)).slice(0, 3);
+  return "\n\n[문법 탭] 학습자가 담아 둔 문법·뉘앙스: " + (a.slice(0, 30).map(g => g.name).join(", ") || "없음")
+    + (op.length ? "\n지금 펼쳐 보고 있는 항목:\n" + op.map(g => "- " + g.name + ": " + ((g.detail && (g.detail.rule || g.detail.diff)) || g.note || "") + ((g.ex && g.ex[0]) ? " (공부한 지문: " + g.ex[0].ko + " / 모범 답안: " + g.ex[0].model + ")" : "")).join("\n") : "")
+    + "\n학습자가 '이 문법', '이거'라고 하면 지금 펼쳐 본 항목을 가리킨다. 문법을 물으면 규칙, 형태, 쓰는 상황, 비슷한 문법과의 뉘앙스 차이를 예문과 함께 자세히 설명하고, 공부한 지문이 있으면 그 지문을 예로 든다.";
+}
+
+/* 4단계 아래 버튼: 보관함 문장(폴더 문제·직접 쓴 문장)은 '조금 더 / 완벽'으로 분류하고 다음으로, 문장 제시 문장은 새 문장 버튼 하나 */
+function s4Id(){ return quiz ? quiz.ids[quiz.i] : (cur && !cur.noSave ? cur.id : null); }
+function s4Nav(){
+  const id = s4Id(), on = !!id;
+  $("moreBtn").hidden = !on; $("perfBtn").hidden = !on; $("newStudy").hidden = on;
+}
+function s4Mark(perf){
+  const id = s4Id();
+  if(id && load().some(x => x.id === id)) setDone([id], perf, !perf);
+  $("newStudy").onclick();
+}
+$("moreBtn").onclick = () => s4Mark(false);
+$("perfBtn").onclick = () => s4Mark(true);
+
 /* ---- 폴더 문제 풀기 ---- */
-function setDone(ids, on){
+function setDone(ids, on, more){
   const set = new Set(ids), all = load(), t = Date.now();
-  all.forEach(x => { if(set.has(x.id)){ if(on){ x.done = true; x.doneT = t; } else { delete x.done; delete x.doneT; } } });
-  if(cur && set.has(cur.id)){ if(on){ cur.done = true; cur.doneT = t; } else { delete cur.done; delete cur.doneT; } }
+  const ap = x => { if(on){ x.done = true; x.doneT = t; delete x.more; } else { delete x.done; delete x.doneT; if(more) x.more = true; else delete x.more; } };
+  all.forEach(x => { if(set.has(x.id)) ap(x); });
+  if(cur && set.has(cur.id)) ap(cur);
   persist(all); renderHist();
 }
-const QMODE = {todo:"안 끝낸 문장", done:"끝낸 문장", all:"전체 문장"};
+const QMODE = CATN;
 function quizBar(){
   const b = $("quizBar"), qd = $("quizDone");
-  if(!quiz){ b.hidden = true; qd.hidden = true; $("newStudy").textContent = "✏️ 새 문장 학습하기"; return; }
+  if(!quiz){ b.hidden = true; qd.hidden = true; $("newStudy").textContent = "✏️ 새 문장 학습하기"; s4Nav(); return; }
   b.replaceChildren();
-  b.appendChild(el("b", QMODE[quiz.mode || "todo"] + " " + (quiz.i + 1) + " / " + quiz.ids.length));
+  b.appendChild(el("b", (QMODE[quiz.mode] || "전체 문장") + " " + (quiz.i + 1) + " / " + quiz.ids.length));
   const st = el("button", "그만하기", "qlink"); st.type = "button"; st.onclick = quizEnd;
   b.appendChild(st); b.hidden = false;
   const ce = load().find(x => x.id === quiz.ids[quiz.i]), on = !!(ce && ce.done);
-  $("doneBtn").textContent = on ? "✓ 완료한 문장이에요 · 눌러서 취소" : "✅ 완벽하게 외웠어요 · 완료로 체크";
-  $("doneBtn").classList.toggle("on", on); qd.hidden = false;
-  $("newStudy").textContent = "📝 다음 문제 ›";
+  $("doneBtn").textContent = on ? "✓ 완벽으로 체크했어요 · 눌러서 취소" : "🌟 완벽하게 외웠어요 · 완벽으로 체크";
+  $("doneBtn").classList.toggle("on", on); qd.hidden = true;
+  $("newStudy").textContent = "📝 다음 문제 ›"; s4Nav();
 }
 $("doneBtn").onclick = () => { if(!quiz) return; const id = quiz.ids[quiz.i], ce = load().find(x => x.id === id); setDone([id], !(ce && ce.done)); quizBar(); };
 function quizLoad(){
@@ -2804,21 +3118,23 @@ function quizLoad(){
   quizBar(); showTab("home");
 }
 function startQuiz(fid, firstId, mode){
+  if(gramFocus) gramStop(true);
   mode = mode || (quiz && quiz.fid === fid && quiz.mode) || "todo";
+  if(mode === "done") mode = "perfect";
+  if(!CATN[mode]) mode = "all";
   { /* 한국어 칸과 외국어 칸이 뒤바뀐 파일 기록은 한 번에 바로잡기 */
     const all = load(); let n = 0;
     all.forEach(y => { if(y.src === "file" && (y.fid || "base") === fid && (y.dir || "ko2en") === "ko2en" && y.score == null && !HANGUL.test(y.ko || "") && y.r && HANGUL.test(y.r.model || "")){ const k = y.r.model; y.r = Object.assign({}, y.r, {model: y.ko}); y.ko = k; n++; } });
     if(n) persist(all);
   }
   const inF = load().filter(x => (x.fid || "base") === fid);
-  let ids = inF.filter(x => x.id === firstId || (mode === "all" ? true : mode === "done" ? x.done : !x.done)).map(x => x.id);
-  if(!ids.length && mode === "done"){ startQuiz(fid, null, "todo"); return; }
+  let ids = inF.filter(x => x.id === firstId || inCat(x, mode)).map(x => x.id);
   if(!ids.length && inF.length){
     const f = folders.find(x => x.id === fid);
     quiz = null; quizBar(); showTab("home");
     const b = $("quizBar"); b.replaceChildren();
-    b.appendChild(el("b", "🎉 " + (f ? f.name : "이 폴더") + "의 문장 " + inF.length + "개를 모두 끝냈어요!"));
-    const rv = el("button", "끝낸 문장 복습하기", "qlink"); rv.type = "button"; rv.onclick = () => startQuiz(fid, null, "done");
+    b.appendChild(el("b", "🎉 " + (f ? f.name : "이 폴더") + "에 ‘" + CATN[mode] + "’ 문장이 더 없어요!"));
+    const rv = el("button", "전체 문장 풀기", "qlink"); rv.type = "button"; rv.onclick = () => startQuiz(fid, null, "all");
     b.appendChild(rv); b.hidden = false;
     return;
   }
@@ -3024,7 +3340,7 @@ $("expGo").onclick = () => {
       lines.push("   한국어: " + ko);
       if(x.en) lines.push("   내 답: " + x.en);
       if(r.corrected && r.corrected !== x.en) lines.push("   교정: " + r.corrected);
-      lines.push("   " + (x.score != null ? "점수 " + x.score + "점 · " : "") + (x.done ? "✅ 완료 · " : "") + (x.solved ? "해결" : (x.score == null ? "아직 안 풂" : "공부 중")) + " · " + new Date(x.t).toLocaleDateString("ko-KR"));
+      lines.push("   " + (x.score != null ? "점수 " + x.score + "점 · " : "") + CATN[catOf(x)] + (x.done ? "(직접 체크)" : "") + " · " + new Date(x.t).toLocaleDateString("ko-KR"));
       lines.push("");
       total++;
     });
@@ -3110,6 +3426,7 @@ function setLang(code){
   renderLv();
   closeSheet(); $("vfind").value = ""; $("vmsg").replaceChildren(); vOpen.clear(); renderVocab();
   dedupe(); renderHist();
+  gramFocus = null; gramBarShow(); gOpen.clear(); $("gfind").value = ""; gramQA = []; moveChat(chatIn); renderGram();
 }
 $("langSel").onchange = () => setLang($("langSel").value);
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
