@@ -315,6 +315,13 @@ body.ws main{padding-bottom:190px}
 .garow button{margin:0;flex:none;white-space:nowrap}
 .garow button.on{color:var(--ok);border-color:var(--ok)}
 .gitem .gh{margin-top:10px}
+.gitem .gc .meet{color:var(--acc);font-weight:700}
+.gitem.jump{box-shadow:0 0 0 2px var(--acc)}
+.gform{margin:6px 0 0;font-size:13px;font-weight:600}
+.gsim{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.gsim .qlink,.gnotice .qlink{background:none;border:0;padding:0 2px;margin:0;height:auto;font-size:inherit;color:var(--acc);text-decoration:underline;cursor:pointer;box-shadow:none}
+.gnotice{font-size:13px;line-height:1.5;margin:4px 0 6px;padding:7px 9px;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.gnotice.dup{border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
 .fcat{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .fcat button{margin:0;padding:5px 10px;font-size:12.5px;border-radius:999px;background:transparent;color:var(--sub);border:1px solid var(--line);box-shadow:none;height:auto}
 .fcat button.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
@@ -2865,27 +2872,94 @@ function gramCollect(x){
     const r = x && x.r; if(!r) return;
     const a = gLoad(); let ch = false;
     (r.points || []).forEach(pt => {
-      const g = a.find(y => y.kind !== "nuance" && y.key === gKey(gClean(pt && pt.title))); if(!g) return;
+      const g = gFind(a, "gram", gKey(gClean(pt && pt.title))); if(!g) return;
       const type = ptType(pt); g[type] = (g[type] || 0) + 1; if(type === "err") g.done = false;
-      g.ex = [gEx(x, pt.part, type, type === "ok" ? "" : gFix(r, pt.part))].concat((g.ex || []).filter(e => e.eid !== x.id)).slice(0, 5); g.t = Date.now(); ch = true;
+      g.ex = [gEx(x, pt.part, type, type === "ok" ? "" : gFix(r, pt.part))].concat((g.ex || []).filter(e => e.eid !== x.id)).slice(0, 10); gMeet(g, x); g.t = Date.now(); ch = true;
     });
     if(gramFocus){ const g = a.find(y => y.id === gramFocus.id); if(g){ g.prac = (g.prac || 0) + 1; ch = true; } }
     if(ch){ gSave(a); if(!$("tab-gram").hidden) renderGram(); else gramCounts(a); }
   }catch(e){}
 }
 /* 4단계 '문법 탭에 담기' */
-function gHas(kind, name){ const k = gKey(name); return gLoad().some(y => (y.kind || "gram") === kind && y.key === k); }
-function gramAdd(kind, src, x){
+function gHas(kind, name){ return !!gFind(gLoad(), kind, gKey(name)); }
+/* into: 중복으로 판단된 기존 카드 id (그 카드에 예문을 더하고 이름·설명은 그대로 둔다) */
+function gramAdd(kind, src, x, into, memo){
   const a = gLoad(), name = kind === "nuance" ? String(src.vs) : gClean(src.title), k = gKey(name);
   if(!k) return null;
-  let g = a.find(y => (y.kind || "gram") === kind && y.key === k);
-  if(!g){ g = {id: uid(), kind, name, key: k, note: "", ex: [], ok: 0, err: 0, nat: 0, t0: Date.now()}; a.push(g); }
-  g.t = Date.now(); g.done = false;
-  if(kind === "nuance"){ g.note = String(src.nuance || g.note || ""); g.when = String(src.when || g.when || ""); g.dk = String(src.kind || ""); if(x) g.ex = [gEx(x, "", "nat")].concat(g.ex.filter(e => e.eid !== x.id)).slice(0, 5); }
-  else { if(src.comment) g.note = String(src.comment); if(x){ const type = ptType(src); g[type] = (g[type] || 0) + 1; g.ex = [gEx(x, src.part, type, type === "ok" ? "" : gFix(x.r || {}, src.part))].concat(g.ex.filter(e => e.eid !== x.id)).slice(0, 5); } }
+  let g = into ? a.find(y => y.id === into) : gFind(a, kind, k);
+  const merged = !!(into && g);
+  if(merged && g.key !== k && !(g.alias || []).includes(k)) g.alias = (g.alias || []).concat(k);
+  if(!g){ g = {id: uid(), kind, name, key: k, note: "", ex: [], ok: 0, err: 0, nat: 0, t0: Date.now()}; if(!x) g.manual = true; a.push(g); }
+  g.t = Date.now(); g.done = false; if(memo && !merged) g.memo = memo;
+  if(kind === "nuance"){ g.note = String(src.nuance || g.note || ""); g.when = String(src.when || g.when || ""); g.dk = String(src.kind || ""); if(x){ g.ex = [gEx(x, "", "nat")].concat(g.ex.filter(e => e.eid !== x.id)).slice(0, 10); gMeet(g, x); } }
+  else { if(src.comment && !merged) g.note = String(src.comment); if(x){ const type = ptType(src); g[type] = (g[type] || 0) + 1; g.ex = [gEx(x, src.part, type, type === "ok" ? "" : gFix(x.r || {}, src.part))].concat(g.ex.filter(e => e.eid !== x.id)).slice(0, 10); gMeet(g, x); } }
   gSave(a); gramCounts(a);
   if(!g.detail) gramDetail(g.id);
   return g;
+}
+/* 같은 문장(x)을 처음 만나면 만난 횟수를 늘린다 */
+function gMeet(g, x){ if(!x || !x.id) return; g.seen = g.seen || (g.ex || []).map(e => e.eid); if(!g.seen.includes(x.id)){ g.seen.push(x.id); if(g.seen.length > 300) g.seen.shift(); } g.meet = Math.max(g.meet || 0, g.seen.length); }
+const gMeetN = g => g.meet || (g.seen ? g.seen.length : (g.ex || []).length);
+const gFind = (a, kind, k) => a.find(y => (y.kind || "gram") === kind && (y.key === k || (y.alias || []).includes(k)));
+/* 새 문법이 이미 있는 카드와 같은 문법인지 AI로 확인. 표면 문장이 달라도 핵심 공식(형태+기능)이 같으면 같은 문법, 애매하면 합치지 않고 '비슷한 문법'으로만 */
+async function gDupCheck(name, note, part, x){
+  const cards = gLoad().filter(y => (y.kind || "gram") === "gram").sort((p, q) => (q.t || 0) - (p.t || 0)).slice(0, 60);
+  const exact = gFind(cards, "gram", gKey(name));
+  if(exact) return {same: exact, similar: []};
+  if(!cards.length || !sample || !hasKey()) return {same: null, similar: []};
+  const fm = y => y.formula || (y.detail && y.detail.form) || "";
+  const list = cards.map((y, i) => { const e = (y.ex || [])[0]; return (i + 1) + ". " + y.name + (fm(y) ? " | 공식: " + fm(y) : "") + (y.note ? " | 설명: " + String(y.note).slice(0, 80) : "") + (e && e.part ? " | 예: " + e.part : "") + (e && e.model ? " (" + e.model + ")" : ""); }).join("\n");
+  const r0 = x && x.r;
+  const prompt = "학습자가 " + L.name + " 문법 카드를 새로 담으려 한다. 이미 저장된 카드 중 같은 문법이 있는지 판단하라.\n\n[새 문법]\n이름: " + name + (note ? "\n설명: " + note : "") + (part ? "\n지문에서 쓰인 부분: " + part : "") + (r0 && (r0.model || r0.corrected) ? "\n문장: " + (r0.model || r0.corrected) : "")
+    + "\n\n[저장된 카드]\n" + list
+    + "\n\n[판단 규칙]\n- 문장이나 단어가 달라도 핵심 공식(형태 + 그 형태가 하는 기능·의미)이 같으면 같은 문법이다. 예: 'happy to get a discount'와 'angry to see my room'은 둘 다 '감정 형용사 + to부정사(감정의 원인)'라서 같은 문법이다."
+    + "\n- 형태가 비슷해도 기능이 다르면 다른 문법이다. 예: 'careless to break the dishes'는 '성격·판단 형용사 + to부정사(판단의 근거)'라서 감정의 원인 문법과 다르다. 이런 카드는 similar에 넣는다."
+    + "\n- 조금이라도 애매하면 same은 빈 문자열로 두고 similar에 넣어라. 잘못 합치는 것보다 따로 두는 것이 낫다."
+    + '\nJSON으로만 답하라: {"formula":"새 문법의 핵심 공식(형태 + 기능, 한국어로 짧게)","same":"같은 문법인 카드 번호(없으면 빈 문자열)","similar":["비슷하지만 다른 문법인 카드 번호"],"why":"판단 이유 한 줄"}';
+  try{
+    const r = await sample.json(fill(SYS + "\n\n" + prompt), null, null, {temperature: 0});
+    const idx = v => { const n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return n >= 1 && n <= cards.length ? cards[n - 1] : null; };
+    const same = idx(r && r.same), similar = (Array.isArray(r && r.similar) ? r.similar : []).map(idx).filter((c, i, arr) => c && c !== same && arr.indexOf(c) === i).slice(0, 3);
+    return {same, similar, formula: String((r && r.formula) || "").trim(), why: String((r && r.why) || "").trim()};
+  }catch(e){ return {same: null, similar: []}; }
+}
+/* 중복 확인 후 담기: 같으면 기존 카드에 예문·만난 횟수만 더하고, 다르면 새 카드 + 비슷한 문법 연결 */
+async function gramAddChecked(src, x, memo){
+  const name = gClean(src.title);
+  const chk = await gDupCheck(name, src.comment || memo || "", src.part || "", x);
+  if(chk.same){
+    const g = gramAdd("gram", src, x, chk.same.id);
+    if(memo){ const a = gLoad(), y = a.find(z => z.id === g.id); if(y){ y.memo = [y.memo, memo].filter(Boolean).join(" / "); gSave(a); } }
+    return {g, dup: true, similar: [], noEx: !x, memo: !!memo};
+  }
+  const g = gramAdd("gram", src, x, null, memo);
+  const a = gLoad(), y = a.find(z => z.id === g.id);
+  if(y){
+    if(chk.formula && !y.formula) y.formula = chk.formula;
+    chk.similar.forEach(c => { const o = a.find(z => z.id === c.id); if(!o || o.id === y.id) return; y.sim = (y.sim || []).filter(s => s !== o.id).concat(o.id); o.sim = (o.sim || []).filter(s => s !== y.id).concat(y.id); });
+    gSave(a);
+  }
+  return {g: y || g, dup: false, similar: chk.similar};
+}
+/* 문법 탭의 카드로 바로 가기 */
+var gJump = null;
+function goCard(id){
+  const g = gLoad().find(y => y.id === id); if(!g) return;
+  gView = g.done ? "done" : g.kind === "nuance" ? "nu" : "list"; gOpen.add(id); gJump = id; $("gfind").value = "";
+  if($("tab-gram").hidden) showTab("gram"); else renderGram();
+}
+/* 중복·비슷한 문법 알림 줄 */
+function gNotice(box, res){
+  const n = el("div", null, "gnotice" + (res.dup ? " dup" : ""));
+  if(res.dup){
+    n.appendChild(document.createTextNode("🔁 중복 문법: 이미 저장된 ‘" + res.g.name + "’과(와) 같은 문법이에요. " + (res.noEx ? "새 카드는 만들지 않았어요" + (res.memo ? "(메모는 그 카드에 더했어요)" : "") + ". " : "이번 지문을 그 카드에 예문으로 더했어요 (" + gMeetN(res.g) + "번 만남). ")));
+    const go = el("button", "기존 카드로 가기 ›", "qlink"); go.type = "button"; go.onclick = () => goCard(res.g.id); n.appendChild(go);
+  } else if(res.similar && res.similar.length){
+    n.appendChild(document.createTextNode("새 카드로 담았어요. 🔗 비슷한 문법: "));
+    res.similar.forEach((c, i) => { if(i) n.appendChild(document.createTextNode(", ")); const l = el("button", "‘" + c.name + "’", "qlink"); l.type = "button"; l.onclick = () => goCard(c.id); n.appendChild(l); });
+    n.appendChild(document.createTextNode("과(와) 비교해 보세요."));
+  } else return;
+  box.appendChild(n);
 }
 /* AI로 자세한 설명 만들기: 문법은 규칙·형태·이 지문에서·언제 쓰나·자주 틀리는 점·예문, 뉘앙스는 차이·상황별 쓰임·이 지문에서 */
 async function gramDetail(id){
@@ -2941,24 +3015,32 @@ function renderGram(){
       : "아직 담은 문법이 없어요. 홈에서 문장을 검사하고 4단계 정답 확인 아래 ‘📐 문법 탭에 담기’에서 ‘＋ 담기’를 눌러 보세요. 아래에서 직접 넣을 수도 있어요.";
     $("gpager").hidden = true; return;
   }
-  const PER = 15, pages = Math.ceil(list.length / PER); gPage = Math.min(gPage, pages - 1);
+  const PER = 15, pages = Math.ceil(list.length / PER);
+  if(gJump){ const k = list.findIndex(g => g.id === gJump); if(k >= 0) gPage = Math.floor(k / PER); }
+  gPage = Math.min(gPage, pages - 1);
   list.slice(gPage * PER, gPage * PER + PER).forEach(g => {
-    const nu = g.kind === "nuance", d = mk("details", {className: "gitem"}); d.open = gOpen.has(g.id);
+    const nu = g.kind === "nuance", d = mk("details", {className: "gitem" + (g.id === gJump ? " jump" : "")}); d.open = gOpen.has(g.id); d.id = "g-" + g.id;
     d.addEventListener("toggle", () => { d.open ? gOpen.add(g.id) : gOpen.delete(g.id); });
     const sm = el("summary"); sm.appendChild(el("span", (nu ? "🔍 " : "📐 ") + g.name, "gn"));
     const c = el("span", null, "gc");
     if(g.err) c.appendChild(el("span", "❌ " + g.err + " ", "e1"));
     if(!nu && g.ok) c.appendChild(document.createTextNode("✓ " + g.ok + " "));
     if(nu && g.dk) c.appendChild(document.createTextNode(g.dk));
+    if(gMeetN(g)) c.appendChild(el("span", " 🔁 " + gMeetN(g) + "번 만남", gMeetN(g) > 1 ? "meet" : ""));
     sm.appendChild(c); d.appendChild(sm);
+    if(!nu && (g.formula || (g.detail && g.detail.form))) d.appendChild(el("div", "🧩 핵심 공식: " + (g.formula || g.detail.form), "gform"));
+    const sims = (g.sim || []).map(id => a.find(y => y.id === id)).filter(Boolean);
+    if(sims.length){ const sl = el("div", null, "gsim"); sl.appendChild(document.createTextNode("🔗 비슷한 문법: "));
+      sims.forEach((o, i) => { if(i) sl.appendChild(document.createTextNode(", ")); const l = el("button", "‘" + o.name + "’", "qlink"); l.type = "button"; l.onclick = e => { e.preventDefault(); goCard(o.id); }; sl.appendChild(l); });
+      sl.appendChild(document.createTextNode("과(와) 비교해 보세요")); d.appendChild(sl); }
     const dt = g.detail;
     if(dt && !nu){
-      gSec(d, "📖 규칙", dt.rule); gSec(d, "🧩 형태", dt.form); gSec(d, "📌 내가 공부한 지문에서", dt.inThis); gSec(d, "🧭 언제 쓰나 · 뉘앙스", dt.when); gSec(d, "⚠️ 자주 틀리는 점", dt.mistakes);
+      gSec(d, "📖 규칙", dt.rule); gSec(d, "🧩 형태", dt.form); gSec(d, "🔎 이 지문에서는", dt.inThis); gSec(d, "🧭 언제 쓰나 · 뉘앙스", dt.when); gSec(d, "⚠️ 자주 틀리는 점", dt.mistakes);
       if(dt.examples && dt.examples.length){ d.appendChild(el("div", "📝 예문", "gh")); dt.examples.forEach(s => { const e = el("div", null, "gex ok"); e.appendChild(el("div", s.en)); if(s.ko) e.appendChild(el("div", s.ko, "muted")); d.appendChild(e); }); }
     } else if(dt && nu){
       gSec(d, "🔍 뉘앙스 차이", dt.diff);
       if(dt.uses && dt.uses.length){ d.appendChild(el("div", "🧭 이럴 때 써요", "gh")); dt.uses.forEach(s => { const e = el("div", null, "gex nat"); if(s.expr) e.appendChild(el("b", s.expr)); if(s.situ) e.appendChild(el("div", s.situ)); e.appendChild(el("div", "예) " + s.en)); if(s.ko) e.appendChild(el("div", s.ko, "muted")); d.appendChild(e); }); }
-      gSec(d, "📌 내가 공부한 지문에서", dt.inThis); gSec(d, "💡 고르는 요령", dt.tip);
+      gSec(d, "🔎 이 지문에서는", dt.inThis); gSec(d, "💡 고르는 요령", dt.tip);
     } else {
       if(g.note) gSec(d, nu ? "🔍 뉘앙스" : "📖 설명", g.note);
       if(nu && g.when) gSec(d, "🧭 언제 쓰나", g.when);
@@ -2967,7 +3049,7 @@ function renderGram(){
       else { const db = el("button", g.dfail ? "📖 자세한 설명 다시 받기" : "📖 자세한 설명 받기", "ghost sm"); db.onclick = () => { if(!hasKey()){ showKeyPop(); return; } gramDetail(g.id); }; d.appendChild(db); }
     }
     if(g.memo) gSec(d, "📝 내 메모", g.memo);
-    if(g.ex && g.ex.length) d.appendChild(el("div", "✍️ 내가 공부한 문장", "gh"));
+    if(g.ex && g.ex.length) d.appendChild(el("div", "📌 내 지문에서" + (gMeetN(g) > 1 ? " · " + gMeetN(g) + "번 만남" : ""), "gh"));
     (g.ex || []).forEach(e => {
       const b = el("div", null, "gex " + e.type);
       b.appendChild(el("div", e.ko, "muted"));
@@ -2990,6 +3072,7 @@ function renderGram(){
     box.appendChild(d);
   });
   const pv = $("gpager"); pv.replaceChildren(); pv.hidden = pages < 2;
+  if(gJump){ const jd = document.getElementById("g-" + gJump); gJump = null; if(jd) setTimeout(() => jd.scrollIntoView({behavior: "smooth", block: "start"}), 60); }
   if(pages > 1){
     const p1 = el("button", "‹ 이전", "ctl"); p1.disabled = gPage === 0; p1.onclick = () => { gPage--; renderGram(); };
     const p2 = el("button", "다음 ›", "ctl"); p2.disabled = gPage >= pages - 1; p2.onclick = () => { gPage++; renderGram(); };
@@ -3009,9 +3092,18 @@ function gramAddBox(a){
     const name = kind === "nuance" ? src.vs : gClean(src.title), b = el("button", null, "ghost sm");
     const set = on => { b.textContent = on ? "✓ 담았어요" : "＋ 담기"; b.classList.toggle("on", on); };
     set(gHas(kind, name));
-    b.onclick = () => { if(gHas(kind, name)){ gView = kind === "nuance" ? "nu" : "list"; gOpen.add((gLoad().find(y => (y.kind || "gram") === kind && y.key === gKey(name)) || {}).id); showTab("gram"); return; }
-      const g = gramAdd(kind, src, cur); if(g){ set(true); gOpen.add(g.id); b.textContent = "✓ 담았어요 · 보러 가기"; } };
-    r.appendChild(b); box.appendChild(r);
+    b.onclick = async () => {
+      if(b.dataset.id){ goCard(b.dataset.id); return; }
+      const ex = gFind(gLoad(), kind, gKey(name));
+      if(ex && (ex.seen || []).includes(cur.id)){ goCard(ex.id); return; }
+      if(kind === "nuance"){ const g = gramAdd(kind, src, cur); if(g){ set(true); gOpen.add(g.id); b.dataset.id = g.id; b.textContent = "✓ 담았어요 · 보러 가기"; } return; }
+      const x = cur; b.disabled = true; b.textContent = "같은 문법이 있는지 확인 중…";
+      try{
+        const res = await gramAddChecked(src, x);
+        if(res && res.g){ set(true); gOpen.add(res.g.id); b.dataset.id = res.g.id; b.textContent = res.dup ? "✓ 기존 카드에 더했어요" : "✓ 담았어요 · 보러 가기"; gNotice(r.parentNode === box ? wrap : wrap, res); }
+      }finally{ b.disabled = false; }
+    };
+    r.appendChild(b); const wrap = el("div", null, "gawrap"); wrap.appendChild(r); box.appendChild(wrap);
   };
   pts.forEach(p => row((p.nat ? "💡 " : p.ok === false ? "❌ " : "✓ ") + gClean(p.title), "gram", p));
   ds.forEach(d => row("🔍 " + d.vs, "nuance", d));
@@ -3033,17 +3125,19 @@ function gramPractice(g){
   gramFocus = {id: g.id, name: nu ? g.name + " (뉘앙스 차이가 드러나게)" : g.name, note: (g.detail && (g.detail.rule || g.detail.diff)) || g.note || g.memo || ""};
   gramBarShow(); showTab("home"); aiGen();
 }
-$("gAdd").onclick = () => {
+$("gAdd").onclick = async () => {
   const name = $("gName").value.trim(), memo = $("gNote").value.trim(), msg = $("gMsg");
   if(!name){ msg.textContent = "문법 이름을 적어 주세요."; return; }
-  const a = gLoad(), k = gKey(name);
-  let g = a.find(y => (y.kind || "gram") === "gram" && y.key === k);
-  if(!g){ g = {id: uid(), kind: "gram", name, key: k, note: "", ex: [], ok: 0, err: 0, nat: 0, t0: Date.now(), manual: true}; a.push(g); }
-  g.t = Date.now(); g.done = false; if(memo) g.memo = memo;
-  gSave(a); gOpen.add(g.id); gView = "list"; gPage = 0;
-  $("gName").value = ""; $("gNote").value = "";
-  msg.textContent = "‘" + g.name + "’을(를) 넣었어요." + (hasKey() && !g.detail ? " 자세한 설명을 만드는 중이에요." : "");
-  if(!g.detail) gramDetail(g.id); renderGram();
+  $("gAdd").disabled = true; msg.textContent = "같은 문법이 있는지 확인 중…";
+  try{
+    const res = await gramAddChecked({title: name, comment: ""}, null, memo);
+    const g = res.g; gOpen.add(g.id); gView = "list"; gPage = 0;
+    $("gName").value = ""; $("gNote").value = ""; msg.replaceChildren();
+    if(res.dup || (res.similar && res.similar.length)) gNotice(msg, res);
+    else msg.textContent = "‘" + g.name + "’을(를) 넣었어요." + (hasKey() && !g.detail ? " 자세한 설명을 만드는 중이에요." : "");
+    if(!res.dup && !g.detail) gramDetail(g.id);
+    if(res.dup) goCard(g.id); else renderGram();
+  }finally{ $("gAdd").disabled = false; }
 };
 /* 비서(챗봇)는 홈과 문법 탭을 오가며 같은 상자를 쓴다. 문법 탭에서는 문법·뉘앙스 대화가 따로 이어진다 */
 var chatIn = "home", gramQA = [];
