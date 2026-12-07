@@ -721,7 +721,7 @@ applyLook(t,c)})()</script>
 </div>
 </div>
 
-<div class="ver"><span>Version 6.02</span><span>Made by 성원 아름</span></div>
+<div class="ver"><span>Version 6.03</span><span>Made by 성원 아름</span></div>
 </main>
 
 <div id="keyPop" hidden><div class="pop">
@@ -761,6 +761,7 @@ const GK = "groq:key", GM = "groq:model", GBASE = "https://api.groq.com/openai/v
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const ALL_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
 const PRESET_MODELS = new Set(ALL_MODELS);
+const STRONG_GROQ = "openai/gpt-oss-120b";
 let apiKey = "", model = DEFAULT_MODEL, tIdx = 0;
 try{
   apiKey = localStorage.getItem(GK) || "";
@@ -792,7 +793,9 @@ async function callGroq(prompt, onStream, onStatus, opts){
     }, extra, (opts && typeof opts.temperature === "number") ? {temperature: opts.temperature} : {}))
   });
   const cfgs = [{reasoning_effort:(opts && opts.effort) || "medium"}, {}];
-  const tryModels = [model, ...ALL_MODELS.filter(m => m !== model)];
+  /* 교정·해설(strong)은 사용자가 고른 모델과 상관없이 가장 강한 모델부터 */
+  const first = (opts && opts.strong) ? STRONG_GROQ : model;
+  const tryModels = [first, ...ALL_MODELS.filter(m => m !== first)];
   let res = null, lastErr = null;
   for(let mi = 0; mi < tryModels.length; mi++){
     const m = tryModels[mi];
@@ -862,6 +865,7 @@ try{ gemKey = localStorage.getItem(GEMK) || ""; gemModel = localStorage.getItem(
 const hasKey = () => !!(apiKey || gemKey);
 function gemMsg(t, bad){ $("gemMsg").textContent = t; $("gemMsg").style.color = bad ? "var(--bad)" : ""; }
 function refreshGemUI(list){
+  if(list && list.length) gemList = list;
   $("gemState").textContent = gemKey ? "✓ 연결됨 · " + gemModel : "· 선택";
   $("gemKeyIn").value = "";
   const sel = $("gemModelSel"), ms = list || [gemModel];
@@ -880,12 +884,30 @@ async function gemModels(key){
     .filter(n => /^gemini-[\d.]+-(flash|pro)(-lite)?$/.test(n))
     .sort((a, b) => (ver(b) - ver(a)) || ((/flash$/.test(b) ? 2 : /lite/.test(b) ? 1 : 0) - (/flash$/.test(a) ? 2 : /lite/.test(a) ? 1 : 0)));
 }
+let gemList = [];
+/* 교정·해설용 강한 제미나이 모델: 목록에 있는 가장 새 pro, 없으면 지금 모델 */
+const gemStrong = () => (gemList.find(m => /-pro$/.test(m)) || gemModel);
 async function callGemini(prompt, onStream, onStatus, opts){
   if(!gemKey) throw new Error("nokey");
-  if(onStatus) onStatus("해설을 만들고 있어요… (" + gemModel + ")");
+  const strong = !!(opts && opts.strong);
+  if(strong){
+    const cands = [...new Set([gemStrong(), gemModel])];
+    const thinks = [{thinkingLevel: "high"}, {thinkingBudget: -1}, null];
+    let last = null;
+    for(const m of cands) for(const tc of thinks){
+      try{ return await callGeminiOnce(prompt, onStream, onStatus, opts, m, tc); }
+      catch(e){ last = e; if(e && e.message === "400") continue; break; }
+    }
+    throw last;
+  }
+  return callGeminiOnce(prompt, onStream, onStatus, opts, gemModel, null);
+}
+async function callGeminiOnce(prompt, onStream, onStatus, opts, gm, think){
+  if(onStatus) onStatus("해설을 만들고 있어요… (" + gm + (think ? " · 생각하기" : "") + ")");
   const gc = {responseMimeType: "application/json"};
+  if(think) gc.thinkingConfig = think;
   if(opts && typeof opts.temperature === "number") gc.temperature = opts.temperature;
-  const url = GEMBASE + "models/" + gemModel + ":" + (onStream ? "streamGenerateContent?alt=sse&" : "generateContent?") + "key=" + encodeURIComponent(gemKey);
+  const url = GEMBASE + "models/" + gm + ":" + (onStream ? "streamGenerateContent?alt=sse&" : "generateContent?") + "key=" + encodeURIComponent(gemKey);
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), Math.max((opts && opts.timeout) || 0, 30000));
   let res;
   try{
@@ -894,7 +916,7 @@ async function callGemini(prompt, onStream, onStatus, opts){
     if(!res.ok){
       clearTimeout(timer);
       const msg = {400:"제미나이 요청 형식이나 모델을 확인해 주세요.", 403:"제미나이 키가 올바르지 않거나 권한이 없어요.", 404:"제미나이 모델 이름을 확인해 주세요.", 429:"제미나이 무료 사용 한도를 넘었어요. 잠시 뒤 다시 해 보세요."};
-      gemMsg(msg[res.status] || ("제미나이 오류 (" + res.status + ")"), true);
+      if(!(think && (res.status === 400 || res.status === 429 || res.status === 404 || res.status === 403))) gemMsg(msg[res.status] || ("제미나이 오류 (" + res.status + ")"), true);
       throw new Error(String(res.status));
     }
     const partsText = d => (((d && d.candidates && d.candidates[0] && d.candidates[0].content) || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
@@ -1640,7 +1662,7 @@ function badParts(points){ return (points || []).filter(p => !p.ok && p.part).ma
 /* 표시할 곳 목록: 오류(빨강) / 더 자연스럽게(노랑). 맞는 부분은 표시하지 않는다 */
 function markList(points){ return (points || []).filter(p => p.part && (!p.ok || p.nat)).map(p => ({p: String(p.part).trim(), nat: !!p.nat})).filter(m => m.p); }
 function itemMarks(items){ return (items || []).filter(x => x.original).map(x => ({p: String(x.original).trim(), nat: x.type === "natural"})).filter(m => m.p); }
-function markMine(text, points, marks){
+function markMine(text, points, marks, noChange){
   const box = el("div", null, "mine"), t = String(text || ""), low = t.toLowerCase(), hits = [];
   (marks || markList(points)).forEach((m, k) => {
     const i = low.indexOf(m.p.toLowerCase());
@@ -1653,9 +1675,12 @@ function markMine(text, points, marks){
     box.appendChild(el("span", t.slice(h.s, h.e), h.nat ? "natmk" : "errmk")); box.appendChild(el("span", String(h.n), h.nat ? "natn" : "errn")); last = h.e;
   });
   if(last < t.length) box.appendChild(document.createTextNode(t.slice(last)));
+  if(noChange === false) return box;
   if(!hits.some(h => !h.nat) && (marks ? !marks.some(m => !m.nat) : (points || []).every(p => p.ok))) box.appendChild(el("div", hits.length ? "문법 오류는 없어요 👍 노란 곳은 더 자연스럽게 말하는 방법이 있는 곳이에요." : "고칠 곳이 없어요 👍", "muted"));
   return box;
 }
+/* 새 결과: 원문과 교정본이 (문장부호 빼고) 같고 오류 항목이 없을 때만 "고칠 곳이 없어요" */
+function noChg(r){ if(!r || !r.items) return undefined; return normS(r.corrected) === normS(cur && cur.en) && !r.items.some(x => x.type === "error"); }
 function renderPoints(out, points){
   out.appendChild(el("div","핵심 문법 & 문장 분석","sec"));
   points.forEach((pt, i) => {
@@ -1679,7 +1704,8 @@ function renderPoints(out, points){
 }
 function showExplain(){
   const r = cur.r, out = $("exOut"); out.className = "res"; out.replaceChildren();
-  out.appendChild(el("span", r.correct ? "정확해요 👍" : "고칠 부분이 있어요", "tag " + (r.correct ? "ok" : "bad")));
+  const nErr = (r.items || []).filter(x => x.type === "error").length;
+  out.appendChild(el("span", r.correct ? (nErr ? "거의 맞았어요 · 작은 오류 " + nErr + "개" : "정확해요 👍") : "고칠 부분이 있어요", "tag " + (r.correct && !nErr ? "ok" : r.correct ? "nat" : "bad")));
   if(typeof r.score === "number"){
     const z = r.score >= 80 ? "" : r.score >= 60 ? " mid" : " bad", sc = el("div", null, "score" + z);
     const hd = el("div"); hd.appendChild(el("span", "📊 " + r.score + "점", "sn"));
@@ -1688,7 +1714,7 @@ function showExplain(){
     sc.append(hd, mt); out.appendChild(sc);
   }
   out.appendChild(el("div", "✍️ 내가 쓴 문장", "gh"));
-  out.appendChild(markMine(cur.en, r.points || []));
+  out.appendChild(markMine(cur.en, r.points || [], null, noChg(r)));
   if(r.points && r.points.length){
     renderPoints(out, r.points);
   } else {
@@ -1761,9 +1787,9 @@ function showAnswer(){
   if(!cur.revealed) return;
   const r = cur.r;
   if(r.model){
-    a.appendChild(el("div","✍️ 내가 처음 쓴 문장","sec")); a.appendChild(markMine(cur.en, r.points || [], r.items ? itemMarks(r.items) : null));
+    a.appendChild(el("div","✍️ 내가 처음 쓴 문장","sec")); a.appendChild(markMine(cur.en, r.points || [], r.items ? itemMarks(r.items) : null, noChg(r)));
     a.appendChild(el("div","✏️ 내 문장 교정","sec"));
-    const same = String(r.corrected || "").trim().replace(/[.!?。]$/, "") === String(cur.en || "").trim().replace(/[.!?。]$/, "");
+    const same = String(r.corrected || "").trim().replace(/[.!?。]$/, "") === String(cur.en || "").trim().replace(/[.!?。]$/, "") && !(r.items || []).some(x => x.type === "error");
     a.appendChild(el("div", r.corrected, "fix")); if(r.reading) a.appendChild(el("div", r.reading, "muted"));
     if(same) a.appendChild(el("div", "내 문장은 고칠 곳이 없어요 👍", "muted"));
     a.appendChild(el("div","⭐ 모범 답안","sec")); a.appendChild(el("div", r.model, "fix")); if(r.modelReading) a.appendChild(el("div", r.modelReading, "muted"));
@@ -1873,6 +1899,61 @@ function syncPoints(r){
     if(p.nat) p.hint = "";
   });
 }
+/* 교정·해설은 정확도가 중요하므로 강한 모델 + 생각하기(추론) 높음으로 부른다 */
+const STRONG = {temperature: 0, strong: true, effort: "high", timeout: 90000};
+/* 단어 단위 비교 */
+const wTok = t => String(t || "").split(/\s+/).map(w => ({raw: w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, ""), n: w.toLowerCase().replace(/[’]/g, "'").replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "")})).filter(x => x.n);
+function wordDiff(a, b){
+  const A = wTok(a), B = wTok(b), n = A.length, m = B.length, L = [];
+  for(let i = 0; i <= n; i++){ L.push(new Array(m + 1).fill(0)); }
+  for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--) L[i][j] = A[i].n === B[j].n ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ch = []; let i = 0, j = 0, c = null;
+  const flush = () => { if(c){ ch.push(c); c = null; } };
+  while(i < n || j < m){
+    if(i < n && j < m && A[i].n === B[j].n){ flush(); i++; j++; }
+    else { if(!c) c = {a0: i, a1: i, b0: j, b1: j}; if(j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])){ j++; c.b1 = j; } else { i++; c.a1 = i; } }
+  }
+  flush();
+  return {A, B, ch};
+}
+/* 교정본에서 바뀌었는데 어느 항목에도 들어 있지 않은 곳 */
+function uncovered(en, corrected, items){
+  if(!corrected || normS(en) === normS(corrected)) return [];
+  const {A, B, ch} = wordDiff(en, corrected), out = [];
+  const spans = (items || []).map(x => { const t = wTok(x.original).map(w => w.n), k = t.length; if(!k) return null; for(let s = 0; s + k <= A.length; s++){ let ok = true; for(let q = 0; q < k; q++) if(A[s + q].n !== t[q]){ ok = false; break; } if(ok) return [s, s + k]; } return null; }).filter(Boolean);
+  const fixedTxt = " " + (items || []).map(x => normS(x.fixed)).join(" | ") + " ";
+  ch.forEach(c => {
+    let a0 = c.a0, a1 = c.a1, b0 = c.b0, b1 = c.b1;
+    if(a0 === a1){ if(a0 > 0){ a0--; b0--; } if(a1 < A.length){ a1++; b1++; } }
+    const hit = spans.some(([s, e]) => s < a1 && e > a0);
+    const ins = B.slice(c.b0, c.b1).map(w => w.n).join(" ");
+    if(hit || (ins && c.a0 === c.a1 && fixedTxt.includes(" " + ins + " ") && spans.length)) return;
+    /* 문장 끝 마침표·대소문자만 다른 것은 무시 */
+    const o = A.slice(a0, a1).map(w => w.raw).join(" "), f = B.slice(Math.max(0, b0), b1).map(w => w.raw).join(" ");
+    if(normS(o) === normS(f)) return;
+    out.push({o: o || "(빠진 말)", f: f || "(삭제)", ins: c.a0 === c.a1 ? ins : "", del: c.b0 === c.b1 ? A.slice(c.a0, c.a1).map(w => w.raw).join(" ") : ""});
+  });
+  return out;
+}
+/* ✓ 칭찬은 오류가 없을 때만: 교정본에서 바뀐 부분을 칭찬하면 고칠 곳으로 바꾸고, 항목마다 표시용 포인트를 맞춘다 */
+function fixPoints(r, en){
+  r.points = Array.isArray(r.points) ? r.points : [];
+  const {A, ch} = wordDiff(en, r.corrected);
+  const changed = new Set(); ch.forEach(c => { for(let i = Math.max(0, c.a0 - (c.a0 === c.a1 ? 1 : 0)); i < Math.min(A.length, c.a1 + (c.a0 === c.a1 ? 1 : 0)); i++) changed.add(A[i].n); });
+  r.points.forEach(p => {
+    if(!p.ok || p.nat || !p.part) return;
+    const ws = wTok(p.part).map(w => w.n);
+    const errIt = r.items.some(x => x.type === "error" && (hasPhrase(p.part, x.original) || hasPhrase(x.original, p.part)));
+    const notKept = ws.length >= 2 && !hasPhrase(r.corrected, p.part);
+    if(errIt || notKept || (ws.length === 1 && changed.has(ws[0]) && !hasPhrase(r.corrected, p.part))){ p.ok = false; p.type = "error"; p.comment = ""; p.hint = ""; if(!p.hint) p.hint = "이 부분을 다시 한 번 살펴보세요. 빠진 말이나 틀린 곳이 있어요."; }
+  });
+  r.items.forEach(x => {
+    if(r.points.some(p => p.part && (hasPhrase(p.part, x.original) || hasPhrase(x.original, p.part)))) return;
+    r.points.push(x.type === "natural"
+      ? {title: "더 자연스러운 표현", part: x.original, type: "natural", ok: true, nat: true, hint: "", comment: "원래 표현도 맞아요. 더 자연스럽게 말하는 방법은 정답 확인에서 볼 수 있어요."}
+      : {title: "고칠 부분", part: x.original, type: "error", ok: false, hint: "이 부분을 다시 한 번 살펴보세요. 빠진 말이나 틀린 곳이 있어요.", comment: ""});
+  });
+}
 function normDiffs(a){
   return (Array.isArray(a) ? a : []).map(d => ({vs: String((d && d.vs) || "").trim(), kind: String((d && d.kind) || "").trim(), nuance: String((d && d.nuance) || "").trim(), when: String((d && d.when) || "").trim()})).filter(d => d.vs && (d.nuance || d.when)).slice(0, 4);
 }
@@ -1891,7 +1972,7 @@ async function checkConsistency(r, en, fixedModel, ko, dir){
   Object.defineProperty(r, "_en", {value: en, enumerable: false, configurable: true});
   normItems(r, en);
   if(!r.model){ try{ const m = await makeModel(ko, dir); r.model = m.model; if(m.reading) r.modelReading = m.reading; }catch(e){} }
-  const issues = findIssues(r);
+  const issues = findIssues(r).concat(uncovered(en, r.corrected, r.items).map(c => `교정본에서 "${c.o}" → "${c.f}"로 바뀌었는데 items에 없다.`));
   /* 2차 검토: 교정본 자체의 문법·의미 보존, 오류/더 자연스럽게 판정, 차이 설명을 한 번 더 검사해 고친다 */
   try{
     const e2k = dir === "en2ko", learner = e2k ? "학습자 해석" : "학습자 문장";
@@ -1903,6 +1984,17 @@ ${learner}: ${en}
 모범 답안(고정, 바꾸지 마라): ${r.model}
 현재 items: ${JSON.stringify(r.items)}
 현재 model_note: ${r.modelNote || "(없음)"}` + (issues.length ? `\n\n[이미 발견된 문제]\n- ${issues.join("\n- ")}` : "") + `
+
+[검사 0 — 놓친 오류 찾기]
+[오류 찾기 체크리스트 — ${learner}을 한 단어씩 보며 하나씩 검사]
+① 동사: 모든 주어에 동사가 있는가? 특히 "Where do you think + 주어 + 동사"(예: Where do you think the best place is?)처럼 삽입 의문문 뒤 절에 동사가 빠지지 않았는가? be동사 누락도 확인한다.
+② 관사: a / an / the가 빠지거나 잘못 쓰이지 않았는가? (예: for date → for a date)
+③ 전치사 고정 표현: on time, in time, late for, good at, a discount on, at home 등 정해진 전치사가 맞는가? (예: at time → on time)
+④ 단수/복수, 수 일치, 시제 일치
+⑤ 단어 뜻 오용: proper/suitable, hard/hardly처럼 뜻이 다른 단어를 잘못 고르지 않았는가?
+⑥ 연어(같이 쓰는 단어): break a habit, make a decision처럼 짝이 맞는가?
+- 작은 오류(관사·전치사 하나, 동사 하나 누락)도 하나도 놓치지 마라. 찾은 오류는 모두 items에 "error"로 넣는다.
+- ${learner}과 교정본을 단어 단위로 비교해, 바뀐 곳이 items에 하나도 빠짐없이 있는지 확인한다. 빠진 곳은 "error" 또는 "natural" 항목으로 추가한다.
 
 [검사 1 — 교정본 문법]
 - 교정본에 주어+동사가 있는 절이 두 개 이상이면, 마침표·접속사(and, but, so, because 등)·세미콜론 중 하나로 이어졌는지 확인한다. 쉼표로만 이은 것(comma splice)은 오류다.
@@ -1932,7 +2024,7 @@ ${learner}: ${en}
 - "phrases"에는 교정본과 모범 답안에서 여러 단어가 함께 뜻을 이루는 표현(예: to make matters worse, be late for)을 문장에 나온 그대로 "t", 사전형을 "b"에 쓴다. 단어 하나로 쪼개지 마라. 최대 4개.
 
 모든 설명은 한국어로 쓴다. JSON으로만 답하라:
-{"problems":["찾은 문제(한국어, 없으면 빈 배열)"],"corrected":"검사·수정한 교정본","items":[{"original":"...","fixed":"...","type":"error 또는 natural","reason":"..."}],"diffs":[{"vs":"A vs B","kind":"단어 선택","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}],"spoken":"...","phrases":[{"t":"...","b":"..."}]}`), null, null, {temperature:0});
+{"problems":["찾은 문제(한국어, 없으면 빈 배열)"],"corrected":"검사·수정한 교정본","items":[{"original":"...","fixed":"...","type":"error 또는 natural","reason":"..."}],"diffs":[{"vs":"A vs B","kind":"단어 선택","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}],"spoken":"...","phrases":[{"t":"...","b":"..."}]}`), null, null, STRONG);
     if(fx && Array.isArray(fx.items)){
       const keep = {corrected: r.corrected, items: r.items, modelNote: r.modelNote};
       r.items = fx.items; normItems(r, en);
@@ -1958,12 +2050,15 @@ ${learner}: ${en}
 모범 답안: ${r.model}
 현재 diffs: ${JSON.stringify(r.diffs)}
 
-JSON으로만 답하라: {"diffs":[{"vs":"A vs B","kind":"...","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}]}`), null, null, {temperature:0});
+JSON으로만 답하라: {"diffs":[{"vs":"A vs B","kind":"...","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}]}`), null, null, STRONG);
       const d2 = normDiffs(fx2 && fx2.diffs);
       if(d2.length && !notKorean({d: d2.map(d => d.nuance + d.when)})) r.diffs = r.diffs.map(d => { if(!vagueDiff(d)) return d; const n = d2.find(x => normS(x.vs) === normS(d.vs)); return n && !vagueDiff(n) ? n : d; });
     }catch(e){}
   }
+  /* 원문↔교정본 단어 비교: 바뀌었는데 항목에 없는 곳은 ❌ 항목으로 직접 추가 */
+  uncovered(en, r.corrected, r.items).forEach(c => r.items.push({original: c.o, fixed: c.f, type: "error", reason: c.ins ? `"${c.ins}"이(가) 빠졌어요. 이 말이 있어야 문장이 문법적으로 완성돼요.` : c.del ? `"${c.del}"은(는) 이 자리에 필요 없는 말이라 뺐어요.` : `"${c.o}"을(를) "${c.f}"(으)로 고쳤어요.`}));
   syncPoints(r);
+  fixPoints(r, en);
   r.why = r.items.map(x => (x.type === "natural" ? "💡 " : "❌ ") + `"${x.original}" → "${x.fixed}": ${x.reason}`);
 }
 
@@ -2017,17 +2112,27 @@ $("check").onclick = async () => {
 - ${learner}에서 바꿀 곳을 하나씩 "items"에 담고, 반드시 두 종류로 나눈다.
   · "error"(❌ 오류): 문법·철자·어법이 실제로 틀렸거나 뜻이 원문과 어긋나는 것만. 예: "my room messing"(→ "my room messy").
   · "natural"(💡 더 자연스럽게): 문법적으로 맞지만 더 자연스럽거나 일상적인 표현이 있는 것. 예: "angry to see"(→ "angry when she saw").
-- 판정 전에 그 표현이 표준 문법에서 허용되는지 먼저 따져라. 허용되는 표현은 절대 "error"가 아니다. 예: 감정 형용사 + to부정사(angry/happy/sad/surprised to see 등, 감정의 원인)는 맞는 문법이다. 확신이 없으면 "error"로 하지 말고 "natural"로 하거나 넣지 마라.
+- 판정 전에 그 표현이 표준 문법에서 허용되는지 먼저 따져라. 허용되는 표현은 절대 "error"가 아니다. 예: 감정 형용사 + to부정사(angry/happy/sad/surprised to see 등, 감정의 원인)는 맞는 문법이다. 문법상 허용되는지 애매한 표현일 때만 "error" 대신 "natural"로 한다. 위 체크리스트에 걸리는 명백한 오류는 반드시 "error"다.
 - "natural"의 reason에는 "틀렸다", "잘못", "오류", "~해야 한다", "~써야 한다" 같은 말을 절대 쓰지 말고, "원래 표현도 맞아요. ~처럼도 말할 수 있어요", "이게 더 일상적이에요"처럼 쓴다.
 - "error"의 reason에는 왜 틀렸는지와 규칙을 1~2문장으로 쓴다.
 - "original"에는 ${learner}에 나온 글자 그대로를 짧게 인용하고, "fixed"에는 바꾼 표현을 쓴다. 맞는 부분은 items에 넣지 않는다. 취향 차원의 사소한 동의어 교체는 넣지 마라.
 - "corrected"(교정본)는 ${learner}에서 "error" 항목만 고친 문장이다. 맞는 부분과 "natural" 항목은 그대로 둔다(이미 오류가 없으면 ${learner} 그대로).
 - 단, 교정본 자체는 반드시 문법적으로 완전히 맞는 문장이어야 하고, 원문(문제 문장)의 뜻과 같아야 한다. 오류를 고치느라 문장 구조를 바꿔야 하면 바꿔도 된다.
 
+[오류 찾기 체크리스트 — ${learner}을 한 단어씩 보며 하나씩 검사]
+① 동사: 모든 주어에 동사가 있는가? 특히 "Where do you think + 주어 + 동사"(예: Where do you think the best place is?)처럼 삽입 의문문 뒤 절에 동사가 빠지지 않았는가? be동사 누락도 확인한다.
+② 관사: a / an / the가 빠지거나 잘못 쓰이지 않았는가? (예: for date → for a date)
+③ 전치사 고정 표현: on time, in time, late for, good at, a discount on, at home 등 정해진 전치사가 맞는가? (예: at time → on time)
+④ 단수/복수, 수 일치, 시제 일치
+⑤ 단어 뜻 오용: proper/suitable, hard/hardly처럼 뜻이 다른 단어를 잘못 고르지 않았는가?
+⑥ 연어(같이 쓰는 단어): break a habit, make a decision처럼 짝이 맞는가?
+- 작은 오류(관사·전치사 하나, 동사 하나 누락)도 하나도 놓치지 마라. 찾은 오류는 모두 items에 "error"로 넣는다.
+
 [출력 전 자체 검증 — 반드시 지킬 것]
+0) ${learner}과 교정본을 단어 단위로 비교하라. 바뀐 곳은 하나도 빠짐없이 items에 "error" 또는 "natural"로 있어야 한다. 교정본에서 몰래 고치고 해설에서 빠뜨리면 안 된다.
 1) "error"로 판정한 original 표현이 "model_answer"나 "corrected"에 그대로 들어 있으면 모순이다. 그 항목을 "natural"로 바꾸거나(맞는 표현이었다면) 판정을 다시 하라.
 2) "natural" 항목의 reason에 틀렸다는 말이 있으면 다시 써라.
-3) points의 type은 같은 부분의 items type과 같아야 한다.
+3) points의 type은 같은 부분의 items type과 같아야 한다. type "ok"(✓ 잘 적용했어요)는 그 부분에 오류가 정말 하나도 없고 교정본에서도 바뀌지 않았을 때만 쓴다.
 4) 교정본 자체를 다시 검사하라: 주어+동사가 있는 절이 두 개 이상이면 마침표, 접속사(and, but, so 등), 세미콜론 중 하나로 이어졌는지(쉼표로만 이으면 comma splice 오류), 분사구(-ing/-ed)가 의도한 대상을 꾸미는지, 시제·수 일치·관사가 맞는지 확인하고, 문제가 있으면 교정본을 다시 써라.
 5) 의미 보존: 교정본이 원문(문제 문장)의 뜻, 즉 학습자가 하려던 말과 같은지 확인하라. 뜻이 바뀌었으면 다시 써라.
 6) 교정본과 모범 답안의 차이 설명은 다음 검토 단계에서 따로 만드므로 여기서는 쓰지 않는다.` + prevNote;
@@ -2038,10 +2143,10 @@ $("check").onclick = async () => {
       : `한국어 문장: ${ko}\n학습자의 영어 번역: ${en}\n\n학습자의 번역을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 원어민이 들었을 때 어색하지 않고 뜻이 통하면 사소한 어휘·어순 차이가 있어도 "correct": true. 명백한 문법 오류나 뜻이 어긋날 때만 false.\n- 맞지만 더 자연스러운 표현이 있으면 items에 "natural"로 담는다(이것만으로 false로 하지 마라).` + RULES + EXTRA + `\n\n아래 순서대로 JSON을 쓴다.\n{"correct": true 또는 false,\n"corrected": "학습자 문장에서 error 항목만 고친 문장(오류가 없으면 학습자 문장 그대로)",{READING}\n"model_answer": "모범 영어 문장",${L.reading ? '\n"model_reading": "모범 답안의 ' + L.readingLabel + '",' : ""}\n"items": [{"original":"학습자 문장에 나온 그대로","fixed":"바꾼 표현","type":"error 또는 natural","reason":"한국어 이유 1~2문장"}],\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 문장에서 이 문법이 쓰인 실제 부분","type":"ok 또는 error 또는 natural","hint":"error일 때만 정답을 숨긴 친근한 힌트(아니면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"phrases": [{"t":"모범 문장에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`;
     const prompt = fill(SYS + "\n\n" + bodyPrompt);
     const onSt = msg => { $("exOut").className = "muted"; $("exOut").textContent = msg; };
-    let r = await sample.json(prompt, onStream, onSt);
+    let r = await sample.json(prompt, onStream, onSt, STRONG);
     if(notKorean(r)){
       onSt("해설을 한국어로 다시 받는 중…");
-      try{ const r2 = await sample.json(prompt + "\n\n[주의] 모든 설명(why, hint, 이유, 해설 등)은 반드시 한국어로 써라. 설명을 영어로 쓰면 안 된다.", onStream, onSt); if(r2 && !notKorean(r2)) r = r2; }catch(e){}
+      try{ const r2 = await sample.json(prompt + "\n\n[주의] 모든 설명(why, hint, 이유, 해설 등)은 반드시 한국어로 써라. 설명을 영어로 쓰면 안 된다.", onStream, onSt, STRONG); if(r2 && !notKorean(r2)) r = r2; }catch(e){}
     }
     finalizeResult(r);
     onSt("교정본 문법과 해설·모범 답안이 서로 맞는지 다시 확인하는 중…");
@@ -2068,7 +2173,7 @@ $("check").onclick = async () => {
     $("exOut").className = "muted";
     $("exOut").textContent = m === "503" ? "Groq 서버가 일시적으로 혼잡해(503) 응답하지 못했어요. 잠시 후 다시 눌러 주세요."
       : m === "429" ? "무료 사용 한도(429)를 넘었어요. 잠시 뒤나 내일 다시 해 보세요."
-      : m === "timeout" ? "서버 응답 시간이 초과(25초)돼 중단했어요. 네트워크 상태를 확인하고 다시 눌러 주세요."
+      : m === "timeout" ? "서버 응답 시간이 초과돼 중단했어요. 네트워크 상태를 확인하고 다시 눌러 주세요."
       : m === "nokey" ? "AI 연결(API 키 등록)을 마치고 다시 눌러 주세요."
       : "해설을 가져오지 못했어요. 잠시 후 다시 시도해 주세요.";
   }finally{ $("check").disabled = false; }
