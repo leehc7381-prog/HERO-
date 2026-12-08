@@ -98,7 +98,12 @@ details.row>summary{cursor:pointer}
 .fline button{flex:none;margin:0;height:34px;padding:0 12px;font-size:13px;white-space:nowrap}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lang{font:inherit;font-size:12px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.topr{display:flex;gap:6px;align-items:center}
+.topr{display:flex;gap:8px;align-items:center}
+.top h1{white-space:nowrap;min-width:0}
+#langSel{height:36px;padding:0 8px;border-radius:99px;max-width:118px}
+.gear{flex:0 0 auto;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.gear svg{width:24px;height:24px;fill:currentColor}
+.gear.on{background:color-mix(in srgb,var(--ink) 9%,var(--card))}
 button.lang{margin:0;font-weight:400;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .ver{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub);margin-top:4px}
 .subbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
@@ -315,6 +320,52 @@ body.ws main{padding-bottom:190px}
 .garow button{margin:0;flex:none;white-space:nowrap}
 .garow button.on{color:var(--ok);border-color:var(--ok)}
 .gitem .gh{margin-top:10px}
+.gseg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 10px}
+.gseg button{flex:1;margin:0;padding:8px 0;border-radius:10px;background:transparent;color:var(--sub);font-size:14px;font-weight:700;box-shadow:none;border:0}
+.gseg button.on{background:color-mix(in srgb,var(--ink) 9%,var(--card));color:var(--ink)}
+.gdsearch input{width:100%;box-sizing:border-box;margin:0 0 10px}
+.gdrow{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;margin:6px 0 0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);text-align:left;box-shadow:none;height:auto}
+.gdrow .gdt{font-weight:700;font-size:14.5px}
+.gdrow .gds{font-size:12px;color:var(--sub);font-weight:500}
+.gdsec{margin-bottom:6px}
+.gdcat{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:10px 12px}
+.gdcat>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.gdcat>summary::-webkit-details-marker{display:none}
+.gdcat .gdcn{font-weight:700;font-size:15px;flex:1}
+.gdcat .gdcc{font-size:12px;color:var(--sub)}
+.gdcat .gdcd{flex-basis:100%;font-size:12.5px;color:var(--sub)}
+.gdcat[open]>summary{margin-bottom:4px}
+.gdback{margin:0 0 8px}
+.gdtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gdcat2{font-size:12.5px;color:var(--sub);font-weight:600}
+.gdfav{margin:0;padding:5px 10px;font-size:12.5px;border-radius:99px;background:transparent;color:var(--sub);border:1px solid var(--line);box-shadow:none;height:auto}
+.gdfav.on{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.gdh{margin:6px 0 6px;font-size:21px}
+.gdsum{font-size:15px;line-height:1.6;padding:10px 12px;border-radius:10px;background:var(--hl);margin-bottom:4px}
+.gdform{padding:8px 12px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--acc) 50%,transparent);font-weight:600;line-height:1.7;font-size:14px}
+.gdfig{border:1px solid var(--line);border-radius:10px;padding:8px;background:color-mix(in srgb,var(--card) 60%,transparent);overflow-x:auto}
+.gdsvg{width:100%;height:auto;display:block}
+.gdsvg .axis{stroke:var(--sub);stroke-width:1.6}.gdsvg .axh{fill:var(--sub)}.gdsvg .axh.acc{fill:var(--acc)}
+.gdsvg .now{stroke:var(--acc);stroke-width:1.2;stroke-dasharray:3 3}.gdsvg .ref{stroke:#b5473a;stroke-width:1.2;stroke-dasharray:3 3}
+.gdsvg .tk{font-size:12px;fill:var(--sub)}.gdsvg .tk.tnow{fill:var(--acc);font-weight:700}.gdsvg .tk.tref{fill:#b5473a;font-weight:700}
+.gdsvg .dot{fill:var(--acc)}.gdsvg .xm{stroke:var(--acc);stroke-width:2.2;fill:none}
+.gdsvg .wave{fill:none;stroke:var(--acc);stroke-width:2.4}.gdsvg .arr{stroke:var(--acc);stroke-width:2.4}
+.gdsvg .lb{font-size:13px;fill:var(--ink);font-weight:600}.gdsvg .mk{font-size:11px;fill:#b5473a}
+.gdtbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+.gdtbl th,.gdtbl td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.gdtbl tr:first-child th{background:var(--hl)}
+.gdnu{margin:6px 0;line-height:1.6;font-size:14px}.gdnu>b{display:block;font-size:13px;color:var(--acc)}
+.gdexh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gdexh .sec{margin:0}
+.gdex{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.gdex .en{font-weight:600;line-height:1.5}
+.gdplay{flex:none;margin:0;width:36px;height:36px;padding:0;border-radius:50%;background:var(--acc);color:var(--accink);font-size:15px}
+.gdcmp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;line-height:1.55;font-size:14px}
+.gdcmp .ab{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:700;margin-bottom:4px}
+.gdcmp .vs{font-size:11px;color:var(--sub);font-weight:700}
+.gdmis{border-left:4px solid var(--bad);border-radius:8px;padding:6px 10px;margin:6px 0;background:color-mix(in srgb,var(--card) 70%,transparent);font-size:14px;line-height:1.55}
+.gdmis .bad{color:#b5473a;text-decoration:line-through;text-decoration-thickness:1px}.gdmis .good{color:var(--ok);font-weight:700}.gdmis .why{color:var(--sub);font-size:13px}
+.gdrel{display:flex;flex-wrap:wrap;gap:6px}.gdrel button{margin:0}
 .gitem .gc .meet{color:var(--acc);font-weight:700}
 .gitem.jump{box-shadow:0 0 0 2px var(--acc)}
 .gform{margin:6px 0 0;font-size:13px;font-weight:600}
@@ -428,7 +479,7 @@ html[data-t="memo"] .stepper button.on{background-color:var(--n1)!important;box-
 html[data-t="memo"] .chips button{background-color:color-mix(in srgb,var(--card) 70%,transparent)}
 html[data-t="memo"] textarea,html[data-t="memo"] input[type=text]{background:color-mix(in srgb,var(--card) 60%,transparent)!important;border-color:color-mix(in srgb,var(--ink) 14%,transparent)}
 html[data-t="memo"] .cin textarea{background:transparent!important}
-html[data-t="memo"] #ttl{font-family:"Gaegu","Nanum Pen Script",sans-serif!important;font-weight:700;font-size:34px!important;letter-spacing:.06em}
+html[data-t="memo"] #ttl{font-family:"Gaegu","Nanum Pen Script",sans-serif!important;font-weight:700;font-size:min(34px,7.4vw)!important;letter-spacing:.03em}
 html[data-t="memo"] h2,html[data-t="memo"] .gname,html[data-t="memo"] .box summary{font-family:"Gaegu","Nanum Pen Script",sans-serif;font-weight:700;font-size:1.3em;letter-spacing:.03em}
 html[data-t="memo"] .gname{font-size:1.25em}
 
@@ -455,8 +506,8 @@ applyLook(t,c)})()</script>
 </head>
 <body>
 <main>
-<div class="top"><h1 id="ttl">영어 문장 학습</h1><div class="topr"><select id="langSel" class="lang"><option value="en">🇺🇸 영어</option><option value="es">🇪🇸 스페인어</option><option value="ja">🇯🇵 일본어</option><option value="zh">🇨🇳 중국어(간체)</option></select><button id="gearBtn" class="lang" title="AI 키 설정" hidden>🔑</button></div></div>
-<div class="tabsw"><nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="th on" aria-label="홈" title="홈"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-6h3v6h5v-9h2.7z"/></svg></button><button type="button" data-tab="vocab">단어장</button><button type="button" data-tab="gram">문법</button><button type="button" data-tab="arch">보관함</button><button type="button" data-tab="set">설정</button></nav></div>
+<div class="top"><h1 id="ttl">영어 문장 학습</h1><div class="topr"><select id="langSel" class="lang"><option value="en">🇺🇸 영어</option><option value="es">🇪🇸 스페인어</option><option value="ja">🇯🇵 일본어</option><option value="zh">🇨🇳 중국어(간체)</option></select><button type="button" id="gearBtn" class="gear" title="설정" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.92 2h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.72 8.47a.48.48 0 0 0 .12.61l2.03 1.58c-.05.31-.07.63-.07.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button></div></div>
+<div class="tabsw"><nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="th on" aria-label="홈" title="홈"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-6h3v6h5v-9h2.7z"/></svg></button><button type="button" data-tab="vocab">단어장</button><button type="button" data-tab="gram">문법</button><button type="button" data-tab="arch">보관함</button></nav></div>
 <div class="tabp" id="tab-home">
 <div class="lvbar" id="lvBar"></div>
 <div hidden><button id="dirBtn" type="button" class="lvdir" title="한국어와 외국어 입력 방향 바꾸기">한국어 → 영어</button></div>
@@ -588,8 +639,19 @@ applyLook(t,c)})()</script>
 </div>
 
 <div class="tabp" id="tab-gram" hidden>
+<div class="gseg" id="gSeg"><button type="button" data-m="dict" class="on">📚 문법 사전</button><button type="button" data-m="mine">📐 내 문법 카드</button></div>
+<div id="gDict">
+<div id="gdHome">
+<div class="gdsearch"><input type="text" id="gdq" enterkeyhint="search" placeholder="🔎 현재완료, have p.p., 수동태, I have been…" autocomplete="off"></div>
+<section class="card" id="gdMain"></section>
+</div>
+<div id="gdView" hidden>
+<button type="button" id="gdBackBtn" class="ghost sm gdback">‹ 목록</button>
+<section class="card" id="gdBody"></section>
+</div>
+</div>
+<div id="gMine" hidden>
 <div class="chips gchips" id="gChips"><button type="button" data-g="list" class="on">📐 문법 <span id="gcnt">0</span></button><button type="button" data-g="nu">🔍 뉘앙스 <span id="gncnt">0</span></button><button type="button" data-g="weak">❌ 자주 틀린 <span id="gwcnt">0</span></button><button type="button" data-g="done">✅ 익힌 <span id="gdcnt">0</span></button></div>
-<div id="gChat"></div>
 <section class="card">
 <div class="fline" style="margin-top:0"><input type="text" id="gfind" placeholder="🔎 문법 찾기"></div>
 <div id="glist" class="muted" style="margin-top:8px"></div>
@@ -603,6 +665,8 @@ applyLook(t,c)})()</script>
 <div id="gMsg" class="muted" style="margin-top:6px;font-size:13px"></div>
 <p class="muted" style="margin:8px 0 0;font-size:12px">4단계 정답 확인 아래 ‘📐 문법 탭에 담기’에서 문법이나 뉘앙스 차이를 담으면, AI가 내가 공부한 지문을 예로 들어 자세히 설명해 줘요. 위의 비서에게 언제든 물어볼 수 있어요.</p>
 </details>
+</div>
+<div id="gChat"></div>
 </div>
 
 <div class="tabp" id="tab-arch" hidden>
@@ -700,6 +764,10 @@ applyLook(t,c)})()</script>
   <span style="font-size:14px;white-space:nowrap">먼저 쓸 AI</span>
   <select id="aiPref" aria-label="먼저 쓸 AI"><option value="groq">Groq</option><option value="gemini">제미나이</option></select>
 </div>
+<div class="fline" style="margin-top:12px;align-items:center;gap:8px">
+  <span style="font-size:14px;white-space:nowrap">해설 모드</span>
+  <select id="chkMode" aria-label="해설 모드"><option value="fast">빠르게 (의심될 때만 정밀 재검사)</option><option value="deep">항상 정밀 (느리지만 가장 꼼꼼)</option></select>
+</div>
 <div class="muted" style="margin-top:4px;font-size:12px">두 키를 모두 넣으면, 먼저 쓸 AI가 한도 초과나 오류로 막혔을 때 다른 AI로 자동으로 넘어가요.</div>
 <div id="gemMsg" class="muted" style="margin-top:6px;font-size:13px"></div>
 <div class="muted" style="margin-top:6px;font-size:12px">키는 이 기기의 브라우저에만 저장돼요. 다른 사람에게 알려 주지 마세요.</div>
@@ -721,7 +789,7 @@ applyLook(t,c)})()</script>
 </div>
 </div>
 
-<div class="ver"><span>Version 6.03</span><span>Made by 성원 아름</span></div>
+<div class="ver"><span>Version 6.06</span><span>Made by 성원 아름</span></div>
 </main>
 
 <div id="keyPop" hidden><div class="pop">
@@ -762,6 +830,7 @@ const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const ALL_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
 const PRESET_MODELS = new Set(ALL_MODELS);
 const STRONG_GROQ = "openai/gpt-oss-120b";
+let chkMode = "fast"; try{ chkMode = localStorage.getItem("chk:mode") || "fast"; }catch(e){}
 let apiKey = "", model = DEFAULT_MODEL, tIdx = 0;
 try{
   apiKey = localStorage.getItem(GK) || "";
@@ -891,8 +960,9 @@ async function callGemini(prompt, onStream, onStatus, opts){
   if(!gemKey) throw new Error("nokey");
   const strong = !!(opts && opts.strong);
   if(strong){
-    const cands = [...new Set([gemStrong(), gemModel])];
-    const thinks = [{thinkingLevel: "high"}, {thinkingBudget: -1}, null];
+    const deep = opts.think !== "low";
+    const cands = deep ? [...new Set([gemStrong(), gemModel])] : [gemModel];
+    const thinks = deep ? [{thinkingLevel: "high"}, {thinkingBudget: -1}, null] : [{thinkingLevel: "low"}, {thinkingBudget: 1024}, null];
     let last = null;
     for(const m of cands) for(const tc of thinks){
       try{ return await callGeminiOnce(prompt, onStream, onStatus, opts, m, tc); }
@@ -972,6 +1042,8 @@ $("gemKeySave").onclick = async () => {
 };
 $("gemModelSel").onchange = () => { gemModel = $("gemModelSel").value || gemModel; try{ localStorage.setItem(GEMM, gemModel); }catch(e){} refreshGemUI(); gemMsg("사용 모델이 변경됐어요: " + gemModel); };
 $("gemKeyClear").onclick = () => { gemKey = ""; if(aiPref === "gemini") aiPref = "groq"; try{ localStorage.removeItem(GEMK); localStorage.setItem("ai:pref", aiPref); }catch(e){} refreshGemUI(); gemMsg("키를 지웠어요."); };
+$("chkMode").value = chkMode;
+$("chkMode").onchange = () => { chkMode = $("chkMode").value; try{ localStorage.setItem("chk:mode", chkMode); }catch(e){} gemMsg("해설 모드: " + (chkMode === "deep" ? "항상 정밀" : "빠르게")); };
 $("aiPref").onchange = () => { aiPref = $("aiPref").value; try{ localStorage.setItem("ai:pref", aiPref); }catch(e){} gemMsg("먼저 쓸 AI: " + (aiPref === "gemini" ? "제미나이" : "Groq")); };
 refreshGemUI();
 if(gemKey) gemModels(gemKey).then(l => { if(l.length) refreshGemUI(l); }).catch(() => {});
@@ -996,10 +1068,11 @@ $("keyClear").onclick = () => { apiKey = ""; model = DEFAULT_MODEL; tIdx = 0; tr
 function showTab(t){
   moveChat(t);
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $("gearBtn").classList.toggle("on", t === "set");
   document.querySelectorAll(".tabp").forEach(p => { p.hidden = p.id !== "tab-" + t; });
   if(t === "home") fitAllBoxes();
   if(t === "vocab" && !$("vp-card").hidden) renderCard();
-  if(t === "gram") renderGram();
+  if(t === "gram"){ if(gdMode === "dict"){ if($("gdView").hidden) gdRender(); } else renderGram(); }
   window.scrollTo({top:0});
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1066,7 +1139,7 @@ $("keyPop").addEventListener("click", e => { if(e.target.id === "keyPop") hideKe
 try{ if(!apiKey && !localStorage.getItem("gem:key") && !sessionStorage.getItem("keypop:seen")){ sessionStorage.setItem("keypop:seen", "1"); setTimeout(showKeyPop, 500); } }catch(e){}
 
 function notKorean(r){
-  const skip = new Set(["better", "corrected", "part", "fl", "reading", "answer", "en", "target", "t", "b", "original", "fixed", "model_answer", "model_reading", "type"]);
+  const skip = new Set(["better", "corrected", "part", "fl", "reading", "answer", "en", "target", "t", "b", "original", "fixed", "model_answer", "model_reading", "type", "example", "vs", "spoken"]);
   let txt = "";
   const walk = (v, k) => { if(typeof v === "string"){ if(!skip.has(k)) txt += " " + v; } else if(Array.isArray(v)) v.forEach(x => walk(x, k)); else if(v && typeof v === "object") Object.keys(v).forEach(kk => walk(v[kk], kk)); };
   walk(r, "");
@@ -1806,6 +1879,7 @@ function showAnswer(){
       b.appendChild(el("span", (i + 1) + ". " + (nat ? "💡 더 자연스럽게" : "❌ 오류"), "tag " + (nat ? "nat" : "bad")));
       b.appendChild(el("div", "\"" + x.original + "\" → \"" + x.fixed + "\"", "fx"));
       if(x.reason) b.appendChild(el("div", x.reason));
+      if(x.example) b.appendChild(el("div", "예) " + x.example, "muted"));
       a.appendChild(b);
     });
   } else if(r.why && r.why.length){ a.appendChild(el("div","이렇게 고친 이유","sec")); a.appendChild(olist(r.why)); }
@@ -1878,7 +1952,7 @@ const BAD_NAT = /틀렸|틀린|틀립|틀려|잘못|오류|비문|어법에 맞�
 function normItems(r, en){
   r.items = (Array.isArray(r.items) ? r.items : []).map(x => ({
     original: String((x && x.original) || "").trim(), fixed: String((x && x.fixed) || "").trim(),
-    type: x && x.type === "natural" ? "natural" : "error", reason: String((x && x.reason) || "").trim()
+    type: x && x.type === "natural" ? "natural" : "error", reason: String((x && x.reason) || "").trim(), example: String((x && x.example) || "").trim()
   })).filter(x => x.original && x.fixed && normS(x.original) !== normS(x.fixed));
 }
 function findIssues(r){
@@ -1900,7 +1974,10 @@ function syncPoints(r){
   });
 }
 /* 교정·해설은 정확도가 중요하므로 강한 모델 + 생각하기(추론) 높음으로 부른다 */
-const STRONG = {temperature: 0, strong: true, effort: "high", timeout: 90000};
+const STRONG = {temperature: 0, strong: true, effort: "high", think: "high", timeout: 90000};
+/* 빠른 1차: 같은 강한 모델이지만 추론은 보통(Groq medium / 제미나이 flash + 생각 low) */
+const FAST = {temperature: 0, strong: true, effort: "medium", think: "low", timeout: 60000};
+/* 해설 모드: fast = 빠르게(의심될 때만 정밀 재검사), deep = 항상 정밀 */
 /* 단어 단위 비교 */
 const wTok = t => String(t || "").split(/\s+/).map(w => ({raw: w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, ""), n: w.toLowerCase().replace(/[’]/g, "'").replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "")})).filter(x => x.n);
 function wordDiff(a, b){
@@ -1963,7 +2040,22 @@ function vagueDiff(d){
   if(!/격식|일상적|구어적|문어적/.test(t)) return false;
   return !/때문|라서|이라서|이어서|여서|해서|므로|니까|덕분|로 인해|느낌|강조|객관|관찰|직접|초점/.test(t);
 }
-async function checkConsistency(r, en, fixedModel, ko, dir){
+/* 1차 결과가 의심스러운 이유 목록 (비어 있으면 그대로 믿고 빠르게 끝낸다) */
+function suspicious(r, en, dir, issues){
+  const out = [];
+  if(issues.length) out.push("해설과 교정본이 서로 맞지 않아요");
+  const nErr = r.items.filter(x => x.type === "error").length;
+  if(!nErr) out.push("오류 0개 판정을 다시 확인");
+  if((r.points || []).some(p => (p.type === "ok" || p.ok === true) && p.part && wTok(p.part).length >= 2 && !hasPhrase(r.corrected, p.part))) out.push("칭찬한 부분이 교정본에서 바뀌었어요");
+  if(dir !== "en2ko"){
+    const c = String(r.corrected || "");
+    /* 쉼표로만 두 절을 이은 듯한 교정본 (comma splice 의심) */
+    if(/,\s*(I|you|he|she|it|we|they|there|this|that)\s+[a-z']+/i.test(c) && !/,\s*(and|but|so|or|because|when|if|which|who)\b[^,]*,\s*(I|you|he|she|it|we|they)\s/i.test(c)) out.push("교정본 문장 연결을 확인");
+  }
+  if(!r.model) out.push("모범 답안이 없어요");
+  return out;
+}
+async function checkConsistency(r, en, fixedModel, ko, dir, onSt){
   r.model = fixedModel || String(r.model_answer || "").trim();
   if(r.model_reading) r.modelReading = String(r.model_reading).trim();
   r.modelNote = String(r.model_note || "").trim();
@@ -1973,6 +2065,12 @@ async function checkConsistency(r, en, fixedModel, ko, dir){
   normItems(r, en);
   if(!r.model){ try{ const m = await makeModel(ko, dir); r.model = m.model; if(m.reading) r.modelReading = m.reading; }catch(e){} }
   const issues = findIssues(r).concat(uncovered(en, r.corrected, r.items).map(c => `교정본에서 "${c.o}" → "${c.f}"로 바뀌었는데 items에 없다.`));
+  r.diffs = normDiffs(r.diffs); r.spoken = String(r.spoken || "").trim();
+  /* 2단계 방식: 1차(보통 추론)가 의심스러울 때만 높은 추론으로 정밀 재검사 */
+  const why = suspicious(r, en, dir, issues);
+  r.deep = chkMode === "deep" || why.length > 0;
+  if(r.deep){
+  if(onSt) onSt(chkMode === "deep" ? "정밀 검사 중이에요… (항상 정밀 모드)" : "한 번 더 꼼꼼히 확인하는 중이에요… (" + why[0] + ")");
   /* 2차 검토: 교정본 자체의 문법·의미 보존, 오류/더 자연스럽게 판정, 차이 설명을 한 번 더 검사해 고친다 */
   try{
     const e2k = dir === "en2ko", learner = e2k ? "학습자 해석" : "학습자 문장";
@@ -2008,6 +2106,16 @@ ${learner}: ${en}
 - 교정본을 다시 썼다면 items도 그에 맞게 고친다. "original"은 ${learner}에 나온 글자 그대로, "fixed"는 교정본(또는 제안)에 쓴 표현이다.
 - "error"는 문법·철자·어법이 실제로 틀렸거나 뜻이 어긋난 것만. 표준 문법에서 허용되는 표현(예: 감정 형용사 + to부정사로 원인을 나타내는 angry to see)은 "natural"로 바꾸거나 뺀다. 모범 답안이나 교정본에 그대로 쓰인 표현을 "error"로 두지 마라.
 - "natural"의 reason에는 틀렸다·잘못·오류·~해야 한다는 말을 쓰지 말고 "원래 표현도 맞아요. ~처럼도 말할 수 있어요", "이게 더 일상적이에요"처럼 쓴다.
+- reason이 두루뭉술하면(규칙·이유 없이 "어색해요", "더 적절해요" 등) 아래 틀로 다시 쓴다.
+[해설 문장 쓰는 법 — 친절하고 구체적으로]
+- 각 항목의 "reason"은 이 틀로 쓴다: ① 규칙을 한 문장으로(무엇을 어떻게 쓰는지) ② 학습자 문장에서 왜 그 규칙에 걸리는지 한 문장. 필요하면 헷갈리기 쉬운 비슷한 표현과의 차이를 한 문장 덧붙인다.
+- "example"에는 같은 규칙을 쓴 짧고 쉬운 예문 하나를 "영어 예문 (한국어 뜻)" 형식으로 쓴다. 학습자 문장을 그대로 베끼지 마라.
+- 근거 없는 두루뭉술한 말을 단독으로 쓰지 마라: "어색해요", "자연스럽지 않아요", "적절하지 않아요", "문맥상 맞지 않아요", "더 좋은 표현이 있어요". 쓰려면 바로 뒤에 왜 그런지(어떤 규칙, 어떤 뜻 차이)를 구체적으로 쓴다.
+- 문법 용어는 쉬운 말로 풀어 쓴다(예: '관사' → 'a/the 같은 말').
+- 좋은 예(error): {"original":"at time","fixed":"on time","type":"error","reason":"'제시간에'는 on을 쓰는 고정 표현 on time이에요. at time이라는 표현은 영어에서 쓰지 않아요. 비슷한 in time은 '늦지 않게, 시간 안에'라는 뜻이라 조금 달라요.","example":"The bus came on time. (버스가 제시간에 왔다.)"}
+- 좋은 예(error): {"original":"the best site for date","fixed":"the best site for a date is","type":"error","reason":"Where do you think 뒤에 오는 말도 '주어 + 동사'를 갖춘 문장이어야 해서 동사 is가 필요해요. date는 셀 수 있는 명사라 하나를 말할 때 앞에 a를 붙여요.","example":"Where do you think the key is? (열쇠가 어디 있다고 생각해?)"}
+- 좋은 예(natural): {"original":"angry to see","fixed":"angry when she saw","type":"natural","reason":"angry to see도 '~을 보고 화가 났다'는 맞는 표현이에요. 말할 때는 when she saw처럼 '언제' 화가 났는지 절로 풀어 쓰는 경우가 더 흔해요.","example":"He was surprised when he heard the news. (그는 그 소식을 듣고 놀랐다.)"}
+- 나쁜 예: "자연스럽지 않아요.", "문맥상 on time이 더 적절해요.", "약간 어색한 표현이에요." (규칙과 이유가 없음)
 [검사 4 — 교정본과 모범 답안의 차이 "diffs"]
 - 검사 1~3을 마친 최종 교정본과 모범 답안을 비교한다. 둘이 같거나 교정본에 아직 문법 오류가 남아 있으면 "diffs"는 빈 배열이다.
 - 한 줄로 뭉뚱그리지 말고, 차이 나는 지점마다 한 항목씩 최대 4개를 쓴다. 문장 앞에서부터 순서대로, 의미 차이가 큰 것부터.
@@ -2024,7 +2132,7 @@ ${learner}: ${en}
 - "phrases"에는 교정본과 모범 답안에서 여러 단어가 함께 뜻을 이루는 표현(예: to make matters worse, be late for)을 문장에 나온 그대로 "t", 사전형을 "b"에 쓴다. 단어 하나로 쪼개지 마라. 최대 4개.
 
 모든 설명은 한국어로 쓴다. JSON으로만 답하라:
-{"problems":["찾은 문제(한국어, 없으면 빈 배열)"],"corrected":"검사·수정한 교정본","items":[{"original":"...","fixed":"...","type":"error 또는 natural","reason":"..."}],"diffs":[{"vs":"A vs B","kind":"단어 선택","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}],"spoken":"...","phrases":[{"t":"...","b":"..."}]}`), null, null, STRONG);
+{"problems":["찾은 문제(한국어, 없으면 빈 배열)"],"corrected":"검사·수정한 교정본","items":[{"original":"...","fixed":"...","type":"error 또는 natural","reason":"...","example":"..."}],"diffs":[{"vs":"A vs B","kind":"단어 선택","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}],"spoken":"...","phrases":[{"t":"...","b":"..."}]}`), null, null, STRONG);
     if(fx && Array.isArray(fx.items)){
       const keep = {corrected: r.corrected, items: r.items, modelNote: r.modelNote};
       r.items = fx.items; normItems(r, en);
@@ -2034,6 +2142,7 @@ ${learner}: ${en}
       else if(!e2k){ const ph = normPhr(fx.phrases); if(ph.length) r.phrases = ph; }
     }
   }catch(e){}
+  }
   /* 그래도 남은 모순은 코드로 정리: 모범 답안에 쓰인 '오류'는 더 자연스럽게로 낮추고, 단정적 이유는 부드럽게 바꾼다 */
   r.items.forEach(x => {
     if(x.type === "error" && (usedIn(r.model, x, en) || usedIn(r.corrected, x, en))){ x.type = "natural"; x.reason = ""; }
@@ -2050,7 +2159,7 @@ ${learner}: ${en}
 모범 답안: ${r.model}
 현재 diffs: ${JSON.stringify(r.diffs)}
 
-JSON으로만 답하라: {"diffs":[{"vs":"A vs B","kind":"...","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}]}`), null, null, STRONG);
+JSON으로만 답하라: {"diffs":[{"vs":"A vs B","kind":"...","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}]}`), null, null, FAST);
       const d2 = normDiffs(fx2 && fx2.diffs);
       if(d2.length && !notKorean({d: d2.map(d => d.nuance + d.when)})) r.diffs = r.diffs.map(d => { if(!vagueDiff(d)) return d; const n = d2.find(x => normS(x.vs) === normS(d.vs)); return n && !vagueDiff(n) ? n : d; });
     }catch(e){}
@@ -2114,7 +2223,16 @@ $("check").onclick = async () => {
   · "natural"(💡 더 자연스럽게): 문법적으로 맞지만 더 자연스럽거나 일상적인 표현이 있는 것. 예: "angry to see"(→ "angry when she saw").
 - 판정 전에 그 표현이 표준 문법에서 허용되는지 먼저 따져라. 허용되는 표현은 절대 "error"가 아니다. 예: 감정 형용사 + to부정사(angry/happy/sad/surprised to see 등, 감정의 원인)는 맞는 문법이다. 문법상 허용되는지 애매한 표현일 때만 "error" 대신 "natural"로 한다. 위 체크리스트에 걸리는 명백한 오류는 반드시 "error"다.
 - "natural"의 reason에는 "틀렸다", "잘못", "오류", "~해야 한다", "~써야 한다" 같은 말을 절대 쓰지 말고, "원래 표현도 맞아요. ~처럼도 말할 수 있어요", "이게 더 일상적이에요"처럼 쓴다.
-- "error"의 reason에는 왜 틀렸는지와 규칙을 1~2문장으로 쓴다.
+- "error"의 reason에는 왜 틀렸는지와 규칙을 쓴다(아래 '해설 문장 쓰는 법'을 따른다).
+[해설 문장 쓰는 법 — 친절하고 구체적으로]
+- 각 항목의 "reason"은 이 틀로 쓴다: ① 규칙을 한 문장으로(무엇을 어떻게 쓰는지) ② 학습자 문장에서 왜 그 규칙에 걸리는지 한 문장. 필요하면 헷갈리기 쉬운 비슷한 표현과의 차이를 한 문장 덧붙인다.
+- "example"에는 같은 규칙을 쓴 짧고 쉬운 예문 하나를 "영어 예문 (한국어 뜻)" 형식으로 쓴다. 학습자 문장을 그대로 베끼지 마라.
+- 근거 없는 두루뭉술한 말을 단독으로 쓰지 마라: "어색해요", "자연스럽지 않아요", "적절하지 않아요", "문맥상 맞지 않아요", "더 좋은 표현이 있어요". 쓰려면 바로 뒤에 왜 그런지(어떤 규칙, 어떤 뜻 차이)를 구체적으로 쓴다.
+- 문법 용어는 쉬운 말로 풀어 쓴다(예: '관사' → 'a/the 같은 말').
+- 좋은 예(error): {"original":"at time","fixed":"on time","type":"error","reason":"'제시간에'는 on을 쓰는 고정 표현 on time이에요. at time이라는 표현은 영어에서 쓰지 않아요. 비슷한 in time은 '늦지 않게, 시간 안에'라는 뜻이라 조금 달라요.","example":"The bus came on time. (버스가 제시간에 왔다.)"}
+- 좋은 예(error): {"original":"the best site for date","fixed":"the best site for a date is","type":"error","reason":"Where do you think 뒤에 오는 말도 '주어 + 동사'를 갖춘 문장이어야 해서 동사 is가 필요해요. date는 셀 수 있는 명사라 하나를 말할 때 앞에 a를 붙여요.","example":"Where do you think the key is? (열쇠가 어디 있다고 생각해?)"}
+- 좋은 예(natural): {"original":"angry to see","fixed":"angry when she saw","type":"natural","reason":"angry to see도 '~을 보고 화가 났다'는 맞는 표현이에요. 말할 때는 when she saw처럼 '언제' 화가 났는지 절로 풀어 쓰는 경우가 더 흔해요.","example":"He was surprised when he heard the news. (그는 그 소식을 듣고 놀랐다.)"}
+- 나쁜 예: "자연스럽지 않아요.", "문맥상 on time이 더 적절해요.", "약간 어색한 표현이에요." (규칙과 이유가 없음)
 - "original"에는 ${learner}에 나온 글자 그대로를 짧게 인용하고, "fixed"에는 바꾼 표현을 쓴다. 맞는 부분은 items에 넣지 않는다. 취향 차원의 사소한 동의어 교체는 넣지 마라.
 - "corrected"(교정본)는 ${learner}에서 "error" 항목만 고친 문장이다. 맞는 부분과 "natural" 항목은 그대로 둔다(이미 오류가 없으면 ${learner} 그대로).
 - 단, 교정본 자체는 반드시 문법적으로 완전히 맞는 문장이어야 하고, 원문(문제 문장)의 뜻과 같아야 한다. 오류를 고치느라 문장 구조를 바꿔야 하면 바꿔도 된다.
@@ -2135,22 +2253,23 @@ $("check").onclick = async () => {
 3) points의 type은 같은 부분의 items type과 같아야 한다. type "ok"(✓ 잘 적용했어요)는 그 부분에 오류가 정말 하나도 없고 교정본에서도 바뀌지 않았을 때만 쓴다.
 4) 교정본 자체를 다시 검사하라: 주어+동사가 있는 절이 두 개 이상이면 마침표, 접속사(and, but, so 등), 세미콜론 중 하나로 이어졌는지(쉼표로만 이으면 comma splice 오류), 분사구(-ing/-ed)가 의도한 대상을 꾸미는지, 시제·수 일치·관사가 맞는지 확인하고, 문제가 있으면 교정본을 다시 써라.
 5) 의미 보존: 교정본이 원문(문제 문장)의 뜻, 즉 학습자가 하려던 말과 같은지 확인하라. 뜻이 바뀌었으면 다시 써라.
-6) 교정본과 모범 답안의 차이 설명은 다음 검토 단계에서 따로 만드므로 여기서는 쓰지 않는다.` + prevNote;
-    const RULES = BETTER + `\n\n[points 작성 규칙]\n- 문장 앞에서부터 순서대로 핵심 포인트 2~4개를 쓴다. 각 포인트의 "type"은 "ok"(잘 씀), "error"(❌ 오류), "natural"(💡 맞지만 더 자연스러운 표현이 있음) 중 하나다. items의 error 항목은 하나도 빠뜨리지 말고 각각 type:"error" 포인트로 만든다. 같은 내용을 다른 포인트나 "why"에서 반복하지 마라.\n- "part"에는 학습자 문장에서 해당하는 부분을 글자 그대로(대소문자·철자 그대로) 짧게 인용한다. error나 natural이면 해당 단어나 구만 정확히 인용한다(error는 빨간색, natural은 노란색으로 표시된다. 맞는 부분은 type:"ok").\n- "hint"(type이 error일 때만, 나머지는 빈 문자열): 영어를 잘 모르는 학습자에게 말하듯 친근하게 2~3문장으로 쓴다. 먼저 무엇이 왜 문제인지(시제, 수 일치, 관사, 어순, 단어 선택 등) 짚고, 이어서 스스로 답을 떠올릴 수 있는 단서를 준다. 정답 단어나 정답 표현을 직접 쓰지 말고, "이럴 땐 어떤 모양을 쓸까요?"처럼 생각할 거리를 던져라.\n- "comment": 문법 설명 2~3문장. 이 문법이 왜 필요한지, 언제 어떻게 쓰는지를 쉬운 말로 설명한다. ok면 잘 쓴 이유를 짧은 칭찬과 함께, error면 정답을 그대로 드러내지 않는 선에서 규칙만 설명하고, natural이면 원래 표현도 맞다는 점을 먼저 말하고 더 자연스러운 방향만 부드럽게 알려 준다(정답 표현은 드러내지 않는다).\n- 서론과 반복 칭찬은 쓰지 마라.`;
+6) 위 검증을 마친 최종 교정본과 모범 답안이 다르면 "diffs"에 차이 나는 지점마다 한 항목씩(최대 4개) 쓴다. 단어 선택 / 어순·초점(영어는 문장 끝 정보를 강조) / 문장 구조(절 vs 분사구문 등) / 관사·수 관점을 하나씩 점검한다. "vs"는 "A vs B"(A는 교정본, B는 모범 답안에 나온 그대로), "nuance"는 "A = 느낌 / B = 느낌", "when"은 "A: 어울리는 상황 / B: 어울리는 상황". "격식적", "일상적"만 단독으로 쓰지 말고 왜 그런지 함께 쓴다. 같으면 빈 배열. "spoken"에는 원어민이 일상 대화에서 실제로 쓸 법한 가장 자연스러운 문장 하나를 쓴다.` + prevNote;
+    const RULES = BETTER + `\n\n[points 작성 규칙]\n- 문장 앞에서부터 순서대로 핵심 포인트 2~4개를 쓴다. 각 포인트의 "type"은 "ok"(잘 씀), "error"(❌ 오류), "natural"(💡 맞지만 더 자연스러운 표현이 있음) 중 하나다. items의 error 항목은 하나도 빠뜨리지 말고 각각 type:"error" 포인트로 만든다. 같은 내용을 다른 포인트나 "why"에서 반복하지 마라.\n- "part"에는 학습자 문장에서 해당하는 부분을 글자 그대로(대소문자·철자 그대로) 짧게 인용한다. error나 natural이면 해당 단어나 구만 정확히 인용한다(error는 빨간색, natural은 노란색으로 표시된다. 맞는 부분은 type:"ok").\n- "hint"(type이 error일 때만, 나머지는 빈 문자열): 영어를 잘 모르는 학습자에게 말하듯 친근하게 2~3문장으로 쓴다. 먼저 어떤 종류의 문제인지(동사 빠짐, a/the 빠짐, 정해진 전치사, 시제, 단어 뜻 등)를 구체적으로 짚고(예: "'제시간에'는 전치사가 정해져 있는 표현이에요."), "어색해요"처럼 이유 없는 말은 쓰지 말고, 이어서 스스로 답을 떠올릴 수 있는 단서를 준다. 정답 단어나 정답 표현을 직접 쓰지 말고, "이럴 땐 어떤 모양을 쓸까요?"처럼 생각할 거리를 던져라.\n- "comment": 문법 설명 2~3문장. 이 문법이 왜 필요한지, 언제 어떻게 쓰는지를 쉬운 말로 설명한다. ok면 잘 쓴 이유를 짧은 칭찬과 함께, error면 정답을 그대로 드러내지 않는 선에서 규칙만 설명하고, natural이면 원래 표현도 맞다는 점을 먼저 말하고 더 자연스러운 방향만 부드럽게 알려 준다(정답 표현은 드러내지 않는다).\n- 서론과 반복 칭찬은 쓰지 마라.`;
     const EXTRA = `\n\n[점수 규칙]\n- "m"(0~40): 뜻 전달의 정확도. "g"(0~40): 문법·철자(맞춤법)의 정확도. "n"(0~20): 원어민이 쓰는 자연스러움.\n- 군더더기 없이 정확하면 합계 90 이상, 사소한 차이만 있으면 80~89. 뜻이 다르거나 문법 오류가 있으면 해당 항목을 확실히 깎아라.\n- "natural" 항목은 문법 점수(g)를 깎지 않는다(자연스러움 n만 조금 반영). "error" 항목만 g를 깎는다.\n- "correct"가 true면 m+g+n이 반드시 80 이상, false면 79 이하여야 한다.\n\n["phrases" 규칙]\n- ${dir === "en2ko" ? "원문 영어 문장" : "모범 문장(corrected)"} 속에서 두 단어 이상이 한 덩어리로 뜻을 이루는 숙어·구동사·합성어·연어(예: to make matters worse, be late for, look forward to, a lot of, take care of)만 골라, 문장에 나온 그대로 "t", 사전형(예: was late for → be late for)을 "b"에 쓴다. 숙어를 단어 하나로 쪼개지 말고 표현 전체를 한 항목으로 담는다.\n- 주어+동사 같은 일반 문장 구조는 넣지 마라. 없으면 빈 배열, 최대 4개.`;
     const bodyPrompt = dir === "en2ko"
-      ? `원문 영어 문장: ${ko}\n학습자의 한국어 해석: ${en}\n\n학습자의 해석을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 뜻이 자연스럽게 통하면 사소한 조사나 어투가 달라도 "correct": true. 명백히 틀리거나 말이 안 될 때만 false.\n- true여도 더 매끄러운 한국어가 있으면 items에 "natural"로 담는다.` + RULES + EXTRA + `\n\n아래 순서대로 JSON을 쓴다.\n{"correct": true 또는 false,\n"corrected": "학습자 해석에서 error 항목만 고친 문장(오류가 없으면 학습자 해석 그대로)",\n"model_answer": "모범 한국어 해석",\n"items": [{"original":"학습자 해석에 나온 그대로","fixed":"바꾼 표현","type":"error 또는 natural","reason":"한국어 이유 1~2문장"}],\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 해석에서 해당하는 부분","type":"ok 또는 error 또는 natural","hint":"error일 때만 정답을 숨긴 친근한 힌트(아니면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"phrases": [{"t":"원문에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`
-      : `한국어 문장: ${ko}\n학습자의 영어 번역: ${en}\n\n학습자의 번역을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 원어민이 들었을 때 어색하지 않고 뜻이 통하면 사소한 어휘·어순 차이가 있어도 "correct": true. 명백한 문법 오류나 뜻이 어긋날 때만 false.\n- 맞지만 더 자연스러운 표현이 있으면 items에 "natural"로 담는다(이것만으로 false로 하지 마라).` + RULES + EXTRA + `\n\n아래 순서대로 JSON을 쓴다.\n{"correct": true 또는 false,\n"corrected": "학습자 문장에서 error 항목만 고친 문장(오류가 없으면 학습자 문장 그대로)",{READING}\n"model_answer": "모범 영어 문장",${L.reading ? '\n"model_reading": "모범 답안의 ' + L.readingLabel + '",' : ""}\n"items": [{"original":"학습자 문장에 나온 그대로","fixed":"바꾼 표현","type":"error 또는 natural","reason":"한국어 이유 1~2문장"}],\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 문장에서 이 문법이 쓰인 실제 부분","type":"ok 또는 error 또는 natural","hint":"error일 때만 정답을 숨긴 친근한 힌트(아니면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"phrases": [{"t":"모범 문장에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`;
+      ? `원문 영어 문장: ${ko}\n학습자의 한국어 해석: ${en}\n\n학습자의 해석을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 뜻이 자연스럽게 통하면 사소한 조사나 어투가 달라도 "correct": true. 명백히 틀리거나 말이 안 될 때만 false.\n- true여도 더 매끄러운 한국어가 있으면 items에 "natural"로 담는다.` + RULES + EXTRA + `\n\n아래 순서대로 JSON을 쓴다.\n{"correct": true 또는 false,\n"corrected": "학습자 해석에서 error 항목만 고친 문장(오류가 없으면 학습자 해석 그대로)",\n"model_answer": "모범 한국어 해석",\n"items": [{"original":"학습자 해석에 나온 그대로","fixed":"바꾼 표현","type":"error 또는 natural","reason":"규칙 한 문장 + 왜 여기에 해당하는지 한 문장","example":"같은 규칙의 짧은 예문 (한국어 뜻)"}],\n"diffs": [{"vs":"A vs B","kind":"단어 선택 또는 어순·초점 또는 문장 구조 또는 관사·수","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}],\n"spoken": "말로 한다면 쓸 가장 자연스러운 문장",\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 해석에서 해당하는 부분","type":"ok 또는 error 또는 natural","hint":"error일 때만 정답을 숨긴 친근한 힌트(아니면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"phrases": [{"t":"원문에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`
+      : `한국어 문장: ${ko}\n학습자의 영어 번역: ${en}\n\n학습자의 번역을 검토해 아래 JSON으로 답하라.\n\n[판정]\n- 원어민이 들었을 때 어색하지 않고 뜻이 통하면 사소한 어휘·어순 차이가 있어도 "correct": true. 명백한 문법 오류나 뜻이 어긋날 때만 false.\n- 맞지만 더 자연스러운 표현이 있으면 items에 "natural"로 담는다(이것만으로 false로 하지 마라).` + RULES + EXTRA + `\n\n아래 순서대로 JSON을 쓴다.\n{"correct": true 또는 false,\n"corrected": "학습자 문장에서 error 항목만 고친 문장(오류가 없으면 학습자 문장 그대로)",{READING}\n"model_answer": "모범 영어 문장",${L.reading ? '\n"model_reading": "모범 답안의 ' + L.readingLabel + '",' : ""}\n"items": [{"original":"학습자 문장에 나온 그대로","fixed":"바꾼 표현","type":"error 또는 natural","reason":"규칙 한 문장 + 왜 여기에 해당하는지 한 문장","example":"같은 규칙의 짧은 예문 (한국어 뜻)"}],\n"diffs": [{"vs":"A vs B","kind":"단어 선택 또는 어순·초점 또는 문장 구조 또는 관사·수","nuance":"A = ... / B = ...","when":"A: ... / B: ..."}],\n"spoken": "말로 한다면 쓸 가장 자연스러운 문장",\n"points": [{"title":"핵심 문법/표현 이름(쉬운 말로)","part":"학습자 문장에서 이 문법이 쓰인 실제 부분","type":"ok 또는 error 또는 natural","hint":"error일 때만 정답을 숨긴 친근한 힌트(아니면 빈 문자열)","comment":"문법 설명 1~2문장"}],\n"phrases": [{"t":"모범 문장에 나온 그대로의 숙어·합성어(2단어 이상)","b":"원형"}],\n"m": 뜻 점수(0~40 정수),\n"g": 문법 점수(0~40 정수),\n"n": 자연스러움 점수(0~20 정수)}`;
     const prompt = fill(SYS + "\n\n" + bodyPrompt);
     const onSt = msg => { $("exOut").className = "muted"; $("exOut").textContent = msg; };
-    let r = await sample.json(prompt, onStream, onSt, STRONG);
+    const OPT1 = chkMode === "deep" ? STRONG : FAST;
+    let r = await sample.json(prompt, onStream, onSt, OPT1);
     if(notKorean(r)){
       onSt("해설을 한국어로 다시 받는 중…");
-      try{ const r2 = await sample.json(prompt + "\n\n[주의] 모든 설명(why, hint, 이유, 해설 등)은 반드시 한국어로 써라. 설명을 영어로 쓰면 안 된다.", onStream, onSt, STRONG); if(r2 && !notKorean(r2)) r = r2; }catch(e){}
+      try{ const r2 = await sample.json(prompt + "\n\n[주의] 모든 설명(why, hint, 이유, 해설 등)은 반드시 한국어로 써라. 설명을 영어로 쓰면 안 된다.", onStream, onSt, OPT1); if(r2 && !notKorean(r2)) r = r2; }catch(e){}
     }
     finalizeResult(r);
     onSt("교정본 문법과 해설·모범 답안이 서로 맞는지 다시 확인하는 중…");
-    await checkConsistency(r, en, fixedModel, ko, dir);
+    await checkConsistency(r, en, fixedModel, ko, dir, onSt);
     const gen = (genInfo && genInfo.ko === ko) ? genInfo : null, prev = load();
     const qE = gen && gen.quiz ? prev.find(x => x.id === gen.quiz) : null;
     if(qE){
@@ -3057,6 +3176,7 @@ async function gramAddChecked(src, x, memo){
 var gJump = null;
 function goCard(id){
   const g = gLoad().find(y => y.id === id); if(!g) return;
+  if(gdMode !== "mine") gdSetMode("mine");
   gView = g.done ? "done" : g.kind === "nuance" ? "nu" : "list"; gOpen.add(id); gJump = id; $("gfind").value = "";
   if($("tab-gram").hidden) showTab("gram"); else renderGram();
 }
@@ -3251,12 +3371,185 @@ $("gAdd").onclick = async () => {
     if(res.dup) goCard(g.id); else renderGram();
   }finally{ $("gAdd").disabled = false; }
 };
+/* ---- 📚 문법 사전: grammar.json(항목 데이터)을 읽어 검색·카테고리·상세 화면으로 보여 준다 ---- */
+var GD = null, gdLoading = null, gdCur = null, gdMode = "dict", gdRate = 1;
+const gdOpenCats = new Set();
+function gdGet(k){ try{ return JSON.parse(localStorage.getItem("gd:" + k)) || []; }catch(e){ return []; } }
+function gdPut(k, v){ try{ localStorage.setItem("gd:" + k, JSON.stringify(v)); }catch(e){} }
+function gdLoad(){
+  if(GD) return Promise.resolve(GD);
+  if(!gdLoading) gdLoading = fetch("grammar.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { GD = d; GD.byId = {}; d.items.forEach(it => { GD.byId[it.id] = it; it._hay = gdNorm([it.title].concat(it.keys || [], it.form || [], (it.examples || []).map(e => e.en + " " + e.ko), (it.compare || []).map(c => c.a + " " + c.b)).join(" | ")); it._key = gdNorm([it.title].concat(it.keys || []).join(" | ")); }); return GD; })
+    .catch(e => { gdLoading = null; throw e; });
+  return gdLoading;
+}
+/* 검색용 정규화: 소문자, 줄임말 풀기(I've → i have), 기호 제거 */
+function gdNorm(s){
+  return String(s || "").toLowerCase().replace(/[’‘`]/g, "'")
+    .replace(/n't\b/g, " not").replace(/'ve\b/g, " have").replace(/'re\b/g, " are").replace(/'ll\b/g, " will").replace(/'m\b/g, " am").replace(/'d\b/g, " had")
+    .replace(/p\.\s*p\./g, "pp").replace(/[^0-9a-z가-힣]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function gdSearch(q){
+  const n = gdNorm(q); if(!n || !GD) return [];
+  const words = n.split(" "), tight = n.replace(/ /g, "");
+  const res = [];
+  GD.items.forEach(it => {
+    const hay = it._hay, hayT = hay.replace(/ /g, "");
+    let sc = 0;
+    if(it._key.includes(n) || it._key.replace(/ /g, "").includes(tight)) sc = 3;
+    else if(hay.includes(n) || hayT.includes(tight)) sc = 2;
+    else if(words.length > 1 && words.every(w => hay.includes(w))) sc = 1;
+    if(sc) res.push({it, sc: sc + (it.status === "done" ? 0.5 : 0)});
+  });
+  return res.sort((a, b) => b.sc - a.sc).slice(0, 20).map(r => r.it);
+}
+function gdRow(it, sub){
+  const b = el("button", null, "gdrow"); b.type = "button";
+  b.appendChild(el("span", it.title, "gdt"));
+  b.appendChild(el("span", sub != null ? sub : (it.status === "done" ? (it.form && it.form[0] ? it.form[0].replace(/^[가-힣 ]{1,8}:\s*/, "") : "") : "준비 중"), "gds"));
+  b.onclick = () => gdOpen(it.id);
+  return b;
+}
+function gdSec(box, title, items){
+  if(!items.length) return;
+  const s = el("div", null, "gdsec"); s.appendChild(el("div", title, "sec"));
+  items.forEach(it => s.appendChild(gdRow(it))); box.appendChild(s);
+}
+function gdRender(){
+  const box = $("gdMain"); box.replaceChildren();
+  if(!GD){
+    box.appendChild(el("div", "문법 사전을 불러오는 중…", "muted"));
+    gdLoad().then(gdRender).catch(() => { box.replaceChildren(el("div", "문법 사전 파일(grammar.json)을 불러오지 못했어요. 앱 파일과 같은 곳에 grammar.json이 있는지 확인해 주세요.", "muted")); });
+    return;
+  }
+  const q = $("gdq").value.trim();
+  if(q){
+    const r = gdSearch(q);
+    box.appendChild(el("div", "‘" + q + "’ 검색 결과 " + r.length + "개", "sec"));
+    if(!r.length) box.appendChild(el("div", "찾는 항목이 없어요. 다른 말(한글·영어·예문)로 찾아보세요.", "muted"));
+    r.forEach(it => box.appendChild(gdRow(it)));
+    return;
+  }
+  const fav = gdGet("fav").map(id => GD.byId[id]).filter(Boolean), rec = gdGet("recent").map(id => GD.byId[id]).filter(Boolean);
+  gdSec(box, "⭐ 즐겨찾기", fav);
+  gdSec(box, "🕘 최근 본 항목", rec.slice(0, 5));
+  box.appendChild(el("div", "카테고리", "sec"));
+  GD.categories.forEach(c => {
+    const its = GD.items.filter(it => it.cat === c.id);
+    const d = mk("details", {className: "gdcat"}); d.open = gdOpenCats.has(c.id);
+    d.addEventListener("toggle", () => { d.open ? gdOpenCats.add(c.id) : gdOpenCats.delete(c.id); });
+    const sm = el("summary"); sm.appendChild(el("span", c.icon + " " + c.name, "gdcn"));
+    sm.appendChild(el("span", its.length + "개", "gdcc")); sm.appendChild(el("div", c.desc, "gdcd"));
+    d.appendChild(sm); its.forEach(it => d.appendChild(gdRow(it))); box.appendChild(d);
+  });
+}
+/* 타임라인 그림: 가로축(과거·지금·미래) 위에 줄마다 점·반복점·물결(진행)·화살표(이어짐)를 그린다 */
+function gdTimeline(fig){
+  const W = 320, L0 = 14, L1 = 306, RH = 50, rows = fig.rows || [], H = rows.length * RH + 46, AY = rows.length * RH + 14, X = v => L0 + (L1 - L0) * v, NOW = 0.6;
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("class", "gdsvg"); svg.setAttribute("role", "img");
+  const add = (tag, at, txt) => { const e = document.createElementNS(ns, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); if(txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  add("line", {x1: X(NOW), y1: 4, x2: X(NOW), y2: AY, class: "now"});
+  if(fig.ref != null){ add("line", {x1: X(fig.ref), y1: 4, x2: X(fig.ref), y2: AY, class: "ref"}); add("text", {x: X(fig.ref), y: AY + 30, class: "tk tref", "text-anchor": "middle"}, fig.refLabel || "기준"); }
+  add("line", {x1: L0, y1: AY, x2: L1, y2: AY, class: "axis"});
+  add("path", {d: "M" + L1 + " " + AY + " l-7 -4 v8 z", class: "axh"});
+  add("text", {x: X(0.12), y: AY + 17, class: "tk", "text-anchor": "middle"}, "과거");
+  add("text", {x: X(NOW), y: AY + 17, class: "tk tnow", "text-anchor": "middle"}, "지금");
+  add("text", {x: X(0.92), y: AY + 17, class: "tk", "text-anchor": "middle"}, "미래");
+  rows.forEach((row, ri) => {
+    const y = ri * RH + 30;
+    row.forEach(s => {
+      let cx;
+      if(s.k === "dot"){ cx = X(s.x); add("circle", {cx, cy: y, r: 5.5, class: "dot"}); if(s.mark) add("text", {x: cx, y: y + 16, class: "mk", "text-anchor": "middle"}, s.mark); }
+      else if(s.k === "dots"){ const n = s.n || 4; for(let i = 0; i < n; i++){ const px = X(s.x1 + (s.x2 - s.x1) * (n > 1 ? i / (n - 1) : 0)); if(s.x) add("path", {d: "M" + (px - 4) + " " + (y - 4) + " l8 8 m0 -8 l-8 8", class: "xm"}); else add("circle", {cx: px, cy: y, r: 4, class: "dot"}); } cx = X((s.x1 + s.x2) / 2); }
+      else if(s.k === "wave"){ const a = X(s.x1), b = X(s.x2); let d = "M" + a + " " + y; for(let px = a; px < b; px += 8) d += " q2 -6 4 0 t4 0"; add("path", {d, class: "wave"}); if(s.arrow) add("path", {d: "M" + (b + 6) + " " + y + " l-7 -4 v8 z", class: "axh acc"}); cx = (a + b) / 2; }
+      else if(s.k === "arrow"){ const a = X(s.x1), b = X(s.x2); add("circle", {cx: a, cy: y, r: 4, class: "dot"}); add("line", {x1: a, y1: y, x2: b - 6, y2: y, class: "arr"}); add("path", {d: "M" + b + " " + y + " l-8 -4.5 v9 z", class: "axh acc"}); cx = (a + b) / 2; }
+      if(s.label){ const w = [...s.label].reduce((t, ch) => t + (/[\u3131-\uD7A3]/.test(ch) ? 12.5 : 7), 0), tx = Math.max(4, Math.min(W - 4 - w, cx - w / 2)); add("text", {x: tx, y: y - 12, class: "lb"}, s.label); }
+    });
+  });
+  return svg;
+}
+function gdOpen(id){
+  const show = () => {
+    const it = GD && GD.byId[id]; if(!it) return;
+    gdCur = it; gdPut("recent", [id].concat(gdGet("recent").filter(x => x !== id)).slice(0, 8));
+    if(gdMode !== "dict") gdSetMode("dict");
+    $("gdHome").hidden = true; $("gdView").hidden = false; gdDetail(it);
+    if($("tab-gram").hidden) showTab("gram");
+    window.scrollTo({top: 0});
+  };
+  if(GD) show(); else gdLoad().then(show).catch(() => {});
+}
+function gdBack(){ gdCur = null; $("gdView").hidden = true; $("gdHome").hidden = false; gdRender(); }
+function gdDetail(it){
+  const v = $("gdBody"); v.replaceChildren();
+  const cat = GD.categories.find(c => c.id === it.cat);
+  const top = el("div", null, "gdtop");
+  top.appendChild(el("div", (cat ? cat.icon + " " + cat.name : ""), "gdcat2"));
+  const fv = el("button", null, "gdfav"); fv.type = "button";
+  const setF = () => { const on = gdGet("fav").includes(it.id); fv.textContent = on ? "⭐ 즐겨찾기됨" : "☆ 즐겨찾기"; fv.classList.toggle("on", on); };
+  fv.onclick = () => { const f = gdGet("fav"); gdPut("fav", f.includes(it.id) ? f.filter(x => x !== it.id) : [it.id].concat(f)); setF(); };
+  setF(); top.appendChild(fv); v.appendChild(top);
+  v.appendChild(el("h2", it.title, "gdh"));
+  if(it.status !== "done"){
+    v.appendChild(el("div", "이 항목은 다음 단계에서 채울 예정이에요. 아래 비서에게 먼저 물어볼 수 있어요.", "muted"));
+    return;
+  }
+  v.appendChild(el("div", it.summary, "gdsum"));
+  const S = (t) => v.appendChild(el("div", t, "sec"));
+  S("🧩 형태 공식"); const fm = el("div", null, "gdform"); (it.form || []).forEach(f => fm.appendChild(el("div", f))); v.appendChild(fm);
+  let fg = null;
+  if(it.figure || it.table){ S("🖼️ 그림으로 보기"); fg = el("div", null, "gdfig");
+    if(it.table){ const tb = el("table", null, "gdtbl"); const tr0 = el("tr"); it.table.head.forEach(h => tr0.appendChild(el("th", h))); tb.appendChild(tr0);
+      it.table.rows.forEach(r => { const tr = el("tr"); r.forEach((c, i) => tr.appendChild(el(i ? "td" : "th", c))); tb.appendChild(tr); }); fg.appendChild(tb); }
+    v.appendChild(fg); }
+  if(it.nuance && it.nuance.length){ S("🧭 뉘앙스와 쓰이는 상황"); it.nuance.forEach(n => { const b = el("div", null, "gdnu"); if(n.h) b.appendChild(el("b", n.h)); b.appendChild(el("div", n.t)); v.appendChild(b); }); }
+  if(it.examples && it.examples.length){
+    const h = el("div", null, "gdexh"); h.appendChild(el("span", "🔊 예문", "sec"));
+    const sp = el("div", null, "spd"); [0.5, 0.75, 1, 1.5, 2].forEach(r => { const b = el("button", r + "x"); b.type = "button"; if(r === gdRate) b.classList.add("on"); b.onclick = () => { gdRate = r; sp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }; sp.appendChild(b); });
+    h.appendChild(sp); v.appendChild(h);
+    it.examples.forEach(e => { const b = el("div", null, "gdex"); const pb = el("button", "🔊", "gdplay"); pb.type = "button"; pb.title = "듣기"; pb.onclick = () => gdSpeak(e.en);
+      const tx = el("div"); tx.appendChild(el("div", e.en, "en")); tx.appendChild(el("div", e.ko, "muted")); b.append(pb, tx); v.appendChild(b); });
+  }
+  if(it.compare && it.compare.length){ S("⚖️ 헷갈리는 비교"); it.compare.forEach(c => { const b = el("div", null, "gdcmp"); const ab = el("div", null, "ab"); ab.appendChild(el("span", c.a, "a")); ab.appendChild(el("span", "vs", "vs")); ab.appendChild(el("span", c.b, "b")); b.appendChild(ab); b.appendChild(el("div", c.t)); v.appendChild(b); }); }
+  if(it.mistakes && it.mistakes.length){ S("⚠️ 자주 하는 실수"); it.mistakes.forEach(m => { const b = el("div", null, "gdmis"); b.appendChild(el("div", "❌ " + m.bad, "bad")); b.appendChild(el("div", "⭕ " + m.good, "good")); b.appendChild(el("div", m.why, "why")); v.appendChild(b); }); }
+  const rel = (it.related || []).map(id => GD.byId[id]).filter(Boolean);
+  if(rel.length){ S("🔗 관련 항목"); const rl = el("div", null, "gdrel"); rel.forEach(r => { const b = el("button", r.title, "ghost sm"); b.type = "button"; b.onclick = () => gdOpen(r.id); rl.appendChild(b); }); v.appendChild(rl); }
+  wrapWords(v);
+  /* 그림(SVG)은 단어 누르기 처리 뒤에 넣는다 (SVG 글자가 깨지지 않게) */
+  if(fg && it.figure && it.figure.type === "timeline") fg.prepend(gdTimeline(it.figure));
+}
+function gdSpeak(text){
+  if(!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = gdRate;
+  const vs = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)); const vo = vs.find(x => /en-US/i.test(x.lang)) || vs[0]; if(vo) u.voice = vo;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function gdSetMode(m){
+  gdMode = m;
+  document.querySelectorAll("#gSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("gDict").hidden = m !== "dict"; $("gMine").hidden = m !== "mine";
+  if(m === "dict") gdRender(); else renderGram();
+}
+document.querySelectorAll("#gSeg button").forEach(b => b.onclick = () => gdSetMode(b.dataset.m));
+$("gdq").addEventListener("input", () => { if(!$("gdView").hidden) gdBack(); else gdRender(); });
+$("gdBackBtn").onclick = gdBack;
+/* 비서 맥락: 지금 열어 본 사전 항목 */
+function gdCtx(){
+  if(gdMode !== "dict" || !gdCur || $("gdView").hidden) return "";
+  const it = gdCur;
+  return "\n\n[문법 사전] 학습자가 지금 '" + it.title + "' 항목을 읽고 있다. '이 문법', '이거'는 이 항목을 가리킨다."
+    + (it.summary ? "\n요약: " + it.summary : "") + (it.form ? "\n형태: " + it.form.join(" / ") : "")
+    + (it.examples ? "\n예문: " + it.examples.map(e => e.en).join(" / ") : "")
+    + "\n이 항목 내용과 어긋나지 않게 답하고, 자동사/타동사, 능동/수동, 격식 차이를 정확히 구분해 설명한다.";
+}
+
 /* 비서(챗봇)는 홈과 문법 탭을 오가며 같은 상자를 쓴다. 문법 탭에서는 문법·뉘앙스 대화가 따로 이어진다 */
 var chatIn = "home", gramQA = [];
 const chatHome = $("chatBox").nextElementSibling;
 function moveChat(t){
   const cb = $("chatBox");
-  if(t === "gram"){ chatIn = "gram"; $("gChat").appendChild(cb); $("qa").placeholder = "문법·뉘앙스 무엇이든 물어보세요"; }
+  if(t === "gram"){ chatIn = "gram"; $("gChat").appendChild(cb); $("qa").placeholder = "문법, 무엇이든 물어보세요"; }
   else if(t === "home"){ chatIn = "home"; chatHome.before(cb); $("qa").placeholder = "질문, " + L.name + "·한국어 단어 입력"; }
   else return;
   renderQA();
@@ -3265,7 +3558,7 @@ function gramCtx(){
   const a = gLoad(), op = a.filter(g => gOpen.has(g.id)).slice(0, 3);
   return "\n\n[문법 탭] 학습자가 담아 둔 문법·뉘앙스: " + (a.slice(0, 30).map(g => g.name).join(", ") || "없음")
     + (op.length ? "\n지금 펼쳐 보고 있는 항목:\n" + op.map(g => "- " + g.name + ": " + ((g.detail && (g.detail.rule || g.detail.diff)) || g.note || "") + ((g.ex && g.ex[0]) ? " (공부한 지문: " + g.ex[0].ko + " / 모범 답안: " + g.ex[0].model + ")" : "")).join("\n") : "")
-    + "\n학습자가 '이 문법', '이거'라고 하면 지금 펼쳐 본 항목을 가리킨다. 문법을 물으면 규칙, 형태, 쓰는 상황, 비슷한 문법과의 뉘앙스 차이를 예문과 함께 자세히 설명하고, 공부한 지문이 있으면 그 지문을 예로 든다.";
+    + "\n학습자가 '이 문법', '이거'라고 하면 지금 펼쳐 본 항목을 가리킨다. 문법을 물으면 규칙, 형태, 쓰는 상황, 비슷한 문법과의 뉘앙스 차이를 예문과 함께 자세히 설명하고, 공부한 지문이 있으면 그 지문을 예로 든다." + gdCtx();
 }
 
 /* 4단계 아래 버튼: 보관함 문장(폴더 문제·직접 쓴 문장)은 '조금 더 / 완벽'으로 분류하고 다음으로, 문장 제시 문장은 새 문장 버튼 하나 */
