@@ -440,8 +440,6 @@ body.ws main{padding-bottom:190px}
 .guide p,.guide li{font-size:14px}
 @keyframes pb{from{transform:translateY(0)}to{transform:translateY(-9px)}}
 /* ---- 필수 단어 (단어 탭) ---- */
-.ewchips{grid-template-columns:1fr 1fr 1fr 1fr}
-.ewchips button{padding:8px 2px;font-size:13px}
 .ewlv{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .ewlv button{margin:0;padding:6px 11px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card);color:var(--sub);border:1px solid var(--line);box-shadow:none}
 .ewlv button.on{background:color-mix(in srgb,var(--ink) 9%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
@@ -524,6 +522,16 @@ body.ws main{padding-bottom:190px}
 .ewmodes button small{display:block;color:var(--sub);font-weight:500;font-size:12px;margin-top:3px}
 .ewmodes button:disabled{opacity:.45}
 .ewsec{overflow-x:auto}
+#ewList .msk{border-radius:6px;-webkit-tap-highlight-color:transparent}
+#ewList.hw .vw:not(.peek),#ewList.hm .vmn:not(.peek){cursor:pointer;user-select:none;background:linear-gradient(var(--mk),var(--mk)) left center/var(--mw) 1.15em no-repeat}
+#ewList.hw .vw:not(.peek) *,#ewList.hm .vmn:not(.peek),#ewList.hm .vmn:not(.peek) *{color:transparent!important}
+#ewList .vw{--mw:9.5em;--mk:color-mix(in srgb,var(--ink) 22%,transparent)}
+#ewList .vmn{--mw:13em;--mk:color-mix(in srgb,var(--sub) 22%,transparent)}
+#ewList.hw .vw.peek,#ewList.hm .vmn.peek{cursor:pointer;background:var(--hl)}
+.ewfl{font-size:14px;color:var(--sub);margin-top:4px;line-height:1.45}
+.ewfcb{justify-content:flex-start!important;padding-top:46px!important}
+#ewFc .fcft{gap:6px}
+#ewAddBox .srow select{flex:1}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@700&display=swap"><style id="paper-theme">
 html[data-c="softgray"]{--bg:#d9d3c7 !important;--card:#ebe7de !important;--ink:#45413b !important;--sub:#807a70 !important;--line:#cdc6b8 !important;--acc:#6f7f8f !important;--accink:#f7f5f0 !important;--ok:#62866a !important;--bad:#b06a5f !important;--hl:#e0e2de !important;--n1:#efe8c6;--n2:#eed9dc;--n3:#d8e8dd;--n4:#d9e1ee;--tape:rgba(255,255,255,.55);color-scheme:light!important}
@@ -730,23 +738,30 @@ applyLook(t,c)})()</script>
 </div>
 </div>
 <div id="vEss" hidden>
-<div class="chips ewchips" id="ewChips"><button type="button" data-e="words" class="on">📖 단어</button><button type="button" data-e="prac">✏️ 연습</button><button type="button" data-e="suf">🔤 접미사</button><button type="button" data-e="cmp">⚖️ 비교</button></div>
+<div class="chips vchips" id="ewChips"><button type="button" data-e="words" class="on">📖 단어</button><button type="button" data-e="card">🃏 카드 학습</button><button type="button" data-e="prac">✏️ 연습문제</button></div>
 <div class="ewp" id="ew-words">
 <section class="card" id="ewTop"></section>
 <section class="card">
 <div class="ewlv" id="ewLv"></div>
 <div class="fline"><input type="text" id="ewq" placeholder="🔎 단어나 뜻으로 찾기" autocomplete="off"></div>
+<div class="hidebar"><button type="button" id="ewHideW">단어 모두 가리기</button><button type="button" id="ewHideM">뜻 모두 가리기</button></div>
 <div id="ewList" style="margin-top:6px"></div>
 <div id="ewPager" class="srow" style="justify-content:center;gap:12px;margin-top:10px" hidden></div>
 </section>
+<details class="card box" id="ewAddBox">
+<summary><span>＋ 단어 추가</span></summary>
+<div class="fline"><input type="text" id="ewAddW" placeholder="영어 단어" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<div class="fline"><input type="text" id="ewAddM" placeholder="뜻 (비워 두면 AI가 채워요)" autocomplete="off"></div>
+<div class="srow"><select id="ewAddLv" class="ctl"><option value="1">1단계 기초</option><option value="2">2단계 기본</option><option value="3">3단계 G-TELP</option></select><button type="button" id="ewAddGo" class="ctl">추가</button></div>
+<div id="ewAddMsg" class="muted"></div>
+</details>
 </div>
 <div class="ewp" id="ew-view" hidden>
 <button type="button" id="ewBack" class="ghost sm gdback">‹ 목록</button>
 <section class="card ewd" id="ewBody"></section>
 </div>
+<div class="ewp" id="ew-card" hidden><div class="ewlv" id="ewCLv"></div><div id="ewFc"></div></div>
 <div class="ewp" id="ew-prac" hidden><section class="card ewq" id="ewPrac"></section></div>
-<div class="ewp" id="ew-suf" hidden><section class="card" id="ewSuf"></section></div>
-<div class="ewp" id="ew-cmp" hidden><section class="card" id="ewCmp"></section></div>
 </div>
 
 </div>
@@ -902,7 +917,7 @@ applyLook(t,c)})()</script>
 </div>
 </div>
 
-<div class="ver"><span>Version 6.09</span><span>Made by 성원 아름</span></div>
+<div class="ver"><span>Version 6.10</span><span>Made by 성원 아름</span></div>
 </main>
 
 <div id="keyPop" hidden><div class="pop">
@@ -4101,7 +4116,7 @@ setLang((() => { try{ return localStorage.getItem("app:lang"); }catch(e){ return
 /* ---- 필수 단어 (교육부 기본 어휘 + G-TELP 빈출) ----
    데이터: index.html 안 #wordData JSON 블록 (words.json 사본과 같음)
    사용자 단어장(VK)과 완전히 분리: 상태는 ew:* 키에 따로 저장 */
-let EW = null, ewView = "words", ewLvSel = "1", ewPage = 0, ewCur = null, ewFrom = "words", ewQ = null, ewMode = "", ewSufSel = "";
+let EW = null, ewView = "words", ewLvSel = "1", ewPage = 0, ewCur = null, ewFrom = "words", ewQ = null, ewMode = "";
 const EW_LV = {"1":"1단계 기초", "2":"2단계 기본", "3":"3단계 G-TELP"};
 const EW_LVS = {"1":"1단계", "2":"2단계", "3":"3단계"};
 const ewGet = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
@@ -4113,6 +4128,7 @@ function ewLoad(){
   const d = JSON.parse($("wordData").textContent);
   const by = {}, lists = {};
   ["1", "2", "3"].forEach(l => { lists[l] = d["L" + l].map(s => { const i = s.indexOf("|"), w = s.slice(0, i); by[w.toLowerCase()] = {w, m:s.slice(i + 1), lv:l}; return w; }); });
+  ewGet("ew:add", []).forEach(a => { const k = a.w.toLowerCase(); if(by[k] || !lists[a.lv]) return; lists[a.lv].push(a.w); by[k] = {w:a.w, m:a.m, lv:a.lv, add:1}; });
   const famOf = {};
   d.fam.forEach((r, i) => { r.slice(0, 4).forEach(c => c.split(",").map(x => x.trim()).filter(Boolean).forEach(x => { (famOf[x.toLowerCase()] = famOf[x.toLowerCase()] || []).push(i); })); });
   const grpOf = {};
@@ -4122,7 +4138,20 @@ function ewLoad(){
 }
 const ewSt = () => ewGet("ew:st", {});            /* 단어 → "k"(외움) | "u"(모름) */
 const ewFav = () => ewGet("ew:fav", []);
-const ewAI = () => ewGet("ew:ai", {});
+/* AI가 채운 카드는 localStorage(5MB 한도, 학습 기록과 함께 씀) 대신 IndexedDB에 저장한다 */
+let EWAI = {};
+const ewAI = () => EWAI;
+function ewIdb(){ return new Promise((ok, no) => { if(!window.indexedDB) return no(new Error("noidb")); const r = indexedDB.open("hero-ew", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+function ewAISave(){
+  return ewIdb().then(db => new Promise((ok, no) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(EWAI, "ai"); t.oncomplete = ok; t.onerror = () => no(t.error); }))
+    .catch(() => { histWarn("기기 저장 공간이 부족해서 AI가 채운 단어 카드를 저장하지 못했어요. 다음에 열 때 다시 채워져요."); });
+}
+(function ewAILoad(){
+  let old = null; try{ old = JSON.parse(localStorage.getItem("ew:ai")); }catch(e){}
+  ewIdb().then(db => new Promise(ok => { const r = db.transaction("kv").objectStore("kv").get("ai"); r.onsuccess = () => ok(r.result || {}); r.onerror = () => ok({}); }))
+    .then(v => { EWAI = Object.assign({}, old || {}, v || {}, EWAI); if(old){ ewAISave().then(() => { try{ localStorage.removeItem("ew:ai"); }catch(e){} }); } })
+    .catch(() => { EWAI = Object.assign({}, old || {}, EWAI); });
+})();
 const ewGoal = () => ewGet("ew:goal", 10);
 function ewFamRow(w){
   const E = ewLoad(), ids = E.famOf[w.toLowerCase()]; if(!ids) return null;
@@ -4167,8 +4196,7 @@ function ewShow(v){
   document.querySelectorAll(".ewp").forEach(x => { x.hidden = x.id !== "ew-" + v; });
   if(v === "words") ewRender();
   else if(v === "prac") ewPracHome();
-  else if(v === "suf") ewSufRender();
-  else if(v === "cmp") ewCmpRender();
+  else if(v === "card") ewFcRender();
 }
 document.querySelectorAll("#ewChips button").forEach(b => b.onclick = () => ewShow(b.dataset.e));
 $("ewBack").onclick = () => ewShow(ewFrom);
@@ -4223,7 +4251,8 @@ function ewRender(){
   const pages = Math.ceil(words.length / EW_PAGE); if(ewPage >= pages) ewPage = pages - 1;
   words.slice(ewPage * EW_PAGE, ewPage * EW_PAGE + EW_PAGE).forEach(w => {
     const key = w.toLowerCase(), b = E.by[key] || {w, m:""}, r = el("div", null, "ewrow"), t = el("div", null, "t");
-    t.append(el("div", b.w, "w"), el("div", b.m, "m"));
+    const wd = el("div", null, "w msk vw"); wd.appendChild(el("span", b.w)); if(b.add) wd.appendChild(el("span", "추가", "badge"));
+    t.append(wd, el("div", b.m || "뜻 채우는 중…", "m msk vmn"));
     r.appendChild(t);
     if(st[key]) r.appendChild(el("span", st[key] === "k" ? "외움" : "모름", "st " + st[key]));
     const sb = el("button", "⭐", "ewstar" + (fav.has(b.w) ? " on" : "")); sb.type = "button"; sb.title = "즐겨찾기";
@@ -4232,6 +4261,7 @@ function ewRender(){
     r.onclick = () => ewOpen(b.w, "words");
     box.appendChild(r);
   });
+  ewApplyHide();
   const pg = $("ewPager"); pg.replaceChildren(); pg.hidden = pages <= 1;
   if(pages > 1){
     const pv = el("button", "‹ 이전", "ctl"); pv.disabled = ewPage === 0; pv.onclick = () => { ewPage--; ewRender(); $("ewLv").scrollIntoView({block:"start"}); };
@@ -4240,6 +4270,39 @@ function ewRender(){
   }
 }
 $("ewq").addEventListener("input", () => { ewPage = 0; ewRender(); });
+/* 단어·뜻 가리기 (내 단어장과 같은 방식, 설정은 따로 저장) */
+let ewHW = ewGet("ew:hideW", false), ewHM = ewGet("ew:hideM", false);
+function ewApplyHide(){
+  const L2 = $("ewList"); L2.classList.toggle("hw", ewHW); L2.classList.toggle("hm", ewHM);
+  L2.querySelectorAll(".peek").forEach(x => x.classList.remove("peek"));
+  $("ewHideW").textContent = ewHW ? "단어 모두 보이기" : "단어 모두 가리기"; $("ewHideW").classList.toggle("on", ewHW);
+  $("ewHideM").textContent = ewHM ? "뜻 모두 보이기" : "뜻 모두 가리기"; $("ewHideM").classList.toggle("on", ewHM);
+  ewSet("ew:hideW", ewHW); ewSet("ew:hideM", ewHM);
+}
+$("ewHideW").onclick = () => { ewHW = !ewHW; ewApplyHide(); };
+$("ewHideM").onclick = () => { ewHM = !ewHM; ewApplyHide(); };
+$("ewList").addEventListener("click", e => {
+  const m = e.target.closest(".msk"); if(!m) return;
+  const L2 = $("ewList"), masked = (m.classList.contains("vw") && L2.classList.contains("hw")) || (m.classList.contains("vmn") && L2.classList.contains("hm"));
+  if(!masked) return;
+  e.preventDefault(); e.stopPropagation(); m.classList.toggle("peek");
+}, true);
+/* 필수 단어 안에서 단어 추가 (내 단어장과 별개, ew:add에 저장) */
+$("ewAddGo").onclick = async () => {
+  const w = $("ewAddW").value.trim().replace(/\s+/g, " "), lv = $("ewAddLv").value; let m = $("ewAddM").value.trim(), msg = $("ewAddMsg");
+  if(!/^[A-Za-z][A-Za-z' -]*$/.test(w)){ msg.textContent = "영어 단어를 입력해 주세요."; return; }
+  const E = ewLoad(), ex = E.by[w.toLowerCase()];
+  if(ex){ msg.textContent = "이미 " + EW_LV[ex.lv] + "에 있는 단어예요."; return; }
+  $("ewAddGo").disabled = true;
+  if(!m){ msg.textContent = "뜻을 찾는 중…"; try{ const r = await callAI(`영어 단어 "${w}"의 대표적인 한국어 뜻을 사전처럼 짧게(1~3개, 쉼표로 구분, 품사가 둘이면 ;로 구분) JSON {"m":"뜻"}으로만 답하라. 실제로 없는 단어면 {"m":""}.`); m = String((r && r.m) || "").trim(); }catch(e){} }
+  $("ewAddGo").disabled = false;
+  if(!m){ msg.textContent = "뜻을 찾지 못했어요. 뜻을 직접 적어 주세요."; return; }
+  const add = ewGet("ew:add", []); add.push({w, m, lv}); ewSet("ew:add", add); EW = null;
+  $("ewAddW").value = ""; $("ewAddM").value = ""; msg.textContent = "✓ " + EW_LV[lv] + "에 ‘" + w + "’를 추가했어요.";
+  ewLvSel = lv; ewRender();
+};
+$("ewAddW").addEventListener("keydown", e => { if(e.key === "Enter") $("ewAddGo").click(); });
+$("ewAddM").addEventListener("keydown", e => { if(e.key === "Enter") $("ewAddGo").click(); });
 function ewToggleFav(w){ const f = ewFav(), i = f.indexOf(w); if(i < 0) f.unshift(w); else f.splice(i, 1); ewSet("ew:fav", f); }
 
 /* ---- 단어 카드 ---- */
@@ -4321,6 +4384,11 @@ function ewCard(msg){
     add.textContent = "✓ 내 단어장에 담았어요";
   };
   bt.append(ok, no, add);
+  if((ewLoad().by[info.w.toLowerCase()] || {}).add){
+    const dl = el("button", "추가한 단어 삭제", "ghost");
+    dl.onclick = () => { if(!dl.dataset.s){ dl.dataset.s = 1; dl.textContent = "정말 삭제할까요?"; return; } ewSet("ew:add", ewGet("ew:add", []).filter(x => x.w.toLowerCase() !== info.w.toLowerCase())); EW = null; ewShow("words"); };
+    bt.appendChild(dl);
+  }
   const key = info.w.toLowerCase(), E = ewLoad();
   if(!E.rich[key] || !info.fam){
     const fb = el("button", ewAI()[key] ? "✨ AI로 다시 채우기" : "✨ AI로 자세히 채우기", "ghost");
@@ -4338,7 +4406,7 @@ function ewCmpCard(g, me){
   c.appendChild(h);
   g.items.forEach(it => {
     const r = el("div", null, "it" + (me && it.w.toLowerCase() === me.toLowerCase() ? " me" : "")), b = el("b", it.w);
-    const E = ewLoad(); if(E.by[it.w.toLowerCase()]) b.onclick = () => ewOpen(E.by[it.w.toLowerCase()].w, ewView === "cmp" ? "cmp" : ewFrom);
+    const E = ewLoad(); if(E.by[it.w.toLowerCase()]) b.onclick = () => ewOpen(E.by[it.w.toLowerCase()].w, ewFrom);
     const t = el("div"); t.appendChild(el("div", it.n));
     const tg = ["int", "form", "emo"].filter(k => it[k]).map(k => ewTagTxt(k, it[k]));
     if(tg.length) t.appendChild(el("div", tg.join(" · "), "arw"));
@@ -4377,44 +4445,74 @@ async function ewFill(w, auto){
     if(famN <= 1) clean.fam = {};
     const ok = {int:["약함", "보통", "강함"], form:["구어", "격식"], emo:["긍정", "부정"]};
     Object.keys(ok).forEach(t => { const v = str(r.tags && r.tags[t]); if(ok[t].includes(v)) clean.tags[t] = v; });
-    const all = ewAI(); all[key] = clean; ewSet("ew:ai", all);
+    EWAI[key] = clean; ewAISave();
     if(ewCur === w && ewView === "view") ewCard();
+    if(ewView === "card" && ewFcCur === w) ewFcRender();
   }catch(e){
     if(ewCur === w && ewView === "view") ewCard(e && e.message === "nokey" ? "AI 키를 넣으면 동의어·파생어 같은 자세한 정보를 채울 수 있어요." : "AI가 지금 응답하지 않아요. 잠시 뒤 ‘AI로 자세히 채우기’를 다시 눌러 주세요.");
   }
 }
 
-/* ---- 접미사 사전 ---- */
-const EW_SUF = [["명사", ["tion", "ment", "ness", "ity", "ance"]], ["형용사", ["ive", "able", "ful", "ous", "al"]], ["동사", ["ize", "fy", "en"]], ["부사", ["ly"]]];
-function ewSufRender(){
-  const E = ewLoad(), box = $("ewSuf"); box.replaceChildren();
-  const g = el("div", null, "ewsuf");
-  EW_SUF.forEach(([h, ss]) => {
-    const d = el("div", null, "g"); d.appendChild(el("h4", h)); const r = el("div");
-    ss.forEach(s => { const b = el("button", "-" + s + " " + (E.suf[s] || []).length); b.type = "button"; b.classList.toggle("on", ewSufSel === s); b.onclick = () => { ewSufSel = ewSufSel === s ? "" : s; ewSufRender(); }; r.appendChild(b); });
-    d.appendChild(r); g.appendChild(d);
-  });
-  box.appendChild(g);
-  if(ewSufSel){
-    const L2 = el("div"); L2.style.marginTop = "14px";
-    L2.appendChild(el("div", "-" + ewSufSel + "로 끝나는 단어 " + E.suf[ewSufSel].length + "개", "gh"));
-    E.suf[ewSufSel].forEach(w => {
-      const b = E.by[w.toLowerCase()], r = el("div", null, "ewrow"), t = el("div", null, "t");
-      const i = w.length - ewSufSel.length, wd = el("div", null, "w"); wd.append(document.createTextNode(w.slice(0, i))); const u = el("u", w.slice(i)); wd.appendChild(u);
-      t.appendChild(wd); if(b) t.appendChild(el("div", b.m, "m")); r.appendChild(t);
-      if(b) r.onclick = () => ewOpen(b.w, "suf"); else r.style.cursor = "default";
-      L2.appendChild(r);
-    });
-    box.appendChild(L2);
-  }
-}
-/* ---- 비교 카드 모음 ---- */
-function ewCmpRender(){
-  const E = ewLoad(), box = $("ewCmp"); box.replaceChildren();
-  box.appendChild(el("div", "비슷한 단어를 강도·격식·감정 순서로 나란히 비교해요. 단어를 누르면 카드가 열려요.", "muted"));
-  E.grp.forEach(g => box.appendChild(ewCmpCard(g)));
-}
 
+/* ---- 카드 학습: 앞면 단어, 뒷면 해설. '다 외웠어요'는 단어 목록의 '외움'과 같은 기록 ---- */
+let ewFcSel = "1", ewFcRound = [], ewFcIdx = 0, ewFcCur = null, ewFcFlip = false, ewFcEnd = false;
+function ewFcPool(){
+  const E = ewLoad(), st = ewSt();
+  let ws = ewFcSel === "fav" ? ewFav() : ewFcSel === "unk" ? Object.keys(st).filter(k => st[k] === "u").map(k => (E.by[k] || {w:k}).w) : E.lists[ewFcSel];
+  return ws.filter(w => st[w.toLowerCase()] !== "k");
+}
+function ewFcStart(){ ewFcRound = ewShuf(ewFcPool()); ewFcIdx = 0; ewFcEnd = false; ewFcFlip = false; }
+function ewFcRender(){
+  const lv = $("ewCLv"); lv.replaceChildren();
+  const st = ewSt(), unk = Object.keys(st).filter(k => st[k] === "u").length;
+  [["1", "1단계"], ["2", "2단계"], ["3", "3단계 G-TELP"], ["fav", "⭐ " + ewFav().length], ["unk", "모름 " + unk]].forEach(([k, t]) => {
+    const b = el("button", t); b.type = "button"; b.classList.toggle("on", ewFcSel === k); b.onclick = () => { ewFcSel = k; ewFcStart(); ewFcRender(); }; lv.appendChild(b);
+  });
+  const w = $("ewFc"); w.replaceChildren();
+  const live = new Set(ewFcPool());
+  if(!ewFcRound.length || !ewFcRound.some(x => live.has(x))) ewFcStart();
+  while(ewFcIdx < ewFcRound.length && !live.has(ewFcRound[ewFcIdx])) ewFcIdx++;
+  if(!live.size){
+    const e = el("div", null, "card fcempty"); e.appendChild(el("div", "🎉", "pe"));
+    e.appendChild(el("h3", ewFcSel === "fav" && !ewFav().length ? "즐겨찾기한 단어가 없어요" : ewFcSel === "unk" ? "‘모름’ 단어가 없어요" : "이 단계 단어를 모두 외웠어요!"));
+    w.appendChild(e); return;
+  }
+  if(ewFcEnd || ewFcIdx >= ewFcRound.length){
+    ewFcEnd = true;
+    const e = el("div", null, "card fcempty"); e.appendChild(el("div", "🎉", "pe")); e.appendChild(el("h3", "한 바퀴 다 돌았어요!"));
+    e.appendChild(el("p", "아직 안 외운 단어 " + live.size + "개를 한 번 더 할까요?", "muted"));
+    const again = el("button", "🔁 한 번 더 하기"); again.onclick = () => { ewFcStart(); ewFcRender(); };
+    const stop = el("button", "그만하기", "ghost"); stop.onclick = () => { ewFcStart(); ewShow("words"); };
+    e.append(again, stop); w.appendChild(e); return;
+  }
+  const word = ewFcRound[ewFcIdx], info = ewInfo(word); ewFcCur = word;
+  if(!ewAI()[word.toLowerCase()] && !ewLoad().rich[word.toLowerCase()] && (apiKey || gemKey) && !ewFcBusy.has(word)){ ewFcBusy.add(word); ewFill(word, true); }
+  const liveRound = ewFcRound.filter(x => live.has(x)), pos = liveRound.indexOf(word) + 1;
+  const c = el("div", null, "fc" + (ewFcFlip ? " flip" : "")), inn = el("div", null, "fci"), f = el("div", null, "fcf"), b = el("div", null, "fcb ewfcb");
+  f.appendChild(el("div", info.w, "fcw"));
+  if(info.lv) f.appendChild(el("div", EW_LV[info.lv], "fcp"));
+  const sp = el("button", "🔊", "fcs"); sp.title = "발음 듣기"; sp.onclick = e => { e.stopPropagation(); speak(info.w, 0.9); }; f.appendChild(sp);
+  /* 뒷면 해설 */
+  b.appendChild(el("div", [info.w, info.pron, info.pos].filter(Boolean).join(" · "), "fcp"));
+  b.appendChild(el("div", info.m || "뜻이 아직 없어요", "fcm"));
+  const tg = ["int", "form", "emo"].filter(t => info.tags[t]).map(t => ewTagTxt(t, info.tags[t]));
+  if(info.focus) tg.push(info.focus);
+  if(tg.length) b.appendChild(el("div", tg.join(" · "), "ewfl"));
+  if(info.syn.length) b.appendChild(el("div", "≈ " + info.syn.slice(0, 3).map(x => x.w).join(", "), "ewfl"));
+  if(info.ant.length) b.appendChild(el("div", "↔ " + info.ant.slice(0, 2).join(", "), "ewfl"));
+  if(info.fam){ const fl = [["v", "동"], ["n", "명"], ["a", "형"], ["ad", "부"]].filter(([k]) => info.fam[k] && info.fam[k].length).map(([k, h]) => h + " " + info.fam[k].join(", ")); if(fl.length) b.appendChild(el("div", fl.join(" · "), "ewfl")); }
+  if(info.ex.length){ const ex = info.ex[0], d = el("div", null, "fce"); d.appendChild(el("div", ex.en)); if(ex.ko) d.appendChild(el("div", ex.ko, "muted")); b.appendChild(d); }
+  inn.append(f, b); c.appendChild(inn);
+  c.onclick = () => { if(ewFcFlip){ ewFcFlip = false; ewFcIdx++; ewFcRender(); } else { ewFcFlip = true; c.classList.add("flip"); } };
+  c.appendChild(el("div", pos + " / " + liveRound.length, "fcno"));
+  const ft = el("div", null, "fcft");
+  const pv = el("button", "‹ 이전", "fcpv"); pv.disabled = pos <= 1; pv.onclick = e => { e.stopPropagation(); let i = ewFcIdx - 1; while(i >= 0 && !live.has(ewFcRound[i])) i--; if(i >= 0){ ewFcIdx = i; ewFcFlip = false; ewFcRender(); } };
+  const st2 = ewSt()[word.toLowerCase()];
+  const no = el("button", st2 === "u" ? "모름 ✓" : "몰라요", "fcpv"); no.onclick = e => { e.stopPropagation(); if(st2 !== "u") ewMark(word, "u"); ewFcFlip = false; ewFcIdx++; ewFcRender(); };
+  const dn = el("button", "다 외웠어요 ✓", "fcok"); dn.onclick = e => { e.stopPropagation(); ewMark(word, "k"); ewFcFlip = false; ewFcIdx++; ewFcRender(); };
+  ft.append(pv, no, dn); c.appendChild(ft); w.appendChild(c);
+}
+const ewFcBusy = new Set();
 /* ---- 연습 모드 ---- */
 const EW_MODES = {pos:"품사 바꾸기", syn:"동의어 고르기", fill:"빈칸 채우기", nu:"뉘앙스 고르기", wrong:"오답 노트"};
 const ewRand = a => a[Math.floor(Math.random() * a.length)];
@@ -4494,7 +4592,25 @@ function ewPracHome(){
   });
   box.appendChild(g);
   const all = ewWrong(); if(all.length > cnt.wrong) box.appendChild(el("div", "오답 노트에 " + (all.length - cnt.wrong) + "문제가 내일 다시 나올 예정이에요.", "ewai"));
-  box.appendChild(el("div", "문제는 데이터가 확인된 단어에서만 나와요. 단어 카드에서 ‘AI로 자세히 채우기’를 한 단어도 동의어·빈칸 문제에 더해져요.", "ewai"));
+  const more = el("button", "✨ AI로 새 문제 더 만들기 (단어 5개)", "ghost"); more.style.marginTop = "12px";
+  more.onclick = () => ewMore(more);
+  box.appendChild(more);
+  box.appendChild(el("div", "기본 문제는 고정이고, AI가 단어 카드를 채울 때마다 문제가 늘어나요.", "ewai"));
+}
+async function ewMore(btn){
+  if(!(apiKey || gemKey)){ showKeyPop(); return; }
+  const E = ewLoad(), st = ewSt(), ai = ewAI();
+  const need = w => !ai[w.toLowerCase()] && !E.rich[w.toLowerCase()];
+  const unk = Object.keys(st).filter(k => st[k] === "u").map(k => (E.by[k] || {w:k}).w);
+  const lvl = /^[123]$/.test(ewLvSel) ? ewLvSel : "1";
+  const pick = [...new Set(unk.concat(ewShuf(E.lists[lvl].filter(w => st[w.toLowerCase()] !== "k"))))].filter(need).slice(0, 5);
+  if(!pick.length){ btn.textContent = "더 채울 단어가 없어요"; return; }
+  const before = ewSynPool().length + ewFillPool().length + ewFams().length;
+  btn.disabled = true;
+  for(let i = 0; i < pick.length; i++){ btn.textContent = "✨ 만드는 중… " + (i + 1) + " / " + pick.length + " (" + pick[i] + ")"; await ewFill(pick[i], true); }
+  const after = ewSynPool().length + ewFillPool().length + ewFams().length;
+  ewPracHome();
+  $("ewPrac").appendChild(el("div", after > before ? "✓ 새 문제 " + (after - before) + "개가 늘었어요. (" + pick.join(", ") + ")" : "단어 카드는 채웠지만 이번엔 문제로 만들 만한 데이터가 없었어요. 다시 눌러 보세요.", "ewai"));
 }
 function ewNext(){
   let q = null;
