@@ -600,6 +600,16 @@ body.ws main{padding-bottom:190px}
 .fcb.ewdet .ewsec{margin-top:10px;width:100%}
 .fcb.ewdet .ewtags{justify-content:center}
 #ewCLv button.on{border-color:var(--acc)}
+.ewflt{display:inline-flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:13px;font-weight:700;color:var(--sub)}
+.ewflt select{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:transparent;border:0;padding:2px 4px;outline:0}
+.ewdetbtn{position:absolute;top:12px;left:12px;margin:0!important;padding:5px 11px!important;border-radius:99px!important;font-size:12.5px!important;font-weight:700;background:var(--bg)!important;color:var(--sub)!important;border:1px solid var(--line)!important;box-shadow:none!important;z-index:3}
+.ewdetbtn.on{color:var(--acc)!important;border-color:var(--acc)!important}
+.ewko{color:var(--sub);font-size:15px}
+#ewFc .fcft{left:14px;right:14px;bottom:14px;gap:8px}
+#ewFc .fcf,#ewFc .fcb{padding-bottom:84px!important}
+#ewFc .fcft .fcok{padding:13px 22px;font-size:16.5px}
+#ewFc .fcft .fcpv{padding:12px 18px;font-size:15.5px;font-weight:700;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#ewFc .fcft .fcpv:first-child{border:0;background:transparent;color:var(--sub);padding:12px 4px}
 .fcb.ewdet>*,.ewfcb>*{flex-shrink:0}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@700&display=swap"><style id="paper-theme">
@@ -1005,7 +1015,7 @@ applyLook(t,c)})()</script>
 </div>
 </div>
 
-<div class="ver"><span>Version 6.18</span><span>Made by 성원 아름</span></div>
+<div class="ver"><span>Version 6.19</span><span>Made by 성원 아름</span></div>
 </main>
 
 <div id="keyPop" hidden><div class="pop">
@@ -4883,7 +4893,7 @@ function ewInfo(w){
     if(!focus && ai.focus){ focus = ai.focus; src.focus = 1; }
   }
   ant.forEach(a => { if(!a.m) a.m = ewMean(a.w); });
-  return {senses:(ai && ai.senses) || [], w:base.w || w, m:base.m || (ai && ai.m) || "", lv:base.lv, pron:(ai && ai.pron) || "", pos:(ai && ai.pos) || "", syn, ant, ex, fam:famT, conf, tags, focus, groups, src, ai:!!ai};
+  return {kp:(ai && ai.kp) || "", senses:(ai && ai.senses) || [], w:base.w || w, m:base.m || (ai && ai.m) || "", lv:base.lv, pron:(ai && ai.pron) || "", pos:(ai && ai.pos) || "", syn, ant, ex, fam:famT, conf, tags, focus, groups, src, ai:!!ai};
 }
 
 /* ---- 화면 전환 ---- */
@@ -4940,13 +4950,11 @@ function ewRender(){
   const E = ewLoad(); ewTopRender();
   const st = ewSt(), fav = new Set(ewFav());
   const lv = $("ewLv"); lv.replaceChildren();
-  const unk = Object.keys(st).filter(k => st[k] === "u").length;
-  [["1", "1단계"], ["2", "2단계"], ["3", "3단계 G-TELP"], ["fav", "⭐ " + fav.size], ["unk", "모름 " + unk], ["todo", "안 외운 것"]].forEach(([k, t]) => {
-    const b = el("button", t); b.type = "button"; b.classList.toggle("on", ewLvSel === k); b.onclick = () => { ewLvSel = k; ewPage = 0; ewRender(); }; lv.appendChild(b);
-  });
+  if(!["1", "2", "3", "all", "fav", "todo"].includes(ewLvSel)) ewLvSel = "1";
+  lv.appendChild(ewFilter([["1", "1단계 기초"], ["2", "2단계 기본"], ["3", "3단계 G-TELP"], ["all", "전체 단계"], ["fav", "⭐ 즐겨찾기 " + fav.size], ["todo", "안 외운 것만"]], ewLvSel, v => { ewLvSel = v; ewPage = 0; ewRender(); }));
   let words;
   if(ewLvSel === "fav") words = [...fav];
-  else if(ewLvSel === "unk") words = Object.keys(st).filter(k => st[k] === "u").map(k => (E.by[k] || {w:k}).w);
+  else if(ewLvSel === "all") words = ["1", "2", "3"].flatMap(l => E.lists[l]);
   else if(ewLvSel === "todo") words = ["1", "2", "3"].flatMap(l => E.lists[l]).filter(w => st[w.toLowerCase()] !== "k");
   else words = E.lists[ewLvSel];
   const q = $("ewq").value.trim().toLowerCase();
@@ -5016,7 +5024,7 @@ function ewOpen(w, from){
   ewShow("view"); ewCard(); window.scrollTo({top:0});
   const E = ewLoad(), key = w.toLowerCase(), info = ewInfo(w);
   const ai = ewAI()[key];
-  if((!ai || !ai.v) && (apiKey || gemKey)) ewFill(w, true);
+  if((!ai || (ai.v || 0) < 3) && (apiKey || gemKey)) ewFill(w, true);
 }
 function ewWordLink(w, cls){
   const s = el("span", w, cls || "a"); const E = ewLoad();
@@ -5031,7 +5039,7 @@ function ewCard(msg){
   const sp = el("button", "🔊", "ghost sm"); sp.style.margin = "0"; sp.onclick = () => speak(info.w, 0.9); hw.appendChild(sp);
   const sb = el("button", "⭐", "ewstar" + (ewFav().includes(info.w) ? " on" : "")); sb.onclick = () => { ewToggleFav(info.w); sb.classList.toggle("on"); }; hw.appendChild(sb);
   box.appendChild(hw);
-  const meta = [info.pron, info.pos, info.lv ? EW_LV[info.lv] : ""].filter(Boolean).join(" · ");
+  const meta = [info.kp ? "[" + info.kp + "]" : "", info.pron, info.pos, info.lv ? EW_LV[info.lv] : ""].filter(Boolean).join(" · ");
   if(meta) box.appendChild(el("div", meta, "pr"));
   if(info.m) box.appendChild(el("div", info.m, "mean"));
   ewDetailSecs(info, box);
@@ -5080,6 +5088,12 @@ function ewCard(msg){
 }
 
 /* 자세한 해설 칸들 (단어 카드와 카드 학습 '자세히'에서 같이 씀). 내용이 없는 칸은 만들지 않는다 */
+function ewSenses(info, box){
+  if(!(info.senses.length > 1 || (info.senses.length === 1 && info.senses[0].use))) return;
+  const s = ewSec("뜻과 쓰임");
+  info.senses.forEach((x, i) => { const d = el("div", null, "ewsn"); d.appendChild(el("b", (info.senses.length > 1 ? (i + 1) + ". " : "") + x.m)); if(x.use) d.appendChild(el("div", x.use, "b")); s.appendChild(d); });
+  box.appendChild(s);
+}
 function ewDetailSecs(info, box, withEx){
   const tg = Object.keys(EW_TAG).filter(t => info.tags[t]);
   if(tg.length){
@@ -5087,11 +5101,7 @@ function ewDetailSecs(info, box, withEx){
     tg.forEach(t => { const v = info.tags[t]; tw.appendChild(el("span", ewTagTxt(t, v), "ewtag" + (v === "긍정" ? " pos" : v === "부정" ? " neg" : ""))); });
     box.appendChild(tw);
   }
-  if(info.senses.length > 1 || (info.senses.length === 1 && info.senses[0].use)){
-    const s = ewSec("뜻과 쓰임");
-    info.senses.forEach((x, i) => { const d = el("div", null, "ewsn"); d.appendChild(el("b", (info.senses.length > 1 ? (i + 1) + ". " : "") + x.m)); if(x.use) d.appendChild(el("div", x.use, "b")); s.appendChild(d); });
-    box.appendChild(s);
-  }
+  ewSenses(info, box);
   if(info.focus){ const s = ewSec("초점"); s.appendChild(el("div", info.focus)); box.appendChild(s); }
   if(info.syn.length){
     const s = ewSec("동의어");
@@ -5156,7 +5166,7 @@ async function ewFill(w, auto){
   const key = w.toLowerCase(), base = ewLoad().by[key] || {m:""};
   if(ewCur === w) ewCard("✨ AI가 발음·동의어·파생어를 채우는 중이에요…");
   const p = `영어 단어 "${w}" (대표 뜻: ${base.m})의 자세한 학습 카드 정보를 JSON으로만 답하라.
-형식: {"pron":"/IPA/","pos":"품사(한국어, 예: 명사·동사)","senses":[{"m":"뜻(한국어)","use":"이 뜻을 어떨 때 쓰는지 한 줄(한국어)"}],"syn":[{"w":"영어 동의어","m":"그 동의어의 뜻(한국어, 짧게)","n":"그 동의어의 뉘앙스·쓰임 한 줄(한국어)"}],"ant":[{"w":"영어 반의어","m":"그 뜻(한국어)"}],"fam":{"v":[{"w":"영어 동사형","m":"뜻"}],"n":[],"a":[],"ad":[]},"conf":[{"w":"철자가 비슷해 헷갈리는 영어 단어","m":"그 뜻(한국어)"}],"ex":[{"en":"예문","ko":"자연스러운 한국어 해석"}],"tags":{"int":"약함|보통|강함","form":"구어|중립|격식","emo":"긍정|중립|부정"},"focus":"비슷한 단어와 무엇이 다른지 한 줄(한국어)"}
+형식: {"pron":"/IPA/","pos":"품사(한국어, 예: 명사·동사)","senses":[{"m":"뜻(한국어)","use":"이 뜻을 어떨 때 쓰는지 한 줄(한국어)"}],"kp":"한글로 적은 실제 발음(예: purpose → 퍼-퍼스, banana → 버내너)","syn":[{"w":"영어 동의어","m":"그 동의어의 뜻(한국어, 짧게)","n":"그 동의어의 뉘앙스·쓰임 한 줄(한국어)"}],"ant":[{"w":"영어 반의어","m":"그 뜻(한국어)"}],"fam":{"v":[{"w":"영어 동사형","m":"뜻"}],"n":[],"a":[],"ad":[]},"conf":[{"w":"철자가 비슷해 헷갈리는 영어 단어","m":"그 뜻(한국어)"}],"ex":[{"en":"예문","ko":"자연스러운 한국어 해석"}],"tags":{"int":"약함|보통|강함","form":"구어|중립|격식","emo":"긍정|중립|부정"},"focus":"비슷한 단어와 무엇이 다른지 한 줄(한국어)"}
 반드시 지킬 원칙:
 - 실제로 없거나 확신이 없는 항목은 빈 배열 [] 또는 빈 문자열 ""로 둔다. 억지로 채우지 않는다.
 - senses: 이 단어의 서로 다른 주요 뜻(품사가 다른 뜻 포함)을 실제로 있는 만큼 1~4개. 각 뜻마다 어떤 상황·문맥에서 쓰는지 한 줄.
@@ -5172,7 +5182,7 @@ async function ewFill(w, auto){
     const EN = x => /^[A-Za-z][A-Za-z' -]*$/.test(x || "");
     const clean = {
       pron:str(r.pron), pos:str(r.pos),
-      v:2, senses:arr(r.senses).filter(x => x && str(x.m)).slice(0, 4).map(x => ({m:str(x.m), use:str(x.use)})),
+      v:3, kp:str(r.kp), senses:arr(r.senses).filter(x => x && str(x.m)).slice(0, 4).map(x => ({m:str(x.m), use:str(x.use)})),
       syn:arr(r.syn).filter(x => x && EN(str(x.w)) && str(x.w).toLowerCase() !== key).slice(0, 3).map(x => ({w:str(x.w), m:str(x.m), n:str(x.n)})),
       ant:arr(r.ant).map(x => typeof x === "string" ? {w:x.trim(), m:""} : {w:str(x && x.w), m:str(x && x.m)}).filter(x => EN(x.w)).slice(0, 2),
       fam:{}, fm:{}, fp:{}, conf:arr(r.conf).filter(x => x && EN(str(x.w)) && str(x.m)).slice(0, 2).map(x => ({w:str(x.w), m:str(x.m)})),
@@ -5197,29 +5207,32 @@ async function ewFill(w, auto){
 }
 
 
+/* 단계 필터 (드롭다운 하나로) */
+function ewFilter(opts, cur, on){
+  const w = el("label", null, "ewflt"); w.appendChild(el("span", "필터", "fl"));
+  const sel = mk("select"); opts.forEach(([v, t]) => { const o = mk("option", {value:v, textContent:t}); if(v === cur) o.selected = true; sel.appendChild(o); });
+  sel.onchange = () => on(sel.value); w.appendChild(sel); return w;
+}
 /* ---- 카드 학습: 앞면 단어, 뒷면 해설. '다 외웠어요'는 단어 목록의 '외움'과 같은 기록 ---- */
 let ewFcSel = "1", ewFcRound = [], ewFcIdx = 0, ewFcCur = null, ewFcFlip = false, ewFcEnd = false;
 function ewFcPool(){
   const E = ewLoad(), st = ewSt();
-  let ws = ewFcSel === "fav" ? ewFav() : ewFcSel === "unk" ? Object.keys(st).filter(k => st[k] === "u").map(k => (E.by[k] || {w:k}).w) : E.lists[ewFcSel];
+  if(!["1", "2", "3", "all", "fav"].includes(ewFcSel)) ewFcSel = "1";
+  let ws = ewFcSel === "fav" ? ewFav() : ewFcSel === "all" ? ["1", "2", "3"].flatMap(l => E.lists[l]) : E.lists[ewFcSel];
   return ws.filter(w => st[w.toLowerCase()] !== "k");
 }
 function ewFcStart(){ ewFcRound = ewShuf(ewFcPool()); ewFcIdx = 0; ewFcEnd = false; ewFcFlip = false; }
 function ewFcRender(){
   const lv = $("ewCLv"); lv.replaceChildren();
-  const st = ewSt(), unk = Object.keys(st).filter(k => st[k] === "u").length;
-  [["1", "1단계"], ["2", "2단계"], ["3", "3단계 G-TELP"], ["fav", "⭐ " + ewFav().length], ["unk", "모름 " + unk]].forEach(([k, t]) => {
-    const b = el("button", t); b.type = "button"; b.classList.toggle("on", ewFcSel === k); b.onclick = () => { ewFcSel = k; ewFcStart(); ewFcRender(); }; lv.appendChild(b);
-  });
-  const det = ewGet("ew:fcDet", false), db = el("button", det ? "🔍 자세히 ✓" : "🔍 자세히"); db.type = "button"; db.classList.toggle("on", det);
-  db.onclick = () => { ewSet("ew:fcDet", !det); ewFcRender(); }; lv.appendChild(db);
+  ewFcPool();
+  lv.appendChild(ewFilter([["1", "1단계 기초"], ["2", "2단계 기본"], ["3", "3단계 G-TELP"], ["all", "전체 단계"], ["fav", "⭐ 즐겨찾기 " + ewFav().length]], ewFcSel, v => { ewFcSel = v; ewFcStart(); ewFcRender(); }));
   const w = $("ewFc"); w.replaceChildren();
   const live = new Set(ewFcPool());
   if(!ewFcRound.length || !ewFcRound.some(x => live.has(x))) ewFcStart();
   while(ewFcIdx < ewFcRound.length && !live.has(ewFcRound[ewFcIdx])) ewFcIdx++;
   if(!live.size){
     const e = el("div", null, "card fcempty"); e.appendChild(el("div", "🎉", "pe"));
-    e.appendChild(el("h3", ewFcSel === "fav" && !ewFav().length ? "즐겨찾기한 단어가 없어요" : ewFcSel === "unk" ? "‘모름’ 단어가 없어요" : "이 단계 단어를 모두 외웠어요!"));
+    e.appendChild(el("h3", ewFcSel === "fav" && !ewFav().length ? "즐겨찾기한 단어가 없어요" : "이 단계 단어를 모두 외웠어요!"));
     w.appendChild(e); return;
   }
   if(ewFcEnd || ewFcIdx >= ewFcRound.length){
@@ -5232,27 +5245,29 @@ function ewFcRender(){
   }
   const word = ewFcRound[ewFcIdx], info = ewInfo(word); ewFcCur = word;
   const aiW = ewAI()[word.toLowerCase()];
-  if((!aiW || !aiW.v) && (apiKey || gemKey) && !ewFcBusy.has(word)){ ewFcBusy.add(word); ewFill(word, true); }
+  if((!aiW || (aiW.v || 0) < 3) && (apiKey || gemKey) && !ewFcBusy.has(word)){ ewFcBusy.add(word); ewFill(word, true); }
   const liveRound = ewFcRound.filter(x => live.has(x)), pos = liveRound.indexOf(word) + 1;
   const c = el("div", null, "fc" + (ewFcFlip ? " flip" : "")), inn = el("div", null, "fci"), f = el("div", null, "fcf"), b = el("div", null, "fcb ewfcb");
   f.appendChild(el("div", info.w, "fcw"));
+  if(info.kp || info.pron) f.appendChild(el("div", [info.kp ? "[" + info.kp + "]" : "", info.pron].filter(Boolean).join("  "), "ewko"));
   if(info.lv) f.appendChild(el("div", EW_LV[info.lv], "fcp"));
   const sp = el("button", "🔊", "fcs"); sp.title = "발음 듣기"; sp.onclick = e => { e.stopPropagation(); speak(info.w, 0.9); }; f.appendChild(sp);
   /* 뒷면 해설: 간단히(기본) / 자세히 */
-  b.appendChild(el("div", [info.w, info.pron, info.pos].filter(Boolean).join(" · "), "fcp"));
+  b.appendChild(el("div", [info.w, info.kp ? "[" + info.kp + "]" : "", info.pron, info.pos].filter(Boolean).join(" · "), "fcp"));
   b.appendChild(el("div", info.m || "뜻이 아직 없어요", "fcm"));
   if(ewGet("ew:fcDet", false)){
     b.classList.add("ewdet"); ewDetailSecs(info, b, true);
     if(!aiW || !aiW.v) b.appendChild(el("div", (apiKey || gemKey) ? "✨ 자세한 해설을 채우는 중이에요…" : "AI 키를 넣으면 뜻별 쓰임·파생어 뜻까지 채워져요.", "ewai"));
   } else {
-    const tg = ["int", "form", "emo"].filter(t => info.tags[t]).map(t => ewTagTxt(t, info.tags[t]));
-    if(info.focus) tg.push(info.focus);
-    if(tg.length) b.appendChild(el("div", tg.join(" · "), "ewfl"));
-    if(info.syn.length) b.appendChild(el("div", "≈ " + info.syn.slice(0, 3).map(x => x.w).join(", "), "ewfl"));
-    if(info.ant.length) b.appendChild(el("div", "↔ " + info.ant.slice(0, 2).map(x => x.w).join(", "), "ewfl"));
-    if(info.fam){ const fl = [["v", "동"], ["n", "명"], ["a", "형"], ["ad", "부"]].filter(([k]) => info.fam[k] && info.fam[k].length).map(([k, h]) => h + " " + info.fam[k].join(", ")); if(fl.length) b.appendChild(el("div", fl.join(" · "), "ewfl")); }
-    if(info.ex.length){ const ex = info.ex[0], d = el("div", null, "fce"); d.appendChild(el("div", ex.en)); if(ex.ko) d.appendChild(el("div", ex.ko, "muted")); b.appendChild(d); }
+    /* 기본: 뜻과 쓰임 · 초점 · 예문 1개 */
+    b.classList.add("ewdet");
+    ewSenses(info, b);
+    if(info.focus){ const s2 = ewSec("초점"); s2.appendChild(el("div", info.focus)); b.appendChild(s2); }
+    if(info.ex.length){ const ex = info.ex[0], s2 = ewSec("예문"), d = el("div", null, "ewex"); d.appendChild(el("div", ex.en)); if(ex.ko) d.appendChild(el("div", ex.ko, "ko")); s2.appendChild(d); b.appendChild(s2); }
   }
+  /* '자세히'는 카드 안 왼쪽 위 버튼으로 (앞·뒷면 모두) */
+  const detOn = ewGet("ew:fcDet", false);
+  [f, b].forEach(face => { const db = el("button", detOn ? "자세히 ✓" : "자세히", "ewdetbtn" + (detOn ? " on" : "")); db.type = "button"; db.onclick = e => { e.stopPropagation(); ewSet("ew:fcDet", !detOn); ewFcRender(); }; face.appendChild(db); });
   inn.append(f, b); c.appendChild(inn);
   c.onclick = () => { if(ewFcFlip){ ewFcFlip = false; ewFcIdx++; ewFcRender(); } else { ewFcFlip = true; c.classList.add("flip"); } };
   c.appendChild(el("div", pos + " / " + liveRound.length, "fcno"));
@@ -5263,7 +5278,7 @@ function ewFcRender(){
   const dn = el("button", "다 외웠어요 ✓", "fcok"); dn.onclick = e => { e.stopPropagation(); ewMark(word, "k"); ewFcFlip = false; ewFcIdx++; ewFcRender(); };
   ft.append(pv, no, dn); c.appendChild(ft); w.appendChild(c);
   /* 뒷면 내용이 길면 카드 높이를 늘려 위쪽이 겹치거나 잘리지 않게 */
-  const fitH = () => { inn.style.minHeight = Math.max(340, b.scrollHeight + 72) + "px"; };
+  const fitH = () => { inn.style.minHeight = Math.max(340, b.scrollHeight + 92) + "px"; };
   fitH(); requestAnimationFrame(fitH); setTimeout(fitH, 300);
   b.querySelectorAll(".a").forEach(x => x.addEventListener("click", e => e.stopPropagation()));
 }
