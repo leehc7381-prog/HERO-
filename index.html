@@ -381,6 +381,25 @@ body.ws main{padding-bottom:190px}
 .lsq.cur{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .lsqh{display:flex;gap:6px;align-items:baseline;font-size:15px}.lsqh .en{font-weight:600}
 .gqopt.pick{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));font-weight:700}
+.rdlv{padding:12px;border:1px solid var(--line);border-radius:12px}
+.rdlvh{display:flex;align-items:center;justify-content:space-between;gap:8px}.rdlvh b{font-size:15px}
+.rdsel{margin:0;max-width:62%;font-size:13.5px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.rdspec{font-size:12.5px;margin-top:6px}
+.rddots{display:flex;gap:6px;align-items:center;margin-top:10px}
+.rddot{min-width:46px;padding:3px 0;text-align:center;border-radius:99px;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sub)}
+.rddot.up{border-color:#3f9a5b;color:#3f9a5b}.rddot.dn{border-color:#c4514a;color:#c4514a}
+.rdavg{margin-left:auto;font-size:13px;font-weight:700}
+.rdrule{font-size:12px;margin-top:8px}
+.rdctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}.rdctl>button{margin:0}
+.rdtext{margin-top:8px}
+.rdp{font-size:17px;line-height:1.85;margin:0 0 14px}
+.rds{border-radius:4px;transition:background .2s}.rds.cur{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.rdko{display:block;margin:2px 0 8px;font-size:14px;line-height:1.6;color:var(--sub)}
+.rdwords{margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:12px}.rdwords>summary{cursor:pointer;font-weight:700;font-size:14px}
+.rdw{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line)}.rdw .en{font-weight:700}
+.rdtype{display:inline-block;margin-bottom:4px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:11.5px;font-weight:700}
+.rdqko{font-size:13px;margin:2px 0 2px 18px}
+.rdnote{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);font-size:14px;font-weight:600;text-align:center}
 .lsscore{margin:12px 0 0;text-align:center;font-size:22px;font-weight:800}
 .lsscript{margin-top:12px}.lsscript>summary{cursor:pointer;font-weight:700}
 .lsline{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
@@ -684,7 +703,7 @@ applyLook(t,c)})()</script>
 <body>
 <main>
 <div class="top"><h1 id="ttl">영어 문장 학습</h1><div class="topr"><select id="langSel" class="lang"><option value="en">🇺🇸 영어</option><option value="es">🇪🇸 스페인어</option><option value="ja">🇯🇵 일본어</option><option value="zh">🇨🇳 중국어(간체)</option></select><button type="button" id="gearBtn" class="gear" title="설정" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.92 2h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.72 8.47a.48.48 0 0 0 .12.61l2.03 1.58c-.05.31-.07.63-.07.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button></div></div>
-<div class="tabsw"><nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="th on" aria-label="홈" title="홈"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-6h3v6h5v-9h2.7z"/></svg></button><button type="button" data-tab="vocab">단어장</button><button type="button" data-tab="gram">문법</button><button type="button" data-tab="listen">듣기</button><button type="button" data-tab="arch">보관함</button></nav></div>
+<div class="tabsw"><nav class="tabs" id="tabs" role="tablist"><button type="button" data-tab="home" class="on">쓰기</button><button type="button" data-tab="read">읽기</button><button type="button" data-tab="listen">듣기</button><button type="button" data-tab="gram">문법</button><button type="button" data-tab="vocab">단어</button></nav></div>
 <div class="tabp" id="tab-home">
 <div class="lvbar" id="lvBar"></div>
 <div hidden><button id="dirBtn" type="button" class="lvdir" title="한국어와 외국어 입력 방향 바꾸기">한국어 → 영어</button></div>
@@ -881,11 +900,16 @@ applyLook(t,c)})()</script>
 <div id="gChat"></div>
 </div>
 
+<div class="tabp" id="tab-read" hidden>
+<section class="card" id="rdBox"></section>
+</div>
 <div class="tabp" id="tab-listen" hidden>
 <div class="chips gchips" id="lsParts"></div>
 <section class="card" id="lsBox"></section>
 </div>
-<div class="tabp" id="tab-arch" hidden>
+<div class="tabp" id="tab-set" hidden>
+<div class="chips" id="setChips"><button type="button" data-p="arch" class="on">🗄️ 보관함</button><button type="button" data-p="study">📖 공부방법</button><button type="button" data-p="gram">📓 레벨별 문법</button><button type="button" data-p="reset">🔄 레벨 초기화</button><button type="button" data-p="match">⚔️ 승급전 방법</button><button type="button" data-p="api">🔑 API 설정법</button><button type="button" data-p="theme">🎨 테마</button><button type="button" data-p="backup">💾 백업</button></div>
+<div class="setp" id="sp-arch">
 <details class="card box" id="box" open>
 <summary><span>🗄️ 학습 보관함<span class="cnt" id="cnt">0</span></span></summary>
 <div id="hist" class="muted">아직 저장된 기록이 없어요. 직접 쓴 문장을 검사하면 저장돼요.</div>
@@ -905,10 +929,7 @@ applyLook(t,c)})()</script>
 <div id="uplMsg" class="muted" style="margin-top:8px;font-size:13px"></div>
 </details>
 </div>
-
-<div class="tabp" id="tab-set" hidden>
-<div class="chips" id="setChips"><button type="button" data-p="study" class="on">📖 공부방법</button><button type="button" data-p="gram">📓 레벨별 문법</button><button type="button" data-p="reset">🔄 레벨 초기화</button><button type="button" data-p="match">⚔️ 승급전 방법</button><button type="button" data-p="api">🔑 API 설정법</button><button type="button" data-p="theme">🎨 테마</button><button type="button" data-p="backup">💾 백업</button></div>
-<div class="setp" id="sp-study">
+<div class="setp" id="sp-study" hidden>
 <section class="card guide">
 <h3>✍️ 이렇게 공부해요</h3>
 <p class="muted" style="margin:0 0 8px">홈 탭에서 한 문장을 네 단계로 공부해요.</p>
@@ -1015,7 +1036,7 @@ applyLook(t,c)})()</script>
 </div>
 </div>
 
-<div class="ver"><span>Version 6.21</span><span>Made by 성원 아름</span></div>
+<div class="ver"><span>Version 6.22</span><span>Made by 성원 아름</span></div>
 </main>
 
 <div id="keyPop" hidden><div class="pop">
@@ -1304,6 +1325,7 @@ function showTab(t){
   if(t === "home") fitAllBoxes();
   if(t === "vocab" && !$("vp-card").hidden) renderCard();
   if(t === "listen") lsRender(); else if(typeof LS !== "undefined" && LS.busy) lsStop();
+  if(t === "read") rdRender(); else if(typeof RD !== "undefined" && RD.busy) rdStop();
   if(t === "gram"){ if(gdMode === "dict"){ if($("gdView").hidden) gdRender(); } else if(gdMode === "quiz") gqRender(); else renderGram(); }
   window.scrollTo({top:0});
 }
@@ -4840,6 +4862,246 @@ function setLang(code){
     else if(window.heroReady){ let sg = ""; try{ sg = localStorage.getItem("v:seg") || ""; }catch(e){} if(sg === "ess") vSeg("ess", true); } }
 }
 $("langSel").onchange = () => setLang($("langSel").value);
+/* ---- 읽기 탭: 레벨에 맞춘 지문 + 이해 확인 문제, 정답률로 읽기 레벨이 오르내린다 ---- */
+var RD = {set: null, ans: {}, graded: false, showKo: false, score: 0, note: "", rate: 1, tok: 0, busy: false, line: -1};
+const RD_UP = 0.8, RD_DOWN = 0.45, RD_WIN = 3;
+const RD_TOPICS = [
+  "과학 상식(동물·식물·우주·날씨)", "건강과 생활 습관", "환경과 기후", "기술과 일상의 변화", "역사 속 발명과 발견",
+  "세계의 음식과 문화", "학교와 배움", "직업과 일의 세계", "지역 사회 소식", "스포츠와 운동의 효과",
+  "경제와 소비 습관", "예술과 음악", "교통과 도시", "바다와 자연 보호", "심리와 마음 건강"
+];
+const RD_GENRES = ["교과서 설명문", "뉴스 기사", "백과사전식 설명문", "안내문·공지문", "칼럼·의견 글"];
+function rdLoadSets(){ try{ return JSON.parse(localStorage.getItem("rd:sets")) || []; }catch(e){ return []; } }
+function rdSaveSets(a){ try{ localStorage.setItem("rd:sets", JSON.stringify(a.slice(0, 30))); }catch(e){} }
+function rdAll(){ const own = rdLoadSets(); return own.concat(RD_SAMPLE.filter(s => !own.some(x => x.id === s.id))); }
+function rdRes(){ try{ return JSON.parse(localStorage.getItem("rd:res")) || []; }catch(e){ return []; } }
+function rdSetRes(a){ try{ localStorage.setItem("rd:res", JSON.stringify(a.slice(-10))); }catch(e){} }
+function rdLv(){
+  let v = NaN; try{ v = parseInt(localStorage.getItem("rd:lv"), 10); }catch(e){}
+  if(isNaN(v)){ v = (LC === "en" && typeof prog !== "undefined") ? LV.indexOf(normLv(prog.my)) : -1; if(v < 0) v = 4; }
+  return Math.max(0, Math.min(LVL.length - 1, v));
+}
+function rdSetLv(i){ try{ localStorage.setItem("rd:lv", String(Math.max(0, Math.min(LVL.length - 1, i)))); }catch(e){} }
+/* 레벨마다 지문 길이·문단·문제 수·문제 유형 */
+function rdSpec(i){
+  const w = Math.round(45 + i * 14);
+  const paras = i < 6 ? 1 : i < 12 ? 2 : i < 16 ? 3 : 4;
+  const n = i < 6 ? 3 : i < 13 ? 4 : 5;
+  const types = i < 6 ? ["주제", "세부", "세부"] : i < 13 ? ["주제", "세부", "추론", "어휘"] : ["주제", "세부", "세부(NOT/TRUE)", "추론", "어휘"];
+  return {w, lo: Math.round(w * 0.85), hi: Math.round(w * 1.15), paras, n, types};
+}
+function rdLvName(i){ return LVL[i].l + " · " + LVL[i].s; }
+async function rdMake(){
+  const msg = $("rdMsg");
+  if(!hasKey()){ showKeyPop(); if(msg) msg.textContent = "AI 키를 먼저 넣어 주세요. 키가 없으면 예시 지문으로 연습할 수 있어요."; return; }
+  const i = rdLv(), x = LVL[i], S = rdSpec(i);
+  const prev = rdLoadSets().slice(0, 10).map(s => s.title);
+  const topic = RD_TOPICS[Math.floor(Math.random() * RD_TOPICS.length)];
+  const genre = i < 4 ? "교과서 설명문" : RD_GENRES[Math.floor(Math.random() * RD_GENRES.length)];
+  const prompt = `너는 한국 학습자를 위한 영어 독해 교재 집필자이자 G-TELP 독해 출제위원이다. 학습자 수준에 정확히 맞춘 독해 지문 한 편과 이해 확인 문제를 만든다.
+[학습자 수준] ${x.l} (${x.s} 수준)
+[어휘] ${x.v}. 이 수준을 넘는 단어는 지문 전체에서 2~3개까지만, 문맥으로 뜻을 짐작할 수 있게 쓴다.
+[구문] 이 수준에서 배우는 문법(${x.g.map(g => g[0]).join(", ")})을 자연스럽게 섞는다. ${i < 6 ? "문장은 짧고 단순하게(한 문장 6~12단어, 절은 최대 하나)." : i < 12 ? "단문과 복문을 섞되 한 문장은 25단어를 넘지 않게." : "관계사절, 분사구문, 수동태, 명사절 등 복잡한 구문을 적절히 쓰고, 문단마다 논리 흐름(원인·결과, 대조, 예시)이 분명하게."}
+[주제·형식] ${topic}에 관한 ${genre}. 이미 만든 지문과 겹치지 않게: ${prev.join(", ") || "없음"}
+[길이] 영어 ${S.lo}~${S.hi}단어, ${S.paras}문단.
+[문체] 교과서나 뉴스처럼 정제되고 어법에 맞는 미국 영어. 구어체·속어·감탄사 금지. 고유명사는 최소로(사람·회사·지명 이름은 되도록 쓰지 않고 'a scientist', 'one city'처럼 쓴다). 사실이 확실하지 않은 숫자나 통계는 쓰지 않는다.
+[해석] 문장마다 자연스러운 한국어 해석 ko.
+[문제] 정확히 ${S.n}개, 유형 순서: ${S.types.join(", ")}.
+- 주제: 글의 주제·목적을 묻는다(What is the passage mainly about? / What is the main purpose of the article?).
+- 세부: 지문에 나온 사실을 묻되 정답은 지문 표현을 그대로 베끼지 말고 바꿔 말한다(paraphrase). NOT/TRUE 유형은 'Which is NOT mentioned/true…' 또는 'Which is true about…'.
+- 추론: 지문에 직접 쓰이지 않았지만 근거로 확실히 알 수 있는 것을 묻는다(What can most likely be inferred…).
+- 어휘: G-TELP 형식 "In the context of the passage, ______ means ______." 지문 속 단어 하나를 고르고, 보기는 그 단어의 다른 뜻을 포함한 4개 단어(문맥상 뜻만 정답).
+- 질문과 보기는 영어. ${i < 6 ? "질문·보기는 이 수준 학습자가 읽을 수 있게 아주 쉬운 단어로." : ""} 보기 4개(opts)는 길이와 형태를 비슷하게. 오답은 지문 속 단어를 섞은 그럴듯한 함정이지만 지문상 분명히 틀린 것.
+- 정답 위치 ans(0~3).
+- 모든 정답이 지문으로 확실히 확인되는지 스스로 검토하고, 아니면 고친다. why는 한국어 해설: 근거가 된 지문 문장을 영어로 인용하고 왜 정답인지, 대표 오답이 왜 틀렸는지 짧게.
+[핵심 단어] 지문에서 이 수준 학습자가 모를 만한 단어나 표현 4~8개를 words에 {w: 지문에 나온 형태 그대로, m: 문맥상 한국어 뜻}으로.
+JSON만 출력: {"title":"한국어 짧은 제목","genre":"${genre}","paras":[[{"en":"문장","ko":"해석"}]],"qs":[{"type":"주제","q":"영어 질문","ko":"질문 해석","opts":["","","",""],"ans":0,"why":"한국어 해설"}],"words":[{"w":"","m":""}]}`;
+  const b = $("rdMake"); if(b) b.disabled = true;
+  if(msg) msg.textContent = "✨ " + x.l + " 지문과 문제를 만드는 중이에요… (20~60초)";
+  try{
+    const r = await callAI(prompt, null, s => { if(msg) msg.textContent = "✨ " + String(s).replace(/해설을/, "지문을"); }, {strong: true, timeout: 90000, temperature: 0.7});
+    const paras = (Array.isArray(r.paras) ? r.paras : []).map(p => (Array.isArray(p) ? p : [p]).filter(s => s && s.en).map(s => ({en: String(s.en).trim(), ko: String(s.ko || "").trim()}))).filter(p => p.length);
+    const qs = (r.qs || []).filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length === 4 && +q.ans >= 0 && +q.ans <= 3).map(q => {
+      /* AI가 정답 위치를 한쪽에 몰아 두는 버릇이 있어 보기 순서를 섞어 저장한다 */
+      const ord = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+      return {type: String(q.type || ""), q: String(q.q), ko: String(q.ko || ""), opts: ord.map(k => String(q.opts[k])), ans: ord.indexOf(+q.ans), why: String(q.why || "")};
+    });
+    if(!paras.length || paras.reduce((n, p) => n + p.length, 0) < 3 || qs.length < S.n - 1) throw new Error("bad");
+    const words = (r.words || []).filter(w => w && w.w && w.m).slice(0, 10).map(w => ({w: String(w.w), m: String(w.m)}));
+    const set = {id: "rd" + Date.now(), lv: i, title: String(r.title || topic), genre: String(r.genre || genre), paras, qs, words, ts: Date.now()};
+    rdSaveSets([set].concat(rdLoadSets())); if(msg) msg.textContent = "";
+    rdOpen(set);
+  }catch(e){
+    if(msg) msg.textContent = e && e.message === "nokey" ? "AI 키를 먼저 넣어 주세요." : "지문을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+  }finally{ const bb = $("rdMake"); if(bb) bb.disabled = false; }
+}
+function rdOpen(set){ rdStop(); RD.set = set; RD.ans = {}; RD.graded = false; RD.showKo = false; RD.note = ""; rdRender(); window.scrollTo({top: 0}); }
+/* 소리 내어 읽기: 문장 단위로 읽고 지금 문장을 표시한다 */
+function rdStop(){ RD.tok++; RD.busy = false; RD.line = -1; if(window.speechSynthesis) speechSynthesis.cancel(); rdMark(); }
+function rdSay(text){
+  return new Promise(res => {
+    if(!window.speechSynthesis){ res(); return; }
+    const u = new SpeechSynthesisUtterance(text), v = lsVoices();
+    u.lang = "en-US"; u.rate = RD.rate; if(v.A) u.voice = v.A;
+    let done = false; const fin = () => { if(!done){ done = true; clearTimeout(t); res(); } };
+    const t = setTimeout(fin, 4000 + text.length * 110 / RD.rate);
+    u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+  });
+}
+async function rdPlay(from){
+  const set = RD.set; if(!set) return;
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  const tok = ++RD.tok; RD.busy = true;
+  const flat = [].concat.apply([], set.paras);
+  for(let k = from || 0; k < flat.length; k++){
+    if(tok !== RD.tok) return;
+    RD.line = k; rdMark();
+    await rdSay(flat[k].en);
+    if(tok !== RD.tok) return;
+    await lsWait(300);
+  }
+  if(tok === RD.tok){ RD.busy = false; RD.line = -1; rdMark(); }
+}
+function rdMark(){
+  document.querySelectorAll("#rdText .rds").forEach(s => s.classList.toggle("cur", +s.dataset.i === RD.line));
+  const b = $("rdPlayBtn"); if(b) b.textContent = RD.busy ? "⏹ 멈추기" : "🔊 지문 읽어 주기";
+}
+/* 채점 결과로 읽기 레벨을 조정: 같은 레벨에서 최근 3세트 평균 80% 이상이면 올리고, 45% 이하면 내린다 */
+function rdAdjust(set, ratio){
+  if(set.done) return "";
+  set.done = true;
+  const cur = rdLv();
+  if(set.lv !== cur) return "";
+  const res = rdRes().filter(x => x.lv === cur); res.push({lv: cur, r: ratio});
+  const last = res.slice(-RD_WIN);
+  if(last.length >= RD_WIN){
+    const avg = last.reduce((a, x) => a + x.r, 0) / last.length;
+    if(avg >= RD_UP && cur < LVL.length - 1){ rdSetLv(cur + 1); rdSetRes([]); return "🎉 최근 " + RD_WIN + "세트 평균 " + Math.round(avg * 100) + "%! 읽기 레벨이 " + LVL[cur + 1].l + "(으)로 올랐어요."; }
+    if(avg <= RD_DOWN && cur > 0){ rdSetLv(cur - 1); rdSetRes([]); return "최근 " + RD_WIN + "세트 평균 " + Math.round(avg * 100) + "%라서 읽기 레벨을 " + LVL[cur - 1].l + "(으)로 한 단계 낮췄어요."; }
+  }
+  rdSetRes(res);
+  return "";
+}
+function rdLvCard(box){
+  const i = rdLv(), S = rdSpec(i), res = rdRes().filter(x => x.lv === i).slice(-RD_WIN);
+  const c = el("div", null, "rdlv");
+  const h = el("div", null, "rdlvh");
+  h.appendChild(el("b", "📖 읽기 레벨"));
+  const sel = mk("select", {className: "ctl rdsel"}); sel.setAttribute("aria-label", "읽기 레벨");
+  LVL.forEach((x, k) => { const o = el("option", rdLvName(k)); o.value = k; if(k === i) o.selected = true; sel.appendChild(o); });
+  sel.onchange = () => { rdSetLv(+sel.value); rdSetRes([]); rdRender(); };
+  h.appendChild(sel); c.appendChild(h);
+  c.appendChild(el("div", "약 " + S.w + "단어 · " + S.paras + "문단 · " + S.n + "문제 (" + Array.from(new Set(S.types.map(t => t.replace(/\(.*\)/, "")))).join("·") + ")", "muted rdspec"));
+  const dots = el("div", null, "rddots");
+  for(let k = 0; k < RD_WIN; k++){ const d = el("span", res[k] ? Math.round(res[k].r * 100) + "%" : "–", "rddot" + (res[k] ? (res[k].r >= RD_UP ? " up" : res[k].r <= RD_DOWN ? " dn" : "") : "")); dots.appendChild(d); }
+  const avg = res.length ? Math.round(res.reduce((a, x) => a + x.r, 0) / res.length * 100) : null;
+  dots.appendChild(el("span", res.length ? "평균 " + avg + "%" : "", "rdavg"));
+  c.appendChild(dots);
+  c.appendChild(el("div", "이 레벨에서 " + RD_WIN + "세트 평균 " + Math.round(RD_UP * 100) + "% 이상이면 올라가고, " + Math.round(RD_DOWN * 100) + "% 이하면 내려가요.", "muted rdrule"));
+  box.appendChild(c);
+}
+function rdRender(){
+  const box = $("rdBox"); if(!box) return; box.replaceChildren();
+  if(!RD.set){
+    rdLvCard(box);
+    const mb = el("button", "✨ 새 지문 만들기"); mb.id = "rdMake"; mb.type = "button"; mb.style.width = "100%"; mb.style.marginTop = "12px"; mb.onclick = rdMake; box.appendChild(mb);
+    const m = el("div", "", "muted"); m.id = "rdMsg"; m.style.marginTop = "6px"; m.style.fontSize = "13px"; box.appendChild(m);
+    const list = rdAll();
+    if(list.length){
+      box.appendChild(el("div", "📂 저장된 지문", "sec"));
+      list.forEach(s => {
+        const r = el("div", null, "lsrow");
+        const b = el("button", null, "gdrow"); b.type = "button"; b.appendChild(el("span", s.title, "gdt"));
+        b.appendChild(el("span", LVL[s.lv].l + " · " + s.qs.length + "문제" + (s.best != null ? " · 최고 " + s.best + "/" + s.qs.length : "") + (s.sample ? " · 예시" : ""), "gds"));
+        b.onclick = () => rdOpen(s); r.appendChild(b);
+        if(!s.sample){ const d = el("button", "🗑", "ghost sm lsdel"); d.type = "button"; d.title = "지우기"; d.onclick = () => { rdSaveSets(rdLoadSets().filter(x => x.id !== s.id)); rdRender(); }; r.appendChild(d); }
+        box.appendChild(r);
+      });
+    }
+    return;
+  }
+  const set = RD.set, easy = set.lv < 6;
+  const bk = el("button", "‹ 목록", "ghost sm gdback"); bk.type = "button"; bk.onclick = () => { rdStop(); RD.set = null; rdRender(); window.scrollTo({top: 0}); };
+  box.appendChild(bk);
+  box.appendChild(el("div", LVL[set.lv].l + " · " + (set.genre || "지문"), "gdcat2"));
+  box.appendChild(el("h2", set.title, "gdh"));
+  const ctl = el("div", null, "rdctl");
+  const pb = el("button", "🔊 지문 읽어 주기", "ghost sm"); pb.id = "rdPlayBtn"; pb.type = "button"; pb.onclick = () => { RD.busy ? rdStop() : rdPlay(0); };
+  const sp = el("div", null, "spd"); [0.75, 0.9, 1, 1.2].forEach(r => { const b = el("button", r + "x"); b.type = "button"; if(r === RD.rate) b.classList.add("on"); b.onclick = () => { RD.rate = r; sp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }; sp.appendChild(b); });
+  const kb = el("button", RD.showKo ? "해석 숨기기" : "해석 보기", "ghost sm"); kb.type = "button"; kb.onclick = () => { RD.showKo = !RD.showKo; rdRender(); };
+  ctl.append(pb, sp, kb); box.appendChild(ctl);
+  const tx = el("div", null, "rdtext"); tx.id = "rdText";
+  let k = 0;
+  set.paras.forEach(p => {
+    const pe = el("p", null, "rdp");
+    p.forEach(s => {
+      const se = el("span", s.en, "rds"); se.dataset.i = k++;
+      pe.appendChild(se); pe.appendChild(document.createTextNode(" "));
+      if(RD.showKo && s.ko){ pe.appendChild(el("span", s.ko, "rdko")); }
+    });
+    tx.appendChild(pe);
+  });
+  box.appendChild(tx);
+  wrapWords(tx);
+  if(set.words && set.words.length){
+    const d = mk("details", {className: "rdwords"}); d.appendChild(el("summary", "📌 핵심 단어 " + set.words.length + "개"));
+    set.words.forEach(w => {
+      const r = el("div", null, "rdw");
+      const pl = el("button", "🔊", "gdplay"); pl.type = "button"; pl.onclick = () => { rdStop(); rdSay(w.w); };
+      const t = el("span", w.w, "en"); r.append(pl, t, el("span", w.m, "muted"));
+      d.appendChild(r);
+    });
+    box.appendChild(d); wrapWords(d);
+  }
+  const qs = el("div", null, "lsqs"); qs.id = "rdQs";
+  set.qs.forEach((q, i) => {
+    const w = el("div", null, "lsq");
+    const h = el("div", null, "lsqh"); h.appendChild(el("b", (i + 1) + "."));
+    if(RD.graded) h.appendChild(el("span", RD.ans[i] === q.ans ? "⭕" : "❌"));
+    h.appendChild(el("span", q.q, "en")); w.appendChild(h);
+    if(q.type) w.insertBefore(el("span", q.type, "rdtype"), h);
+    if((easy || RD.graded) && q.ko) w.appendChild(el("div", q.ko, "muted rdqko"));
+    q.opts.forEach((o, j) => {
+      const b = el("button", null, "gqopt"); b.type = "button"; b.appendChild(el("b", "(" + "abcd"[j] + ")")); b.appendChild(el("span", o));
+      if(RD.graded){ b.disabled = true; if(j === q.ans) b.classList.add("ok"); else if(RD.ans[i] === j) b.classList.add("no"); }
+      else if(RD.ans[i] === j) b.classList.add("pick");
+      b.onclick = () => { if(RD.graded) return; RD.ans[i] = j; w.querySelectorAll(".gqopt").forEach((x, n) => x.classList.toggle("pick", n === j)); };
+      w.appendChild(b);
+    });
+    if(RD.graded && q.why){ const y = el("div", null, "gqwhy"); y.appendChild(el("div", q.why)); w.appendChild(y); }
+    qs.appendChild(w);
+  });
+  box.appendChild(qs);
+  const nv = el("div", null, "gqnav");
+  if(!RD.graded){
+    const g = el("button", "✅ 채점하기"); g.type = "button";
+    g.onclick = () => {
+      const left = set.qs.filter((q, i) => RD.ans[i] == null).length;
+      if(left && !confirmLite(g, left + "문제를 안 골랐어요. 그래도 채점하려면 한 번 더 누르세요.")) return;
+      rdStop(); RD.graded = true;
+      const sc = set.qs.filter((q, i) => RD.ans[i] === q.ans).length;
+      RD.score = sc;
+      const all = rdLoadSets(), me = all.find(x => x.id === set.id) || set;
+      me.best = Math.max(me.best || 0, sc);
+      RD.note = rdAdjust(me, sc / set.qs.length);
+      set.best = me.best; set.done = me.done;
+      if(all.includes(me)) rdSaveSets(all);
+      rdRender();
+      const s = $("rdScore"); if(s) s.scrollIntoView({behavior: "smooth", block: "center"});
+    };
+    nv.appendChild(g);
+  } else {
+    const sc = el("div", "점수 " + RD.score + " / " + set.qs.length, "lsscore"); sc.id = "rdScore";
+    box.insertBefore(sc, qs);
+    if(RD.note) box.insertBefore(el("div", RD.note, "rdnote"), qs);
+    const ag = el("button", "🔁 다시 풀기", "ghost"); ag.type = "button"; ag.onclick = () => rdOpen(set); nv.appendChild(ag);
+    const nx = el("button", "✨ 다음 지문"); nx.type = "button"; nx.onclick = () => { rdStop(); RD.set = null; rdRender(); rdMake(); }; nv.appendChild(nx);
+  }
+  box.appendChild(nv);
+  rdMark();
+}
+const RD_SAMPLE = [{"id": "rd-sample-1", "lv": 4, "sample": true, "title": "잠이 중요한 이유 (예시)", "genre": "교과서 설명문", "paras": [[{"en": "Sleep is very important for our bodies and minds.", "ko": "잠은 우리의 몸과 마음에 매우 중요하다."}, {"en": "When we sleep, our bodies rest and grow.", "ko": "잠을 자는 동안 우리 몸은 쉬고 자란다."}, {"en": "Our brains also sort the things we learned during the day.", "ko": "뇌도 낮 동안 배운 것들을 정리한다."}, {"en": "That is why we remember lessons better after a good night's sleep.", "ko": "그래서 밤에 잘 자고 나면 배운 것을 더 잘 기억한다."}, {"en": "Most students need about nine hours of sleep every night.", "ko": "대부분의 학생은 매일 밤 약 9시간의 잠이 필요하다."}, {"en": "However, many of them go to bed late because they use their phones.", "ko": "하지만 많은 학생이 휴대전화를 쓰느라 늦게 잠자리에 든다."}, {"en": "The light from a screen can keep the brain awake.", "ko": "화면에서 나오는 빛은 뇌를 깨어 있게 할 수 있다."}, {"en": "So it is a good idea to put your phone away an hour before bed.", "ko": "그러므로 잠자리에 들기 한 시간 전에는 휴대전화를 치워 두는 것이 좋다."}]], "qs": [{"type": "주제", "q": "What is the passage mainly about?", "ko": "이 글은 주로 무엇에 관한 것인가?", "opts": ["why sleep matters and how to sleep better", "how to use a phone at night", "what students learn at school", "why the brain needs light"], "ans": 0, "why": "첫 문장 'Sleep is very important for our bodies and minds.'에서 잠의 중요성을 말하고, 마지막에 잘 자는 방법을 알려 줘요. 휴대전화는 잠을 방해하는 예로만 나와요."}, {"type": "세부", "q": "What does the brain do during sleep?", "ko": "잠자는 동안 뇌는 무엇을 하는가?", "opts": ["It stops working completely.", "It makes new screens.", "It organizes what we learned.", "It wakes up the body."], "ans": 2, "why": "'Our brains also sort the things we learned during the day.'의 sort(정리하다)를 organize로 바꿔 말한 것이 정답이에요."}, {"type": "세부", "q": "Why do many students go to bed late?", "ko": "많은 학생이 왜 늦게 잠자리에 드는가?", "opts": ["They have too much homework.", "They use their phones.", "They need nine hours of sleep.", "Their rooms are too bright."], "ans": 1, "why": "'many of them go to bed late because they use their phones'라고 했어요. 9시간은 필요한 잠의 양이지 늦게 자는 이유가 아니에요."}], "words": [{"w": "minds", "m": "마음, 정신"}, {"w": "sort", "m": "정리하다, 분류하다"}, {"w": "remember", "m": "기억하다"}, {"w": "However", "m": "하지만"}, {"w": "screen", "m": "화면"}, {"w": "awake", "m": "깨어 있는"}, {"w": "put your phone away", "m": "휴대전화를 치워 두다"}]}];
+
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
 setLang((() => { try{ return localStorage.getItem("app:lang"); }catch(e){ return null; } })() || "en");
 /* ---- 필수 단어 (교육부 기본 어휘 + G-TELP 빈출) ----
